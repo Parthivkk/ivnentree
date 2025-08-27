@@ -29,7 +29,6 @@ var/
 *.DS_Store
 
 
-README.md
 CODE_OF_CONDUCT.md
 CONTRIBUTING.md
 LICENSE
