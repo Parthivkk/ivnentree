@@ -38,13 +38,20 @@ export function ApiFormField({
   const fieldId = useId();
   const controller = useController({
     name: fieldName,
-    control
+    control,
+    defaultValue: definition.value || ""  // Default to an empty string if no value is provided
   });
   const {
     field,
     fieldState: { error }
   } = controller;
   const { value, ref } = field;
+
+  // Log definition and field for debugging
+  console.log("Field Name:", fieldName);
+  console.log("Field Definition:", definition);
+  console.log("Controller:", controller);
+  console.log("Field Value:", value);
 
   useEffect(() => {
     if (
@@ -253,11 +260,20 @@ export function ApiFormField({
             control={controller}
           />
         );
+      case 'custom':
+        // Handle custom fields with a custom render function
+        if (definition.render) {
+          return definition.render(field);
+        }
+        return (
+          <Alert color='red' title={t`Error`}>
+            Custom field render function is not defined for '{fieldName}'
+          </Alert>
+        );
       default:
         return (
           <Alert color='red' title={t`Error`}>
-            Invalid field type for field '{fieldName}': '
-            {fieldDefinition.field_type}'
+            Invalid field type for field '{fieldName}': '{fieldDefinition.field_type}'
           </Alert>
         );
     }

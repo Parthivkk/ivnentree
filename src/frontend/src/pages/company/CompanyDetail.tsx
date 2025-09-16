@@ -114,7 +114,28 @@ export default function CompanyDetail(props: Readonly<CompanyDetailProps>) {
         label: t`Email Address`,
         copy: true,
         hidden: !company.email
-      }
+      },
+      {
+        type: 'text',
+        name: 'gst_number',
+        label: t`GST Number`,
+        copy: true,
+        hidden: !company.gst_number
+      },
+      {
+        type: 'text',
+        name: 'country',
+        label: t`Country`,
+        copy: true,
+        hidden: !company.country
+      },
+      {
+        type: 'text',
+        name: 'address',
+        label: t`Address`,
+        copy: true,
+        hidden: !company.address
+      } 
     ];
 
     const tr: DetailsField[] = [
@@ -331,7 +352,7 @@ export default function CompanyDetail(props: Readonly<CompanyDetailProps>) {
       >
         <Stack gap='xs'>
           <PageDetail
-            title={`${t`Company`}: ${company.name}`}
+            title={`${t`Company`}: ${ company.name || company.individual_name}`}
             subtitle={company.description}
             actions={companyActions}
             imageUrl={company.image}

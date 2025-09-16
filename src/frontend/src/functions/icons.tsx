@@ -104,7 +104,9 @@ import {
   IconVersions,
   IconWorld,
   IconWorldCode,
-  IconX
+  IconX,
+  IconGlobe,
+  IconReceiptTax
 } from '@tabler/icons-react';
 import type React from 'react';
 
@@ -256,7 +258,12 @@ const icons: InvenTreeIconType = {
   plugin: IconPlug,
   history: IconHistory,
   dashboard: IconLayoutDashboard,
-  search: IconSearch
+  search: IconSearch,
+
+  // Add new icons here
+  country: IconGlobe,
+  gst_number: IconReceiptTax
+  
 };
 
 /**

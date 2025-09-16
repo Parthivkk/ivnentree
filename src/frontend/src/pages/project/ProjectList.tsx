@@ -7,6 +7,8 @@ import { api } from '../../App'; // axios instance
 import PrimaryActionButton from '../../components/buttons/PrimaryActionButton';
 import { PageDetail } from '../../components/nav/PageDetail';
 import { IconAlertCircle } from "@tabler/icons-react";
+import { UserRoles } from '@lib/enums/Roles';
+import { useUserState } from '../../states/UserState';
 
 interface Project {
   id: number;
@@ -52,6 +54,16 @@ export default function ProjectList() {
   const [partsHasMore, setPartsHasMore] = useState(true);
   const [partsLoading, setPartsLoading] = useState(false);
   const [partSearch, setPartSearch] = useState('');
+
+  const user = useUserState();
+
+//   useEffect(() => {
+//   console.log("🔐 Project Permissions:");
+//   console.log("Can VIEW:", user.hasViewRole(UserRoles.project));
+//   console.log("Can CREATE:", user.hasAddRole(UserRoles.project));
+//   console.log("Can EDIT:", user.hasChangeRole(UserRoles.project));
+//   console.log("Can DELETE:", user.hasDeleteRole(UserRoles.project));
+// }, [user]);
 
 const fetchProjects = () => {
   setLoading(true);
@@ -232,6 +244,7 @@ console.log("✅ Deduped partOptions:", partOptions);
             title={t`Create Project`}
             icon='add'
             onClick={() => handleOpenModal()}
+            hidden={!user.hasAddRole(UserRoles.project)}
           />
         ]}
       />
@@ -241,6 +254,16 @@ console.log("✅ Deduped partOptions:", partOptions);
           {error}
         </Alert>
       )}
+
+      {!user.hasViewRole(UserRoles.project) ? (
+        <Alert icon={<IconAlertCircle size={16} />} color="red" mt="md">
+          {t`You do not have permission to view projects.`}
+        </Alert>
+      ) : projects.length === 0 ? (
+        <Alert icon={<IconAlertCircle size={16} />} color="blue" mt="md">
+          {t`No projects available.`}
+        </Alert>
+      ) : (
 
       <div style={{ display: 'grid', gap: '16px' }}>
         {projects.map(project => (
@@ -274,23 +297,34 @@ console.log("✅ Deduped partOptions:", partOptions);
                   {project.description || 'No description'}
                 </p>
                 <div style={{ display: 'flex', gap: '16px', fontSize: '14px', color: '#888' }}>
-                  <span>Status: {project.status?.toUpperCase()}</span>
+                  {/* <span>Status: {project.status?.toUpperCase()}</span> */}
                   <span>Users: {project.users?.length || 0}</span>
                   <span>Parts: {project.parts?.length || 0}</span>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
-                <Button size="xs" onClick={() => handleOpenModal(project)}>
-                  Edit
-                </Button>
-                <Button size="xs" color="red" onClick={() => handleDelete(project.id)}>
-                  Delete
-                </Button>
+                <PrimaryActionButton
+                  key="edit"
+                  title={t`Edit Project`}
+                  icon="edit"
+                  onClick={() => handleOpenModal(project)}
+                  hidden={!user.hasChangeRole(UserRoles.project)}
+                />
+                <PrimaryActionButton
+                  key="delete"
+                  title={t`Delete Project`}
+                  icon="delete"
+                  color="red"
+                  onClick={() => handleDelete(project.id)}
+                  hidden={!user.hasDeleteRole(UserRoles.project)}
+                />
+
               </div>
             </div>
           </div>
         ))}
       </div>
+      )}
 
       <Modal
         opened={modalOpen}

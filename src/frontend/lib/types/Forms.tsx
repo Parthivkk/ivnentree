@@ -85,7 +85,8 @@ export type ApiFormFieldType = {
     | 'file upload'
     | 'nested object'
     | 'dependent field'
-    | 'table';
+    | 'table'
+    | 'custom',
   api_url?: string;
   pk_field?: string;
   model?: ModelType;
@@ -110,6 +111,8 @@ export type ApiFormFieldType = {
   addRow?: () => any;
   headers?: ApiFormFieldHeader[];
   depends_on?: string[];
+  // Add the render function here
+  render?: (fieldProps: any) => JSX.Element;
 };
 
 export type ApiFormFieldSet = Record<string, ApiFormFieldType>;

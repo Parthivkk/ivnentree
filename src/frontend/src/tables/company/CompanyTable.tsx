@@ -23,7 +23,8 @@ import {
 } from '../ColumnRenderers';
 import { InvenTreeTable } from '../InvenTreeTable';
 import { type RowAction, RowEditAction } from '../RowActions';
-
+import { Anchor } from '@mantine/core';
+import { cancelEvent } from '@lib/functions/Events';
 /**
  * A table which displays a list of company records,
  * based on the provided filter parameters
@@ -57,10 +58,41 @@ export function CompanyTable({
         sortable: true,
         switchable: true
       }),
-      {
-        accessor: 'website',
-        sortable: false
-      }
+      // {
+      //   accessor: 'website',
+      //   sortable: false
+      // }
+{
+  accessor: 'website',
+  sortable: false,
+  render: (record: any) => {
+    const url = record?.website;
+
+    if (!url) {
+      return '-';
+    }
+
+    return (
+      <Anchor
+        href={url.startsWith('http') ? url : `https://${url}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(event: any) => {
+          cancelEvent(event);
+          window.open(
+            url.startsWith('http') ? url : `https://${url}`,
+            '_blank',
+            'noopener,noreferrer'
+          );
+        }}
+        title={url}
+      >
+        {url}
+      </Anchor>
+    );
+  }
+}
+
     ];
   }, []);
 

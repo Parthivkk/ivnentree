@@ -25,6 +25,7 @@ from .models import (
 from .serializers import (
     AddressSerializer,
     CompanySerializer,
+    CompanyBriefSerializer,
     ContactSerializer,
     ManufacturerPartParameterSerializer,
     ManufacturerPartSerializer,
@@ -50,6 +51,12 @@ class CompanyList(DataExportViewMixin, ListCreateAPI):
         queryset = super().get_queryset()
         return CompanySerializer.annotate_queryset(queryset)
 
+    def get_serializer_class(self):
+        if self.request.method == "GET":
+            print("Using CompanyBriefSerializer for GET request")
+            return CompanyBriefSerializer
+        return super().get_serializer_class()
+
     filter_backends = SEARCH_ORDER_FILTER
 
     filterset_fields = [
@@ -60,7 +67,7 @@ class CompanyList(DataExportViewMixin, ListCreateAPI):
         'active',
     ]
 
-    search_fields = ['name', 'description', 'website']
+    search_fields = ['name', 'individual_name', 'description', 'website']
 
     ordering_fields = ['active', 'name', 'parts_supplied', 'parts_manufactured']
 

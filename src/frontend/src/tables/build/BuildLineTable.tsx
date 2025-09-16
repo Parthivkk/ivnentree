@@ -673,21 +673,45 @@ export default function BuildLineTable({
           orderPartsWizard.openWizard();
         }}
       />,
-      <ActionButton
-        key="export-insufficient-stock"
-        icon={<IconFileSpreadsheet />}
-        tooltip="Download Insufficient Stock CSV"
-        color="grape"
-        onClick={() => {
-          if (!build?.pk) {
-            console.error("No build ID available");
-            return;
-          }
-          const url = `/api/build/${build.pk}/export-insufficient-stock/`;
-          // console.log(`Downloading Insufficient Stock CSV from: ${url}`);
-          window.open(url, "_blank");  // open in new tab to trigger download
-        }}
-      />,
+      // <ActionButton
+      //   key="export-insufficient-stock"
+      //   icon={<IconFileSpreadsheet />}
+      //   tooltip="Download Insufficient Stock CSV"
+      //   color="grape"
+      //   onClick={() => {
+      //     if (!build?.pk) {
+      //       console.error("No build ID available");
+      //       return;
+      //     }
+      //     const url = `/api/build/${build.pk}/export-insufficient-stock/`;
+      //     // console.log(`Downloading Insufficient Stock CSV from: ${url}`);
+      //     window.open(url, "_blank");  // open in new tab to trigger download
+      //   }}
+      // />,
+
+        <ActionButton
+          key="export-insufficient-stock"
+          icon={<IconFileSpreadsheet />}
+          tooltip="Download Insufficient Stock CSV"
+          color="grape"
+          onClick={() => {
+            if (!build?.pk) {
+              console.error("No build ID available");
+              return;
+            }
+
+            const url = `/api/build/${build.pk}/export-insufficient-stock/`;
+
+            // Create a hidden link and click it to trigger download
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = ""; // let server suggest filename
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+          }}
+        />,
+
       <ActionButton
         key='allocate-stock'
         icon={<IconArrowRight />}

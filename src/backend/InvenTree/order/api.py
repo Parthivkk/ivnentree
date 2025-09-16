@@ -1317,8 +1317,10 @@ class SalesOrderShipmentMixin:
 
         queryset = serializers.SalesOrderShipmentSerializer.annotate_queryset(queryset)
 
-        return queryset
+        # Debug print
+        print("SalesOrderShipmentMixin.get_queryset ->", queryset.query)
 
+        return queryset
 
 from decimal import Decimal
 from django.http import JsonResponse
@@ -1326,7 +1328,6 @@ from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from order.models import SalesOrderAllocation
 import json
-
 
 class SalesOrderShipmentList(SalesOrderShipmentMixin, ListCreateAPI):
     """API list endpoint for SalesOrderShipment model."""
@@ -1341,6 +1342,12 @@ class SalesOrderShipmentList(SalesOrderShipmentMixin, ListCreateAPI):
         'tracking_number',
         'invoice_number',
     ]
+
+    def list(self, request, *args, **kwargs):
+        print("🔎 GET List request params:", request.query_params)
+        response = super().list(request, *args, **kwargs)
+        print("✅ GET List response:", response.data)
+        return response
 
     def create(self, request, *args, **kwargs): 
         print("🟡 Data being submitted:", request.data)
@@ -1389,7 +1396,7 @@ class SalesOrderShipmentList(SalesOrderShipmentMixin, ListCreateAPI):
                         'part_details': [ 
                             {
                                 'quantity': float(item.quantity),
-                                'sale_price': float(item.line.sale_price.amount) if hasattr(item.line.sale_price, 'amount') else float(item.line.sale_price),  # 👈 FIXED HERE
+                                'sale_price': float(item.line.sale_price.amount) if hasattr(item.line.sale_price, 'amount') else float(item.line.sale_price),
                                 'part_detail': {
                                     'name': item.item.part.name,
                                     'description': item.item.part.description,
@@ -1418,12 +1425,17 @@ class SalesOrderShipmentList(SalesOrderShipmentMixin, ListCreateAPI):
         return response
 
     
-        
 from order.models import SalesOrderAllocation
 import json
 
 class SalesOrderShipmentDetail(SalesOrderShipmentMixin, RetrieveUpdateDestroyAPI):
     """API detail endpoint for SalesOrderShipment model."""
+
+    def retrieve(self, request, *args, **kwargs):
+        print("🔎 GET Detail request params:", request.query_params)
+        response = super().retrieve(request, *args, **kwargs)
+        print("✅ GET Detail response:", response.data)
+        return response
 
     def update(self, request, *args, **kwargs):
         print("🟡 Data being updated:", request.data)
@@ -2444,11 +2456,12 @@ from django.conf import settings
 from django.http import JsonResponse
 import json
 import requests
+from .zoho import get_zoho_access_token, get_zoho_customers, create_zoho_customer, get_zoho_items, create_zoho_item, normalize_phone_e164,get_zoho_invoice_details, get_zoho_invoice_pdf,get_customer_invoices,search_invoices_by_number
 
 @csrf_exempt
 def send_shipment_email(request):
     """
-    Service function to send shipment email with Gmail-compatible formatting.
+    Service function to send shipment email with Gmail-compatible formatting and invoice attachment.
     This extracts the core email logic from the API view.
     Returns: (success: bool, message: str) tuple for use in automation.
     """
@@ -2465,6 +2478,12 @@ def send_shipment_email(request):
         tracking_number = data.get('tracking_number')
         order_id = data.get('order_id')
         courier_company_detail = data.get('courier_company_detail', {})
+        invoice_id = data.get('invoice_id')  # Zoho invoice ID
+        print(f"hello{invoice_id}")
+        attach_invoice = data.get('attach_invoice', True)  # Option to attach invoice
+        invoice_number=data.get('invoice_number')
+        print(f"attach{invoice_number}")
+        
         # tracking_link = courier_company_detail.get('tracking_link', '#')
         tracking_link = f"https://track.aftership.com/dtdc/{tracking_number}" if tracking_number else "#"
 
@@ -2473,6 +2492,15 @@ def send_shipment_email(request):
         if not name or not email or not tracking_number or not order_id:
             return JsonResponse({'success': False, 'message': 'Missing required fields'}, status=400)
 
+        # Fetch the SalesOrderShipment object using the order_id and tracking_number
+        shipment = SalesOrderShipment.objects.filter(order__id=order_id, tracking_number=tracking_number).first()
+
+        if not shipment:
+            return JsonResponse({'success': False, 'message': 'Shipment not found'}, status=404)
+
+        # Check if the email has already been sent for this shipment
+        if shipment.send_shipment:
+            return JsonResponse({'success': False, 'message': 'Shipment email has already been sent'}, status=400)
 
         # WooCommerce API Configuration
         store = settings.WORDPRESS_STORE
@@ -2509,7 +2537,6 @@ def send_shipment_email(request):
                         wc_product_name = product.get('name', sku)
                         wc_slug = product.get('slug', sku)
                         purchased_product_slugs.add(wc_slug)  # Track purchased product
-                        wc_permalink = product.get('permalink', '')
 
                         wc_image_url = ""
                         images = product.get('images', [])
@@ -2526,8 +2553,7 @@ def send_shipment_email(request):
                             'image': {
                                 'src': wc_image_url if wc_image_url else f"{wc_store_url}{internal_image}"
                             },
-                            'slug': wc_slug,
-                            'permalink': wc_permalink
+                            'slug': wc_slug
                         }
 
                         line_items.append(line_item)
@@ -2543,6 +2569,51 @@ def send_shipment_email(request):
         if not line_items:
             return JsonResponse({'success': False, 'message': 'No valid products found in part details'}, status=400)
 
+        # **NEW: Use Invoice Number from SalesOrderShipment**
+        invoice_pdf_content = None
+        invoice_filename = None
+        invoice_details = None
+        
+        # In your views.py, replace the invoice lookup section:
+        if attach_invoice and hasattr(shipment, 'invoice_number') and shipment.invoice_number:
+            try:
+                # Clean the invoice number - remove # and extra spaces
+                invoice_number = shipment.invoice_number.strip().lstrip('#').strip()
+                print(f"[INVOICE DEBUG] Found invoice number in shipment: {shipment.invoice_number}")
+                print(f"[INVOICE DEBUG] Cleaned invoice number: {invoice_number}")
+                
+                # Search for invoice by invoice number
+                matching_invoices = search_invoices_by_number(invoice_number)
+                
+                if matching_invoices and len(matching_invoices) > 0:
+                    # Get the first matching invoice
+                    invoice_basic = matching_invoices[0]
+                    invoice_id = invoice_basic.get('invoice_id')
+                    
+                    print(f"[INVOICE DEBUG] Found matching invoice ID: {invoice_id}")
+                    
+                    # Get detailed invoice information
+                    invoice_details = get_zoho_invoice_details(invoice_id)
+                    
+                    if invoice_details:
+                        print(f"[INVOICE DEBUG] Invoice details retrieved successfully")
+                        
+                        # Download invoice PDF
+                        invoice_pdf_content = get_zoho_invoice_pdf(invoice_id)
+                        if invoice_pdf_content:
+                            invoice_filename = f"Invoice_{invoice_number}.pdf"
+                            print(f"[INVOICE DEBUG] PDF downloaded successfully: {invoice_filename}")
+                        else:
+                            print("[INVOICE WARNING] Failed to download PDF")
+                    else:
+                        print(f"[INVOICE WARNING] Could not get invoice details for ID: {invoice_id}")
+                else:
+                    print(f"[INVOICE WARNING] No invoice found with number: {invoice_number}")
+                    
+            except Exception as e:
+                print(f"[INVOICE ERROR] Error fetching invoice by number: {str(e)}")
+
+
         # Fetch recommended products from WooCommerce (excluding purchased products)
         recommended_items = []
         try:
@@ -2551,7 +2622,7 @@ def send_shipment_email(request):
             rec_response = requests.get(rec_api_url, timeout=10)
             
             # print response status code for debugging
-            # print(f"[DEBUG] Recommended products API response status: {rec_response.json()}")
+            print(f"[DEBUG] Recommended products API response status: {rec_response.status_code}")
 
             if rec_response.status_code == 200:
                 all_products = rec_response.json()
@@ -2569,7 +2640,7 @@ def send_shipment_email(request):
                     available_products = random.sample(available_products, 3)
 
                 for product in available_products:
-                    print("[DEBUG] Full product data:")
+                    print("[DEBUG] Processing recommended product")
 
                     rec_image_url = ""
                     images = product.get('images', [])
@@ -2586,24 +2657,33 @@ def send_shipment_email(request):
                         }
                     }
                     recommended_items.append(recommended_item)
-                    print(f"[DEBUG] Added recommended product: {recommended_item['name']}(Price: Rs.{recommended_item['price']})")
+                    print(f"[DEBUG] Added recommended product: {recommended_item['name']} (Price: Rs.{recommended_item['price']})")
             else:
                 print(f"[WARNING] WooCommerce API error for recommended products: {rec_response.status_code}")
         except Exception as e:
             print(f"[ERROR] Error fetching recommended products: {str(e)}")
 
-        subject = f'Your order is confirmed! - Order #{order_id}'
-        from_email = settings.EMAIL_HOST_USER
+        # Prepare email subject with invoice info if available
+        subject_suffix = ""
+        if invoice_details:
+            invoice_number = invoice_details.get('invoice_number', '')
+            if invoice_number:
+                subject_suffix = f" - Invoice #{invoice_number}"
+        
+        subject = f'Your order is confirmed! - Order #{order_id}{subject_suffix}'
+        from_email = "Vicharak Sales Team <sales@vicharak.in>"
         to = [email]
 
         # Generate HTML for purchased products
         product_html = ""
         product_names = []
+        total_amount = 0
 
         for item in line_items:
             image_url = item['image']['src'] if item.get('image') and item['image'].get('src') else ''
             product_name = item['slug'].replace('-', ' ').upper()
             product_names.append(product_name)
+            total_amount += float(item['total'])
 
             product_html += f"""
             <tr>
@@ -2623,6 +2703,20 @@ def send_shipment_email(request):
             """
 
         product_names_str = ", ".join(product_names)
+
+        # Add total row if invoice details are available
+        if invoice_details:
+            invoice_total = invoice_details.get('total', total_amount)
+            product_html += f"""
+            <tr style="border-top: 2px solid #333333;">
+                <td colspan="3" style="padding: 15px 10px; text-align: right; font-size: 16px; font-weight: 700; color: #333333;">
+                    Total Amount:
+                </td>
+                <td style="width: 100px; padding: 15px 0 15px 10px; text-align: right; font-size: 16px; font-weight: 700; color: #333333;">
+                    Rs. {float(invoice_total):,.2f}
+                </td>
+            </tr>
+            """
 
         # Generate HTML for recommended products - Mobile responsive
         recommended_html = ""
@@ -2648,6 +2742,20 @@ def send_shipment_email(request):
             </a>
             """
 
+        # Add invoice info section if available
+        invoice_section = ""
+        if invoice_details:
+            invoice_number = invoice_details.get('invoice_number', '')
+            invoice_date = invoice_details.get('date', '')
+            invoice_section = f"""
+            <!-- Invoice Info Section -->
+            <div style="background-color: #E8F5E8; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #4CAF50;">
+                <div style="font-size: 16px; font-weight: 600; color: #2E7D32; margin-bottom: 10px;">📄 Invoice Attached</div>
+                <div style="font-size: 14px; color: #333333; margin-bottom: 5px;">Invoice Number: <strong>{invoice_number}</strong></div>
+                <div style="font-size: 14px; color: #333333;">Invoice Date: <strong>{invoice_date}</strong></div>
+                <div style="font-size: 12px; color: #666666; margin-top: 10px;">Please find your invoice attached to this email for your records.</div>
+            </div>
+            """
 
         # Gmail-compatible HTML email template with responsive design
         html_content = f"""
@@ -2759,6 +2867,8 @@ def send_shipment_email(request):
                                         </tr>
                                     </table>
                                     
+                                    {invoice_section}
+                                    
                                     <!-- Divider -->
                                     <div style="height: 1px; background-color: #e0e0e0; margin: 30px 0;"></div>
                                     
@@ -2847,22 +2957,41 @@ def send_shipment_email(request):
         </html>
         """
 
+        # Create the email message
         email_msg = EmailMultiAlternatives(
             subject,
             'This is an HTML email. Please view it in an HTML-compatible email client.',  # Fallback text
-            settings.EMAIL_HOST_USER,
-            [email]
+            from_email,
+            to
         )
         email_msg.attach_alternative(html_content, "text/html")
-        email_msg.send()
+        
+        # Attach invoice PDF if available
+        if invoice_pdf_content and invoice_filename:
+            try:
+                email_msg.attach(invoice_filename, invoice_pdf_content, 'application/pdf')
+                print(f"[INVOICE DEBUG] Invoice PDF attached: {invoice_filename}")
+            except Exception as e:
+                print(f"[INVOICE ERROR] Failed to attach PDF: {str(e)}")
 
-        return JsonResponse({'success': True, 'message': 'Email sent successfully'})
+        # Send the email
+        email_msg.send()
+        print("[EMAIL DEBUG] Email sent successfully")
+
+        # Update shipment status after sending the email
+        shipment.send_shipment = True
+        shipment.save()
+
+        success_message = 'Email sent successfully'
+        if invoice_filename:
+            success_message += f' with invoice attachment ({invoice_filename})'
+
+        return JsonResponse({'success': True, 'message': success_message})
 
     except Exception as e:
         print(f"[EMAIL ERROR] {str(e)}")
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
-from .zoho import get_zoho_access_token, get_zoho_customers, create_zoho_customer, get_zoho_items, create_zoho_item, normalize_phone_e164
 import json
 import logging
 import traceback

@@ -25,7 +25,7 @@ import { CompanyTable } from '../../tables/company/CompanyTable';
 import { ManufacturerPartTable } from '../../tables/purchasing/ManufacturerPartTable';
 import { PurchaseOrderTable } from '../../tables/purchasing/PurchaseOrderTable';
 import { SupplierPartTable } from '../../tables/purchasing/SupplierPartTable';
-import BuildImpactReport from '../../pages/purchasing/BuildImpactReport';
+import BuildImpactReport from '../../tables/purchasing/BuildImpactTable';
 
 function PurchaseOrderOverview({
   view

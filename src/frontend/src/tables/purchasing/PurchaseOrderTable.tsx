@@ -47,6 +47,10 @@ import {
   TargetDateBeforeFilter
 } from '../Filter';
 import { InvenTreeTable } from '../InvenTreeTable';
+import { Anchor } from '@mantine/core';
+import { cancelEvent } from '@lib/functions/Events';
+import { Link } from 'react-router-dom';
+import { companyFields } from '../../forms/CompanyForms';
 
 /**
  * Display a table of purchase orders
@@ -102,13 +106,34 @@ export function PurchaseOrderTable({
     return [
       ReferenceColumn({}),
       DescriptionColumn({}),
+      // {
+      //   accessor: 'supplier__name',
+      //   title: t`Supplier`,
+      //   sortable: true,
+      //   render: (record: any) => (
+      //     <CompanyColumn company={record.supplier_detail} />
+      //   )
+      // },
       {
         accessor: 'supplier__name',
         title: t`Supplier`,
         sortable: true,
-        render: (record: any) => (
-          <CompanyColumn company={record.supplier_detail} />
-        )
+        render: (record: any) => {
+          const supplier = record?.supplier_detail;
+          if (!supplier) return '-';
+
+          const url = `/company/${supplier.pk}/details`;
+
+    return (
+      <Anchor
+        component={Link}
+        to={url}
+        title={supplier.name}
+      >
+        <CompanyColumn company={supplier} />
+      </Anchor>
+    );
+        }
       },
       {
         accessor: 'supplier_reference'
@@ -145,7 +170,19 @@ export function PurchaseOrderTable({
     ];
   }, []);
 
-  const purchaseOrderFields = usePurchaseOrderFields({});
+  var params = {
+    is_supplier: true,
+  };
+  const newCompany = useCreateApiFormModal({
+    url: ApiEndpoints.company_list,
+    title: t`Add Company`,
+    fields: companyFields(),
+    initialData: params,
+    follow: true,
+    modelType: ModelType.company
+  });
+
+  const purchaseOrderFields = usePurchaseOrderFields({modal:newCompany});
 
   const newPurchaseOrder = useCreateApiFormModal({
     url: ApiEndpoints.purchase_order_list,
@@ -180,6 +217,7 @@ export function PurchaseOrderTable({
   return (
     <>
       {newPurchaseOrder.modal}
+      {newCompany.modal}
       <InvenTreeTable
         url={apiUrl(ApiEndpoints.purchase_order_list)}
         tableState={table}

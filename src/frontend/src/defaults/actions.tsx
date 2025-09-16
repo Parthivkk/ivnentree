@@ -73,7 +73,14 @@ export function getActions(navigate: NavigateFunction) {
       description: t`Scan a barcode or QR code`,
       onClick: () => openQrModal(navigate),
       leftSection: <IconBarcode size='1.2rem' />
-    }
+    },
+    // {
+    //   id: 'custom-scanner',
+    //   label: t`Custom Scanner`,
+    //   description: t`Open the custom scanner tool`,
+    //   onClick: () => navigate('/scanner/custom'),
+    //   leftSection: <IconBarcode size='1.2rem' />
+    // }
   ];
 
   // Staff actions

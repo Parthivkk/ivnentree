@@ -12,6 +12,7 @@ import { useSalesOrderFields } from '../../forms/SalesOrderForms';
 import { useCreateApiFormModal } from '../../hooks/UseForm';
 import { useTable } from '../../hooks/UseTable';
 import { useUserState } from '../../states/UserState';
+import { companyFields } from '../../forms/CompanyForms';
 import {
   CompanyColumn,
   CreatedByColumn,
@@ -48,6 +49,9 @@ import {
   TargetDateBeforeFilter
 } from '../Filter';
 import { InvenTreeTable } from '../InvenTreeTable';
+import { Anchor } from '@mantine/core';
+import { Link } from 'react-router-dom';
+import type { ApiFormFieldSet } from '@lib/types/Forms';
 
 export function SalesOrderTable({
   partId,
@@ -60,22 +64,22 @@ export function SalesOrderTable({
   const user = useUserState();
 
   // Function to download the label file
-  const downloadLabel = (url: string, filename: string): void => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename; // Set the filename
-    link.setAttribute('download', filename);
-    link.style.display = 'none';
+  // const downloadLabel = (url: string, filename: string): void => {
+  //   const link = document.createElement('a');
+  //   link.href = url;
+  //   link.download = filename; // Set the filename
+  //   link.setAttribute('download', filename);
+  //   link.style.display = 'none';
 
-    // Append to body, trigger the download, and remove the link
-    document.body.appendChild(link);
-    link.click();
+  //   // Append to body, trigger the download, and remove the link
+  //   document.body.appendChild(link);
+  //   link.click();
 
-    // Cleanup
-    setTimeout(() => {
-      document.body.removeChild(link);
-    }, 100);
-  };
+  //   // Cleanup
+  //   setTimeout(() => {
+  //     document.body.removeChild(link);
+  //   }, 100);
+  // };
 
 
   const tableFilters: TableFilter[] = useMemo(() => {
@@ -124,7 +128,51 @@ export function SalesOrderTable({
     return filters;
   }, [partId]);
 
-  const salesOrderFields = useSalesOrderFields({});
+    // New modal for Add Company
+  const newCompany = useCreateApiFormModal({
+    url: ApiEndpoints.company_list,
+    title: t`Add Company`, 
+    fields: companyFields(),
+    follow: true,
+    modelType: ModelType.company
+  });
+
+    const addressFields: ApiFormFieldSet = useMemo(() => {
+      return {
+        company: {},
+        title: {},
+        primary: {},
+        line1: {},
+        line2: {},
+        postal_code: {},
+        postal_city: {},
+        province: {},
+        country: {},
+        shipping_notes: {},
+        internal_shipping_notes: {},
+        link: {}
+      };
+    }, []);
+  
+  const newAddress = useCreateApiFormModal({
+    url: ApiEndpoints.address_list,
+    title: t`Add Address`,
+    fields: addressFields,
+    // initialData: {
+    //   company: companyId
+    // },
+    successMessage: t`Address created`,
+    table: table
+  });
+
+  // Pass the newCompany modal to the salesOrderFields
+  const salesOrderFields = useSalesOrderFields({ 
+    modals: { 
+    company: newCompany, 
+    address: newAddress 
+  } 
+
+  });
 
   const newSalesOrder = useCreateApiFormModal({
     url: ApiEndpoints.sales_order_list,
@@ -144,19 +192,42 @@ export function SalesOrderTable({
         tooltip={t`Add Sales Order`}
         onClick={() => newSalesOrder.open()}
         hidden={!user.hasAddRole(UserRoles.sales_order)}
-      />
+      />,
+      // <AddItemButton
+      //   key="add-company"
+      //   tooltip={t`Add Company`}
+      //   onClick={() => newCompany.open()}
+      //   hidden={!user.hasAddRole(UserRoles.sales_order)}
+      // />
     ];
-  }, [user]);
+  }, [user, newSalesOrder, newCompany]);
 
   const tableColumns = useMemo(() => {
     return [
       ReferenceColumn({}),
-      {
-        accessor: 'customer__name',
-        title: t`Customer`,
-        sortable: true,
-        render: (record: any) => <CompanyColumn company={record.customer_detail} />
-      },
+      // {
+      //   accessor: 'customer__name',
+      //   title: t`Customer`,
+      //   sortable: true,
+      //   render: (record: any) => <CompanyColumn company={record.customer_detail} />
+      // },
+    {
+      accessor: 'customer__name',
+      title: t`Customer`,
+      sortable: true,
+      render: (record: any) => {
+        const customer = record?.customer_detail;
+        if (!customer) return '-';
+
+        const url = `/company/${customer.pk}/details`;
+
+        return (
+          <Anchor component={Link} to={url} title={customer.name}>
+            <CompanyColumn company={customer} />
+          </Anchor>
+        );
+      }
+    },
       // Use the ShippingLabelColumn here
       ShippingLabelColumn({}),  // This is where you add the custom column for shipping labels
     
@@ -193,6 +264,8 @@ export function SalesOrderTable({
   return (
     <>
       {newSalesOrder.modal}
+      {newCompany.modal} {/* Keep this modal rendering here */}
+      {newAddress.modal}
       <InvenTreeTable
         url={apiUrl(ApiEndpoints.sales_order_list)}
         tableState={table}

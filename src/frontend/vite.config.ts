@@ -95,7 +95,7 @@ export default defineConfig(({ command, mode }) => {
         // Use polling only for WSL as the file system doesn't trigger notifications for Linux apps
         // Ref: https://github.com/vitejs/vite/issues/1153#issuecomment-785467271
         usePolling: IS_IN_WSL
-      }
+      },
     },
     define: {
       ...__INVENTREE_VERSION_INFO__

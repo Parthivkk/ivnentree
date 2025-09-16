@@ -1,7 +1,8 @@
 import { t } from '@lingui/core/macro';
-import { IconTruckDelivery } from '@tabler/icons-react';
+import { IconTruckDelivery, IconPlus  } from '@tabler/icons-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '@mantine/core';
 
 
 import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
@@ -181,7 +182,14 @@ export default function SalesOrderShipmentTable({
       },
       LinkColumn({
         accessor: 'link'
-      })
+      }),
+        {
+        accessor: 'send_shipment',
+        title: t`Send Shipment Mail`,
+        switchable: true,
+        sortable: false,
+        render: (record: any) => <YesNoButton value={!!record.send_shipment} />
+      },
     ];
   }, []);
 
@@ -241,14 +249,25 @@ export default function SalesOrderShipmentTable({
             newShipment.open();
           }}
         />
-        <AddItemButton
+        {/* <AddItemButton
           key='add-courier-company'
           tooltip={t`Add Courier Company`}
           hidden={!user.hasAddRole(UserRoles.sales_order)}
           onClick={() => {
             newCourierCompany.open(); // Open the courier company modal
           }}
-        />
+        /> */}
+        <Button
+          key="add-courier-company"
+          hidden={!user.hasAddRole(UserRoles.sales_order)}
+          leftSection={<IconPlus size={16} />}   // 👈 icon on the left
+          onClick={() => {
+            newCourierCompany.open(); // Open the courier company modal
+          }}
+        >
+          {t`Add Courier Company`}
+        </Button>
+
       </>
     ];
   }, [user]);

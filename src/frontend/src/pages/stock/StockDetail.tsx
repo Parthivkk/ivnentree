@@ -134,6 +134,7 @@ export default function StockDetail() {
   const detailsPanel = useMemo(() => {
     const data = { ...stockitem };
     const part = stockitem?.part_detail ?? {};
+    console.log('Stock item part data', part);
 
     data.available_stock = Math.max(0, data.quantity - data.allocated);
 

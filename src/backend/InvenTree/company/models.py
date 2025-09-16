@@ -172,7 +172,8 @@ class Company(
         }
     individual_name = models.CharField(
         max_length=250,
-        default='Unknown',  # <-- Add this
+        # default='Unknown',  # <-- Add this
+        null=True,
         blank=False,
         help_text=_('individual name'),
         verbose_name=_('individual name'),
@@ -180,7 +181,8 @@ class Company(
 
     name = models.CharField(
         max_length=100,
-        blank=False,
+        blank=True,   # ✅ allows leaving it empty in forms
+        null=True,    # ✅ optional: allows NULL in DB instead of just ''
         help_text=_('Company name'),
         verbose_name=_('Company name'),
     )

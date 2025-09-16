@@ -294,7 +294,7 @@ export default function PurchaseOrderDetail() {
       },
       {
         type: 'text',
-        name: 'shipping_charge',
+        name: 'shipment',
         label: t`Shipping Charge`,
         value_formatter: () => {
           return (

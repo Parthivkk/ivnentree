@@ -48,7 +48,9 @@ import {
   TargetDateBeforeFilter
 } from '../Filter';
 import { InvenTreeTable } from '../InvenTreeTable';
-import { Button, Group } from '@mantine/core';
+import { Button, Group, Anchor, Text, Image, Tooltip } from '@mantine/core';
+import { IconLink } from '@tabler/icons-react';
+import { cancelEvent } from '@lib/functions/Events';
 
 /*
  * Construct a table of build orders, according to the provided parameters
@@ -68,11 +70,36 @@ export function BuildOrderTable({
   const tableColumns = useMemo(() => {
     return [
       ReferenceColumn({}),
+      // {
+      //   accessor: 'part',
+      //   sortable: true,
+      //   switchable: false,
+      //   render: (record: any) => PartColumn({ part: record.part_detail })
+      // },
       {
         accessor: 'part',
         sortable: true,
         switchable: false,
-        render: (record: any) => PartColumn({ part: record.part_detail })
+        render: (record: any) => {
+          const part = record?.part_detail;
+          if (!part) return t`No Part`;
+
+          const url = `/web/part/${part.pk}/details`;
+
+          return (
+            <Anchor
+              href={url}
+              onClick={(event: any) => {
+                cancelEvent(event); // prevent full page reload
+                window.open(url, '_blank', 'noopener,noreferrer'); // open in new tab
+              }}
+              title={part.name}
+            >
+              {/* Reuse your existing PartColumn renderer */}
+              {PartColumn({ part })}
+            </Anchor>
+          );
+        }
       },
       {
         accessor: 'part_detail.IPN',
@@ -234,7 +261,7 @@ const tableActions = useMemo(() => {
     <Group justify="flex-start" key="combined-build-orders">
       <Button
         size="xs"
-        color="blue"
+        // color="blue"
         onClick={() => {
           const selected = table.selectedRecords || [];
 

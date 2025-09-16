@@ -108,13 +108,15 @@ type FieldProps = {
 };
 
 function HoverNameBadge(data: any, type: BadgeType) {
+  console.log("data", data);
+  console.log("type", type);
   function lines(data: any) {
     switch (type) {
       case 'owner':
         return [
           `${data.label}: ${data.name}`,
           data.name,
-          getDetailUrl(data.owner_model, data.pk, true),
+          getDetailUrl(data.owner_model, data.owner_id, true),
           undefined,
           undefined
         ];
@@ -122,7 +124,7 @@ function HoverNameBadge(data: any, type: BadgeType) {
         return [
           `${data.first_name} ${data.last_name}`,
           data.username,
-          getDetailUrl(ModelType.user, data.pk, true),
+          getDetailUrl(ModelType.user, data.owner_id, true),
           data?.image,
           <>
             {data.is_superuser && <Badge color='red'>{t`Superuser`}</Badge>}
@@ -134,7 +136,7 @@ function HoverNameBadge(data: any, type: BadgeType) {
         return [
           data.name,
           data.name,
-          getDetailUrl(ModelType.group, data.pk, true),
+          getDetailUrl(ModelType.group, data.owner_id, true),
           data?.image,
           undefined
         ];
@@ -296,6 +298,7 @@ function NumberValue(props: Readonly<FieldProps>) {
  */
 function TableStringValue(props: Readonly<FieldProps>) {
   const value = props?.field_value;
+  // console.log("props", props);
 
   let renderedValue = null;
 

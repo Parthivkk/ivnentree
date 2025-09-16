@@ -88,6 +88,7 @@
         "embla-carousel-react": "^8.5.2",
         "fuse.js": "^7.0.0",
         "html5-qrcode": "^2.3.8",
+        "lucide-react": "^0.542.0",
         "mantine-contextmenu": "^7.15.3",
         "mantine-datatable": "^7.17.1",
         "qrcode": "^1.5.4",
@@ -102,6 +103,7 @@
         "react-window": "1.8.10",
         "recharts": "^2.15.0",
         "styled-components": "^6.1.14",
+        "tesseract.js": "^6.0.1",
         "zustand": "^5.0.3"
     },
     "devDependencies": {

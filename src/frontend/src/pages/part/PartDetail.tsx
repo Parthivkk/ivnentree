@@ -198,13 +198,13 @@ export default function PartDetail() {
         copy: true,
         hidden: !part.IPN
       },
-      {
-        type: 'string',
-        name: 'IPNcsa',
-        label: t`IPNcsa`,
-        copy: true,
-        hidden: !part.IPN
-      },
+      // {
+      //   type: 'string',
+      //   name: 'IPNcsa',
+      //   label: t`IPNcsa`,
+      //   copy: true,
+      //   hidden: !part.IPN
+      // },
       {
         type: 'string',
         name: 'description',
@@ -238,6 +238,14 @@ export default function PartDetail() {
         label: t`Category`,
         model: ModelType.partcategory
       },
+      {
+        type: 'string',
+        name: 'MPN',
+        label: t`MPN`,
+        icon: 'description',
+        copy: true
+      },
+
       {
         type: 'link',
         name: 'default_location',

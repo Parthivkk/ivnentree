@@ -12,7 +12,6 @@ import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
 import { ModelType } from '@lib/enums/ModelType';
 import RemoveRowButton from '../components/buttons/RemoveRowButton';
 import { StandaloneField } from '../components/forms/StandaloneField';
-
 import { apiUrl } from '@lib/functions/Api';
 import type {
   ApiFormAdjustFilterType,
@@ -25,11 +24,14 @@ import { useCreateApiFormModal } from '../hooks/UseForm';
 import { useGlobalSettingsState } from '../states/SettingsStates';
 import { PartColumn } from '../tables/ColumnRenderers';
 import axios from 'axios';
+import { openModal } from '../states/ModalState';
 
 export function useSalesOrderFields({
-  duplicateOrderId
+  duplicateOrderId,
+  modals  // Add this parameter
 }: {
   duplicateOrderId?: number;
+  modals ?: any; // Add this to the type definition
 }): ApiFormFieldSet {
   const globalSettings = useGlobalSettingsState();
 
@@ -38,12 +40,17 @@ export function useSalesOrderFields({
       reference: {},
       description: {},
       customer: {
-        disabled: duplicateOrderId != undefined,
-        filters: {
-          is_customer: true,
-          active: true
-        }
-      },
+              disabled: duplicateOrderId != undefined,
+              filters: {
+                is_customer: true,
+                active: true
+              }
+            },
+      // 👇 example for multiple inline buttons
+      ...(modals?.company && {
+        _addCompanyButton: openModal(modals.company),
+      }),
+
       customer_reference: {},
       project_code: {},
       order_currency: {},
@@ -72,11 +79,15 @@ export function useSalesOrderFields({
           };
         }
       },
+      ...(modals?.address && {
+        _addAddressButton: openModal(modals.address),
+      }),
+      
       responsible: {
         icon: <IconUsers />
       }
     };
-
+    
     // Order duplication fields
     if (!!duplicateOrderId) {
       fields.duplicate = {
@@ -96,9 +107,8 @@ export function useSalesOrderFields({
     }
 
     return fields;
-  }, [duplicateOrderId, globalSettings]);
+  }, [duplicateOrderId, globalSettings, modals ]);
 }
-
 export function useSalesOrderLineItemFields({
   customerId,
   orderId,
@@ -403,12 +413,13 @@ export function useSalesOrderShipmentFields({
         //   label: company.company_name
         // })),
       },
-      send_email: {
-        field_type: 'boolean',
-        label: t`Send Shipment Email`,
-        help_text: t`Send confirmation email to customer`,
-        default: false
-      }
+      // send_email: {
+      //   field_type: 'boolean',
+      //   label: t`Send Shipment Email`,
+      //   help_text: t`Send confirmation email to customer`,
+      //   default: false
+      // },
+      send_shipment:{},
     };
   }, [courierCompanies, pending]);
 }

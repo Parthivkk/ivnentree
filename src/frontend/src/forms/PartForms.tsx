@@ -7,14 +7,17 @@ import { apiUrl } from '@lib/functions/Api';
 import type { ApiFormFieldSet } from '@lib/types/Forms';
 import { useApi } from '../contexts/ApiContext';
 import { useGlobalSettingsState } from '../states/SettingsStates';
+import { openModal } from '../states/ModalState';
 
 /**
  * Construct a set of fields for creating / editing a Part instance
  */
 export function usePartFields({
-  create = false
+  create = false,
+  modal
 }: {
   create?: boolean;
+  modal?: any;
 }): ApiFormFieldSet {
   const settings = useGlobalSettingsState();
 
@@ -25,8 +28,12 @@ export function usePartFields({
           structural: false
         }
       },
+      ...(modal && {
+        _addCategoryButton: openModal(modal),
+      }),
       name: {},
-      IPN: {},
+      // IPN: {},
+      MPN: {},
       description: {},
       revision: {},
       revision_of: {

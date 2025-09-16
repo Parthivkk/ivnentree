@@ -278,3 +278,389 @@ def create_zoho_item(line):
     res = requests.post(url, headers=headers, params=params, json=payload)
     res.raise_for_status()
     return res.json()["item"]["item_id"]
+
+
+# ==================== INVOICE FUNCTIONS ====================
+
+def get_zoho_invoices(page=1, per_page=20, status=None, customer_id=None, date_from=None, date_to=None):
+    """
+    Fetch invoices from Zoho Books with optional filters
+    
+    Args:
+        page (int): Page number (default: 1)
+        per_page (int): Number of invoices per page (max 200, default: 20)
+        status (str): Invoice status - 'draft', 'sent', 'overdue', 'paid', etc.
+        customer_id (str): Filter by specific customer
+        date_from (str): Start date in YYYY-MM-DD format
+        date_to (str): End date in YYYY-MM-DD format
+    
+    Returns:
+        dict: Response containing invoices list and pagination info
+    """
+    url = "https://www.zohoapis.in/books/v3/invoices"
+    token = get_zoho_access_token()
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+    
+    params = {
+        "organization_id": settings.ZOHO_BOOKS["organization_id"],
+        "page": page,
+        "per_page": min(per_page, 200)  # Zoho max is 200
+    }
+    
+    # Add optional filters
+    if status:
+        params["status"] = status
+    if customer_id:
+        params["customer_id"] = customer_id
+    if date_from:
+        params["date_start"] = date_from
+    if date_to:
+        params["date_end"] = date_to
+
+    try:
+        response = requests.get(url, headers=headers, params=params)
+        response.raise_for_status()
+        
+        data = response.json()
+        print(f"[DEBUG] Fetched {len(data.get('invoices', []))} invoices from Zoho")
+        return data
+        
+    except requests.exceptions.HTTPError as e:
+        print(f"[ERROR] Failed to fetch Zoho invoices: {e}")
+        return {"invoices": [], "page_context": {}}
+
+
+def get_zoho_invoice_details(invoice_id):
+    """
+    Get detailed information for a specific invoice
+    
+    Args:
+        invoice_id (str): The Zoho invoice ID
+        
+    Returns:
+        dict: Detailed invoice information
+    """
+    url = f"https://www.zohoapis.in/books/v3/invoices/{invoice_id}"
+    token = get_zoho_access_token()
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+    
+    params = {"organization_id": settings.ZOHO_BOOKS["organization_id"]}
+    
+    try:
+        response = requests.get(url, headers=headers, params=params)
+        response.raise_for_status()
+        
+        data = response.json()
+        invoice = data.get("invoice", {})
+        print(f"[DEBUG] Fetched invoice details for ID: {invoice_id}")
+        return invoice
+        
+    except requests.exceptions.HTTPError as e:
+        print(f"[ERROR] Failed to fetch invoice details for ID {invoice_id}: {e}")
+        return {}
+
+
+def create_zoho_invoice(customer_id, line_items, invoice_data=None):
+    """
+    Create a new invoice in Zoho Books
+    
+    Args:
+        customer_id (str): Zoho customer ID
+        line_items (list): List of line items for the invoice
+        invoice_data (dict): Additional invoice data (optional)
+    
+    Example line_items format:
+    [
+        {
+            "item_id": "item_id_from_zoho",
+            "name": "Product Name",
+            "rate": 100.0,
+            "quantity": 2,
+            "description": "Product description"
+        }
+    ]
+    
+    Returns:
+        dict: Created invoice response
+    """
+    url = "https://www.zohoapis.in/books/v3/invoices"
+    token = get_zoho_access_token()
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+    
+    # Default invoice data
+    default_data = {
+        "customer_id": customer_id,
+        "line_items": line_items,
+    }
+    
+    # Merge with additional data if provided
+    if invoice_data:
+        default_data.update(invoice_data)
+    
+    params = {"organization_id": settings.ZOHO_BOOKS["organization_id"]}
+    
+    print(f"[DEBUG] Creating Zoho invoice with payload: {json.dumps(default_data, indent=2)}")
+    
+    try:
+        response = requests.post(url, headers=headers, params=params, json=default_data)
+        response.raise_for_status()
+        
+        response_data = response.json()
+        invoice = response_data.get("invoice", {})
+        invoice_id = invoice.get("invoice_id")
+        
+        print(f"[DEBUG] Successfully created Zoho invoice with ID: {invoice_id}")
+        return {
+            "success": True,
+            "invoice_id": invoice_id,
+            "invoice": invoice,
+            "message": response_data.get("message", "Invoice created successfully")
+        }
+        
+    except requests.exceptions.HTTPError as e:
+        try:
+            error_response = response.json()
+            error_message = error_response.get("message", "Unknown error occurred.")
+        except Exception:
+            error_message = str(e)
+        
+        print(f"[ERROR] Failed to create Zoho invoice: {error_message}")
+        return {
+            "success": False,
+            "error": error_message
+        }
+
+
+def update_zoho_invoice(invoice_id, update_data):
+    """
+    Update an existing invoice in Zoho Books
+    
+    Args:
+        invoice_id (str): The Zoho invoice ID to update
+        update_data (dict): Data to update
+        
+    Returns:
+        dict: Updated invoice response
+    """
+    url = f"https://www.zohoapis.in/books/v3/invoices/{invoice_id}"
+    token = get_zoho_access_token()
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+    
+    params = {"organization_id": settings.ZOHO_BOOKS["organization_id"]}
+    
+    print(f"[DEBUG] Updating Zoho invoice {invoice_id} with data: {json.dumps(update_data, indent=2)}")
+    
+    try:
+        response = requests.put(url, headers=headers, params=params, json=update_data)
+        response.raise_for_status()
+        
+        response_data = response.json()
+        invoice = response_data.get("invoice", {})
+        
+        print(f"[DEBUG] Successfully updated Zoho invoice ID: {invoice_id}")
+        return {
+            "success": True,
+            "invoice": invoice,
+            "message": response_data.get("message", "Invoice updated successfully")
+        }
+        
+    except requests.exceptions.HTTPError as e:
+        try:
+            error_response = response.json()
+            error_message = error_response.get("message", "Unknown error occurred.")
+        except Exception:
+            error_message = str(e)
+        
+        print(f"[ERROR] Failed to update Zoho invoice {invoice_id}: {error_message}")
+        return {
+            "success": False,
+            "error": error_message
+        }
+
+
+def send_zoho_invoice(invoice_id, send_customer_statement=False, send_attachment=True):
+    """
+    Send an invoice via email through Zoho Books
+    
+    Args:
+        invoice_id (str): The Zoho invoice ID to send
+        send_customer_statement (bool): Include customer statement
+        send_attachment (bool): Include PDF attachment
+        
+    Returns:
+        dict: Send response
+    """
+    url = f"https://www.zohoapis.in/books/v3/invoices/{invoice_id}/status/sent"
+    token = get_zoho_access_token()
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+    
+    params = {
+        "organization_id": settings.ZOHO_BOOKS["organization_id"],
+        "send_customer_statement": send_customer_statement,
+        "send_attachment": send_attachment
+    }
+    
+    try:
+        response = requests.post(url, headers=headers, params=params)
+        response.raise_for_status()
+        
+        response_data = response.json()
+        print(f"[DEBUG] Successfully sent Zoho invoice ID: {invoice_id}")
+        return {
+            "success": True,
+            "message": response_data.get("message", "Invoice sent successfully")
+        }
+        
+    except requests.exceptions.HTTPError as e:
+        try:
+            error_response = response.json()
+            error_message = error_response.get("message", "Unknown error occurred.")
+        except Exception:
+            error_message = str(e)
+        
+        print(f"[ERROR] Failed to send Zoho invoice {invoice_id}: {error_message}")
+        return {
+            "success": False,
+            "error": error_message
+        }
+
+
+def get_zoho_invoice_pdf(invoice_id):
+    """
+    Download invoice PDF from Zoho Books
+    
+    Args:
+        invoice_id (str): The Zoho invoice ID
+        
+    Returns:
+        bytes: PDF content or None if failed
+    """
+    url = f"https://www.zohoapis.in/books/v3/invoices/{invoice_id}"
+    token = get_zoho_access_token()
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Accept": "application/pdf"
+    }
+    
+    params = {"organization_id": settings.ZOHO_BOOKS["organization_id"]}
+    
+    try:
+        response = requests.get(url, headers=headers, params=params)
+        response.raise_for_status()
+        
+        print(f"[DEBUG] Successfully downloaded PDF for invoice ID: {invoice_id}")
+        return response.content
+        
+    except requests.exceptions.HTTPError as e:
+        print(f"[ERROR] Failed to download PDF for invoice {invoice_id}: {e}")
+        return None
+
+
+def delete_zoho_invoice(invoice_id):
+    """
+    Delete an invoice from Zoho Books
+    
+    Args:
+        invoice_id (str): The Zoho invoice ID to delete
+        
+    Returns:
+        dict: Delete response
+    """
+    url = f"https://www.zohoapis.in/books/v3/invoices/{invoice_id}"
+    token = get_zoho_access_token()
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+    
+    params = {"organization_id": settings.ZOHO_BOOKS["organization_id"]}
+    
+    try:
+        response = requests.delete(url, headers=headers, params=params)
+        response.raise_for_status()
+        
+        response_data = response.json()
+        print(f"[DEBUG] Successfully deleted Zoho invoice ID: {invoice_id}")
+        return {
+            "success": True,
+            "message": response_data.get("message", "Invoice deleted successfully")
+        }
+        
+    except requests.exceptions.HTTPError as e:
+        try:
+            error_response = response.json()
+            error_message = error_response.get("message", "Unknown error occurred.")
+        except Exception:
+            error_message = str(e)
+        
+        print(f"[ERROR] Failed to delete Zoho invoice {invoice_id}: {error_message}")
+        return {
+            "success": False,
+            "error": error_message
+        }
+
+
+# ==================== HELPER FUNCTIONS ====================
+
+def get_customer_invoices(customer_id, status=None):
+    """
+    Get all invoices for a specific customer
+    
+    Args:
+        customer_id (str): Zoho customer ID
+        status (str): Optional status filter
+        
+    Returns:
+        list: List of customer invoices
+    """
+    invoices_data = get_zoho_invoices(customer_id=customer_id, status=status, per_page=200)
+    return invoices_data.get("invoices", [])
+
+
+def search_invoices_by_number(invoice_number):
+    """
+    Search for invoices by invoice number
+    
+    Args:
+        invoice_number (str): Invoice number to search for
+        
+    Returns:
+        list: List of matching invoices
+    """
+    url = "https://www.zohoapis.in/books/v3/invoices"
+    token = get_zoho_access_token()
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+    
+    params = {
+        "organization_id": settings.ZOHO_BOOKS["organization_id"],
+        "invoice_number": invoice_number
+    }
+    
+    try:
+        response = requests.get(url, headers=headers, params=params)
+        response.raise_for_status()
+        
+        data = response.json()
+        return data.get("invoices", [])
+        
+    except requests.exceptions.HTTPError as e:
+        print(f"[ERROR] Failed to search invoices by number {invoice_number}: {e}")
+        return []

@@ -1,0 +1,569 @@
+[
+  {
+    "model": "auth.group",
+    "pk": 1,
+    "fields": {
+      "name": "Vicharak-staff",
+      "permissions": []
+    }
+  },
+  {
+    "model": "auth.group",
+    "pk": 2,
+    "fields": {
+      "name": "design-team",
+      "permissions": []
+    }
+  },
+  {
+    "model": "auth.group",
+    "pk": 3,
+    "fields": {
+      "name": "only-stock-read-write",
+      "permissions": []
+    }
+  },
+  {
+    "model": "auth.group",
+    "pk": 4,
+    "fields": {
+      "name": "sales",
+      "permissions": []
+    }
+  },
+  {
+    "model": "auth.group",
+    "pk": 5,
+    "fields": {
+      "name": "Stock Viewers",
+      "permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$mwUj59accMJLPJtGdQCVuA$m3yX1wpt0mT5QTLZA4zyi1r/IaZQEyakrmaR8vusmiA=",
+      "last_login": "2025-07-05T07:02:25.066Z",
+      "is_superuser": true,
+      "username": "admin",
+      "first_name": "",
+      "last_name": "",
+      "email": "akshar@vicharak.in",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2024-07-04T17:14:50.686Z",
+      "groups": [
+        [
+          "Stock Viewers"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 5,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$Cps2pi5nKbHotQB8sDgmt5$ifzfX3o2bA9MkO5qvSHYPhddeiJeaNK1Xt9RRMd3wfo=",
+      "last_login": "2025-07-03T04:23:11.341Z",
+      "is_superuser": false,
+      "username": "pratik",
+      "first_name": "Pratik",
+      "last_name": "Dhandhukiya",
+      "email": "pratik.dhandhukiya@vicharak.in",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2024-07-15T10:38:38Z",
+      "groups": [
+        [
+          "Vicharak-staff"
+        ],
+        [
+          "Stock Viewers"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 7,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$t7ZLgjR37HUVVuIxqBKUUM$QgLxzhKH1d8r1MV8tGEbd0X8UcWVr0k8LxffyW+LBdo=",
+      "last_login": "2025-07-05T12:34:48.211Z",
+      "is_superuser": false,
+      "username": "keval",
+      "first_name": "Keval",
+      "last_name": "Dhandhukiya",
+      "email": "",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2024-07-15T10:50:40Z",
+      "groups": [
+        [
+          "Vicharak-staff"
+        ],
+        [
+          "only-stock-read-write"
+        ],
+        [
+          "Stock Viewers"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 8,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$IWbAERCrdEEwioIFdsVnue$ElwCWATtHvauw2VIwgZjhRRwXkWdiqPF2cBIbViXHNk=",
+      "last_login": "2024-11-25T05:40:50.827Z",
+      "is_superuser": false,
+      "username": "vrajesh",
+      "first_name": "Vrajesh",
+      "last_name": "Dhaduk",
+      "email": "",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2024-07-15T10:51:14Z",
+      "groups": [
+        [
+          "design-team"
+        ],
+        [
+          "only-stock-read-write"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 9,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$zUkkUwmWDU89ya8jBnZzu2$zeWtXpPvgnnXLUipjyxYZL+qLpy+oNepRCvrpA/Z7z8=",
+      "last_login": "2025-05-27T05:12:32.103Z",
+      "is_superuser": false,
+      "username": "manav",
+      "first_name": "Manav",
+      "last_name": "",
+      "email": "",
+      "is_staff": true,
+      "is_active": true,
+      "date_joined": "2024-07-15T10:51:26Z",
+      "groups": [
+        [
+          "design-team"
+        ],
+        [
+          "only-stock-read-write"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 10,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$6TghbJIoNrpgqEedyiShG6$PDbvcf7sJlmZhZsd+kFZzf5YtAXe9Pig3NHup3AlS4M=",
+      "last_login": "2025-07-05T06:56:51.243Z",
+      "is_superuser": false,
+      "username": "priya_singh",
+      "first_name": "",
+      "last_name": "",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-07-15T10:53:18Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 11,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$tLe8xKkl8jjd139JuxDbmp$vkptJEU/4oI1mr3wz1GH2LlMVmW5G2ovhPTIngvO4xg=",
+      "last_login": "2025-05-23T11:44:35.358Z",
+      "is_superuser": false,
+      "username": "deep_dodiya",
+      "first_name": "",
+      "last_name": "",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-07-15T10:53:43Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 12,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$ESnZKW05M0neJiLbkokpCs$7Tx6zMgXF/AQdqkL+hYFadhhl0HTHnn2EY0dJG2MTe4=",
+      "last_login": "2025-05-09T03:57:52.117Z",
+      "is_superuser": false,
+      "username": "uttam_vaghashiya",
+      "first_name": "UTTAM",
+      "last_name": "VAGHASIYA",
+      "email": "uttam.vaghasiya@vicharak.in",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-07-15T10:53:58Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 13,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$VU7MnwRfG4YSzkSWVITM5x$xpWx/S75/NInZZt89rivylhnN0kMdhzpoGaHlfphwiw=",
+      "last_login": "2025-06-23T12:04:59.549Z",
+      "is_superuser": false,
+      "username": "gaurav_chawla",
+      "first_name": "",
+      "last_name": "",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-07-15T10:54:16Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 15,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$HPNwGI5fgjHSoK1tXpRDhT$j2RKAe++YRd/9XHaa5cIFSjQmkWEjiwM5y64bRmb0ZA=",
+      "last_login": "2025-03-27T09:39:19.471Z",
+      "is_superuser": false,
+      "username": "darshan_vadi",
+      "first_name": "",
+      "last_name": "",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-07-15T10:54:57Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 16,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$Xm2bf9bd4PODqofZ0gjwXi$7mvDYWbdZIqAvyW4v5YS4KkmEWHJcZrf5nRyOjH6Y9Q=",
+      "last_login": "2025-03-01T05:41:01.197Z",
+      "is_superuser": false,
+      "username": "drashti_desai",
+      "first_name": "Drashti",
+      "last_name": "Desai",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-07-23T09:29:19Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 17,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$zRVzLzCKAUysYRx1ic2LFG$OqhDHTa2JGF26zVb1gghI6XOuyue3NXCAGAgapDG7og=",
+      "last_login": "2025-03-02T16:02:28.020Z",
+      "is_superuser": false,
+      "username": "aryan_bhadoriya",
+      "first_name": "Aryan",
+      "last_name": "Bhadoriya",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-07-23T09:30:15Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 18,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$8THjPQhZ2BeM4SblhZ6snB$TQpgNi48Y2O1Rr6bltD8CmP3PQMt2kclgLr2TQXGmVg=",
+      "last_login": "2025-06-21T05:03:24.083Z",
+      "is_superuser": false,
+      "username": "parthiv",
+      "first_name": "",
+      "last_name": "",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-08-16T08:57:13.059Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 19,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$KS35R9lTEitF83iBYU4wRH$xfARv3efGk26BEDAGUcVhMFQdqgYar7uDwvATM2kEwk=",
+      "last_login": "2025-07-04T05:41:01.436Z",
+      "is_superuser": false,
+      "username": "pushp",
+      "first_name": "Pushpendra",
+      "last_name": "",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-09-09T04:57:01Z",
+      "groups": [
+        [
+          "only-stock-read-write"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 20,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$fZlt1HXgeRfQGZtxhFePGj$4KeDoclYLM1J0Luru5Z2etoMHoCeu1Ay8V2UXq+0/Ts=",
+      "last_login": "2025-06-07T12:27:14.462Z",
+      "is_superuser": false,
+      "username": "hinali",
+      "first_name": "Hinali",
+      "last_name": "Kapadia",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-09-18T05:12:25Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 21,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$xXDPdKSat0ok2D251HEv1q$pmu7vE6fCSMJ2cmXAmqN3KQOWg6bcZfJMtKuPdA3urY=",
+      "last_login": "2025-05-06T13:23:45.992Z",
+      "is_superuser": false,
+      "username": "rajat-sales",
+      "first_name": "Rajat",
+      "last_name": "Pathak",
+      "email": "rajat.pathak@vicharak.in",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-10-03T09:34:14Z",
+      "groups": [
+        [
+          "sales"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 23,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$a9LMDBNQbbAwYnlWFr0dYL$5x4e7N7B6LwuDVymxmwT1tEa8AS4UiCWrvTmiuJsNhk=",
+      "last_login": "2025-07-05T03:42:58.482Z",
+      "is_superuser": false,
+      "username": "janvi-kaklotar",
+      "first_name": "",
+      "last_name": "",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-12-02T09:49:31Z",
+      "groups": [
+        [
+          "Vicharak-staff"
+        ],
+        [
+          "Stock Viewers"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 24,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$vPvMfIVMVc5NE9Jwudv6en$OPWRCQ+lWA9fsxb/f9BFdEdWaWD1Jmw1j/vaAXCabI0=",
+      "last_login": "2025-04-29T13:09:59.593Z",
+      "is_superuser": false,
+      "username": "krina-patel",
+      "first_name": "Krina",
+      "last_name": "Patel",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-12-07T06:49:54Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 26,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$VXzanNy1stXdhrZqSNcqGl$nXnPANCOUxZDOhojHVfHsOWPRvFUp2i/VxyoUugj+nI=",
+      "last_login": "2025-06-19T05:33:55.861Z",
+      "is_superuser": false,
+      "username": "anand-koshti",
+      "first_name": "Aanad",
+      "last_name": "Koshti",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2024-12-25T14:47:46Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 27,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$xsHj1wfOkLRHtZUiO1mLwQ$eI+PCHGuvL68BJoM0l56zmnPumVZCcaWlTeRZDy+4cA=",
+      "last_login": "2025-05-24T11:40:37.727Z",
+      "is_superuser": false,
+      "username": "sanya-assembly",
+      "first_name": "Sanya",
+      "last_name": "",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2025-02-07T09:05:53Z",
+      "groups": [
+        [
+          "only-stock-read-write"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 28,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$cQ2C7eYpFxqgthNIyqDiOb$p07uYTE9XqvxzkulLvPTG7mVhWquH8AJvWKJ+oRmIzU=",
+      "last_login": "2025-05-15T09:21:00.715Z",
+      "is_superuser": false,
+      "username": "shivali",
+      "first_name": "Shivali",
+      "last_name": "Kalgathra",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2025-04-10T13:06:29Z",
+      "groups": [
+        [
+          "Vicharak-staff"
+        ],
+        [
+          "sales"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 29,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$lub1jGoPi75AsyxMPy7Jvo$2CBuHoSGs7cO1WLj9Dxeq9OzgDrdQQ8yyY5A6VATOVQ=",
+      "last_login": "2025-05-12T05:08:09.948Z",
+      "is_superuser": false,
+      "username": "rupesh-dhandhukiya",
+      "first_name": "Rupesh",
+      "last_name": "Dhandhukiya",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2025-05-12T04:56:49Z",
+      "groups": [
+        [
+          "Vicharak-staff"
+        ]
+      ],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 30,
+    "fields": {
+      "password": "pbkdf2_sha256$600000$YmLDrOVlJZUAReixVREaiL$Iu0h1JzU+AD2nznp8KvnTVhPbmvAJlxi8wAnnIdElyU=",
+      "last_login": "2025-06-06T09:21:13.955Z",
+      "is_superuser": false,
+      "username": "pallavi-phunde",
+      "first_name": "Pallavi",
+      "last_name": "Phunde",
+      "email": "",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2025-06-06T09:19:37Z",
+      "groups": [
+        [
+          "design-team"
+        ]
+      ],
+      "user_permissions": []
+    }
+  }
+]

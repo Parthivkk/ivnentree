@@ -648,6 +648,14 @@ export function InvenTreeTable<T extends Record<string, any>>({
         return;
       }
 
+      const isFirstColumn = columnIndex === 0;
+      const isPartColumn = column.accessor === 'part';
+      
+      if (!isFirstColumn && !isPartColumn) {
+        // If it's not the first column or part column, don't open details
+        return;
+      }
+      
       if (props.onCellClick) {
         props.onCellClick({ event, record, index, column, columnIndex });
       } else if (props.onRowClick) {

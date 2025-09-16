@@ -172,6 +172,13 @@ export default function SalesOrderDetail() {
         icon: 'status',
         hidden:
           !order.status_custom_key || order.status_custom_key == order.status
+      },
+      {
+        type: 'boolean',
+        name: 'send_shipment',
+        label: t`Send Shipment Emails`,
+        icon: 'email',
+        hidden: order.send_shipment === null
       }
     ];
 

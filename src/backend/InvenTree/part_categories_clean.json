@@ -1,0 +1,6032 @@
+[
+  {
+    "model": "part.partcategory",
+    "pk": 1111,
+    "fields": {
+      "metadata": {},
+      "name": "Resistors",
+      "description": "Parent category: Resistors",
+      "parent": null,
+      "pathstring": "Resistors",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 18,
+      "tree_id": 47,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1112,
+    "fields": {
+      "metadata": {},
+      "name": "RES_0402",
+      "description": "Subcategory of Resistors",
+      "parent": 1111,
+      "pathstring": "Resistors/RES_0402",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 47,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1113,
+    "fields": {
+      "metadata": {},
+      "name": "RES_0603",
+      "description": "Subcategory of Resistors",
+      "parent": 1111,
+      "pathstring": "Resistors/RES_0603",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 47,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1114,
+    "fields": {
+      "metadata": {},
+      "name": "RES_0805",
+      "description": "Subcategory of Resistors",
+      "parent": 1111,
+      "pathstring": "Resistors/RES_0805",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 47,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1115,
+    "fields": {
+      "metadata": {},
+      "name": "RES_1206",
+      "description": "Subcategory of Resistors",
+      "parent": 1111,
+      "pathstring": "Resistors/RES_1206",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 47,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1116,
+    "fields": {
+      "metadata": {},
+      "name": "RES_SMD",
+      "description": "Subcategory of Resistors",
+      "parent": 1111,
+      "pathstring": "Resistors/RES_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 14,
+      "rght": 15,
+      "tree_id": 47,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1117,
+    "fields": {
+      "metadata": {},
+      "name": "RES_TH",
+      "description": "Subcategory of Resistors",
+      "parent": 1111,
+      "pathstring": "Resistors/RES_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 47,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1118,
+    "fields": {
+      "metadata": {},
+      "name": "RES_2512",
+      "description": "Subcategory of Resistors",
+      "parent": 1111,
+      "pathstring": "Resistors/RES_2512",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 47,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1119,
+    "fields": {
+      "metadata": {},
+      "name": "RES_0201",
+      "description": "Subcategory of Resistors",
+      "parent": 1111,
+      "pathstring": "Resistors/RES_0201",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 47,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1120,
+    "fields": {
+      "metadata": {},
+      "name": "Diodes",
+      "description": "Parent category: Diodes",
+      "parent": null,
+      "pathstring": "Diodes",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 24,
+      "tree_id": 17,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1121,
+    "fields": {
+      "metadata": {},
+      "name": "Schottky_Barrier_Diodes_(SBD)",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/Schottky_Barrier_Diodes_(SBD)",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1122,
+    "fields": {
+      "metadata": {},
+      "name": "ESD_Diodes",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/ESD_Diodes",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1123,
+    "fields": {
+      "metadata": {},
+      "name": "TVS_Diodes",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/TVS_Diodes",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 20,
+      "rght": 21,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1124,
+    "fields": {
+      "metadata": {},
+      "name": "LED",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/LED",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1125,
+    "fields": {
+      "metadata": {},
+      "name": "Zener_Diode",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/Zener_Diode",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 22,
+      "rght": 23,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1126,
+    "fields": {
+      "metadata": {},
+      "name": "General_Diode",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/General_Diode",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1127,
+    "fields": {
+      "metadata": {},
+      "name": "Rectifier",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/Rectifier",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 14,
+      "rght": 15,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1128,
+    "fields": {
+      "metadata": {},
+      "name": "Fast_Rectifier",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/Fast_Rectifier",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1129,
+    "fields": {
+      "metadata": {},
+      "name": "Fast_Recovery_(FR)",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/Fast_Recovery_(FR)",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1130,
+    "fields": {
+      "metadata": {},
+      "name": "Switching_Diodes",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/Switching_Diodes",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 18,
+      "rght": 19,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1131,
+    "fields": {
+      "metadata": {},
+      "name": "Bridge_Rectifiers",
+      "description": "Subcategory of Diodes",
+      "parent": 1120,
+      "pathstring": "Diodes/Bridge_Rectifiers",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 17,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1132,
+    "fields": {
+      "metadata": {},
+      "name": "Transistors",
+      "description": "Parent category: Transistors",
+      "parent": null,
+      "pathstring": "Transistors",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 10,
+      "tree_id": 58,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1133,
+    "fields": {
+      "metadata": {},
+      "name": "NPN_SMD",
+      "description": "Subcategory of Transistors",
+      "parent": 1132,
+      "pathstring": "Transistors/NPN_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 58,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1134,
+    "fields": {
+      "metadata": {},
+      "name": "PNP_SMD",
+      "description": "Subcategory of Transistors",
+      "parent": 1132,
+      "pathstring": "Transistors/PNP_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 58,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1135,
+    "fields": {
+      "metadata": {},
+      "name": "PNP_TH",
+      "description": "Subcategory of Transistors",
+      "parent": 1132,
+      "pathstring": "Transistors/PNP_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 58,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1136,
+    "fields": {
+      "metadata": {},
+      "name": "NPN_TH",
+      "description": "Subcategory of Transistors",
+      "parent": 1132,
+      "pathstring": "Transistors/NPN_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 58,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1137,
+    "fields": {
+      "metadata": {},
+      "name": "Switches",
+      "description": "Parent category: Switches",
+      "parent": null,
+      "pathstring": "Switches",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 54,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1138,
+    "fields": {
+      "metadata": {},
+      "name": "SWITHCHES_SMD",
+      "description": "Subcategory of Switches",
+      "parent": 1137,
+      "pathstring": "Switches/SWITHCHES_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 54,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1139,
+    "fields": {
+      "metadata": {},
+      "name": "SWITCHES_TH",
+      "description": "Subcategory of Switches",
+      "parent": 1137,
+      "pathstring": "Switches/SWITCHES_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 54,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1140,
+    "fields": {
+      "metadata": {},
+      "name": "Antenna",
+      "description": "Parent category: Antenna",
+      "parent": null,
+      "pathstring": "Antenna",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 10,
+      "tree_id": 3,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1141,
+    "fields": {
+      "metadata": {},
+      "name": "ANT_SMD",
+      "description": "Subcategory of Antenna",
+      "parent": 1140,
+      "pathstring": "Antenna/ANT_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 3,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1142,
+    "fields": {
+      "metadata": {},
+      "name": "ANT_TH",
+      "description": "Subcategory of Antenna",
+      "parent": 1140,
+      "pathstring": "Antenna/ANT_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 3,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1143,
+    "fields": {
+      "metadata": {},
+      "name": "RF_Adapter_Cable",
+      "description": "Subcategory of Antenna",
+      "parent": 1140,
+      "pathstring": "Antenna/RF_Adapter_Cable",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 3,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1144,
+    "fields": {
+      "metadata": {},
+      "name": "Balun",
+      "description": "Subcategory of Antenna",
+      "parent": 1140,
+      "pathstring": "Antenna/Balun",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 3,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1145,
+    "fields": {
+      "metadata": {},
+      "name": "Varistors",
+      "description": "Parent category: Varistors",
+      "parent": null,
+      "pathstring": "Varistors",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 64,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1146,
+    "fields": {
+      "metadata": {},
+      "name": "Auto-named_Category_1145",
+      "description": "Subcategory of Varistors",
+      "parent": 1145,
+      "pathstring": "Varistors/Auto-named_Category_1145",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 64,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1147,
+    "fields": {
+      "metadata": {},
+      "name": "hardware/fasteners/sealing",
+      "description": "Parent category: hardware/fasteners/sealing",
+      "parent": null,
+      "pathstring": "hardware/fasteners/sealing",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 30,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1148,
+    "fields": {
+      "metadata": {},
+      "name": "SMD_Round_nut",
+      "description": "Subcategory of hardware/fasteners/sealing",
+      "parent": 1147,
+      "pathstring": "hardware/fasteners/sealing/SMD_Round_nut",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 30,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1149,
+    "fields": {
+      "metadata": {},
+      "name": "Sensor",
+      "description": "Parent category: Sensor",
+      "parent": null,
+      "pathstring": "Sensor",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 30,
+      "tree_id": 49,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1150,
+    "fields": {
+      "metadata": {},
+      "name": "IR_Transmitter_&_Receiver",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/IR_Transmitter_&_Receiver",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1151,
+    "fields": {
+      "metadata": {},
+      "name": "Humidity_&_Temperature_sensor",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/Humidity_&_Temperature_sensor",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1152,
+    "fields": {
+      "metadata": {},
+      "name": "AFE_System_sensor",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/AFE_System_sensor",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1153,
+    "fields": {
+      "metadata": {},
+      "name": "IR_Transmitter",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/IR_Transmitter",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1154,
+    "fields": {
+      "metadata": {},
+      "name": "PRESSURE_SENSOR",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/PRESSURE_SENSOR",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 24,
+      "rght": 25,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1155,
+    "fields": {
+      "metadata": {},
+      "name": "Light_Sensor",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/Light_Sensor",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1156,
+    "fields": {
+      "metadata": {},
+      "name": "Microphones",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/Microphones",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 14,
+      "rght": 15,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1157,
+    "fields": {
+      "metadata": {},
+      "name": "Motion_sensor",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/Motion_sensor",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1158,
+    "fields": {
+      "metadata": {},
+      "name": "Phototransistors",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/Phototransistors",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 20,
+      "rght": 21,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1159,
+    "fields": {
+      "metadata": {},
+      "name": "Photoresistors",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/Photoresistors",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 18,
+      "rght": 19,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1160,
+    "fields": {
+      "metadata": {},
+      "name": "Image_Sensor",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/Image_Sensor",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1161,
+    "fields": {
+      "metadata": {},
+      "name": "ToF_sensor",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/ToF_sensor",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 26,
+      "rght": 27,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1162,
+    "fields": {
+      "metadata": {},
+      "name": "PIR_sensor",
+      "description": "Subcategory of Sensor",
+      "parent": 1149,
+      "pathstring": "Sensor/PIR_sensor",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 22,
+      "rght": 23,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1163,
+    "fields": {
+      "metadata": {},
+      "name": "General_components",
+      "description": "Parent category: General components",
+      "parent": null,
+      "pathstring": "General_components",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 29,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1164,
+    "fields": {
+      "metadata": {},
+      "name": "GC_SMD",
+      "description": "Subcategory of General components",
+      "parent": 1163,
+      "pathstring": "General_components/GC_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 29,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1165,
+    "fields": {
+      "metadata": {},
+      "name": "GC_TH",
+      "description": "Subcategory of General components",
+      "parent": 1163,
+      "pathstring": "General_components/GC_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 29,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1166,
+    "fields": {
+      "metadata": {},
+      "name": "optocoupler",
+      "description": "Parent category: optocoupler",
+      "parent": null,
+      "pathstring": "optocoupler",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 39,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1167,
+    "fields": {
+      "metadata": {},
+      "name": "OPTOCOUPLER_SMD",
+      "description": "Subcategory of optocoupler",
+      "parent": 1166,
+      "pathstring": "optocoupler/OPTOCOUPLER_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 39,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1168,
+    "fields": {
+      "metadata": {},
+      "name": "OPTOCOUPLER_TH",
+      "description": "Subcategory of optocoupler",
+      "parent": 1166,
+      "pathstring": "optocoupler/OPTOCOUPLER_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 39,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1169,
+    "fields": {
+      "metadata": {},
+      "name": "Triacs",
+      "description": "Parent category: Triacs",
+      "parent": null,
+      "pathstring": "Triacs",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 59,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1170,
+    "fields": {
+      "metadata": {},
+      "name": "TRIAC_TH",
+      "description": "Subcategory of Triacs",
+      "parent": 1169,
+      "pathstring": "Triacs/TRIAC_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 59,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1171,
+    "fields": {
+      "metadata": {},
+      "name": "TRIAC_SMD",
+      "description": "Subcategory of Triacs",
+      "parent": 1169,
+      "pathstring": "Triacs/TRIAC_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 59,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1172,
+    "fields": {
+      "metadata": {},
+      "name": "Inductor",
+      "description": "Parent category: Inductor",
+      "parent": null,
+      "pathstring": "Inductor",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 14,
+      "tree_id": 33,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1173,
+    "fields": {
+      "metadata": {},
+      "name": "IND_SMD",
+      "description": "Subcategory of Inductor",
+      "parent": 1172,
+      "pathstring": "Inductor/IND_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 33,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1174,
+    "fields": {
+      "metadata": {},
+      "name": "IND_TH",
+      "description": "Subcategory of Inductor",
+      "parent": 1172,
+      "pathstring": "Inductor/IND_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 33,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1175,
+    "fields": {
+      "metadata": {},
+      "name": "IND_0402",
+      "description": "Subcategory of Inductor",
+      "parent": 1172,
+      "pathstring": "Inductor/IND_0402",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 33,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1176,
+    "fields": {
+      "metadata": {},
+      "name": "IND_0603",
+      "description": "Subcategory of Inductor",
+      "parent": 1172,
+      "pathstring": "Inductor/IND_0603",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 33,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1177,
+    "fields": {
+      "metadata": {},
+      "name": "IND_0805",
+      "description": "Subcategory of Inductor",
+      "parent": 1172,
+      "pathstring": "Inductor/IND_0805",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 33,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1178,
+    "fields": {
+      "metadata": {},
+      "name": "IND_0201",
+      "description": "Subcategory of Inductor",
+      "parent": 1172,
+      "pathstring": "Inductor/IND_0201",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 33,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1179,
+    "fields": {
+      "metadata": {},
+      "name": "ADC",
+      "description": "Parent category: ADC",
+      "parent": null,
+      "pathstring": "ADC",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 2,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1180,
+    "fields": {
+      "metadata": {},
+      "name": "ADC_SMD",
+      "description": "Subcategory of ADC",
+      "parent": 1179,
+      "pathstring": "ADC/ADC_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 2,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1181,
+    "fields": {
+      "metadata": {},
+      "name": "ADC_TH",
+      "description": "Subcategory of ADC",
+      "parent": 1179,
+      "pathstring": "ADC/ADC_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 2,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1182,
+    "fields": {
+      "metadata": {},
+      "name": "DAC",
+      "description": "Parent category: DAC",
+      "parent": null,
+      "pathstring": "DAC",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 15,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1183,
+    "fields": {
+      "metadata": {},
+      "name": "DAC_SMD",
+      "description": "Subcategory of DAC",
+      "parent": 1182,
+      "pathstring": "DAC/DAC_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 15,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1184,
+    "fields": {
+      "metadata": {},
+      "name": "DAC_TH",
+      "description": "Subcategory of DAC",
+      "parent": 1182,
+      "pathstring": "DAC/DAC_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 15,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1185,
+    "fields": {
+      "metadata": {},
+      "name": "RELAY",
+      "description": "Parent category: RELAY",
+      "parent": null,
+      "pathstring": "RELAY",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 8,
+      "tree_id": 46,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1186,
+    "fields": {
+      "metadata": {},
+      "name": "RELAY_SPDT",
+      "description": "Subcategory of RELAY",
+      "parent": 1185,
+      "pathstring": "RELAY/RELAY_SPDT",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 46,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1187,
+    "fields": {
+      "metadata": {},
+      "name": "RELAY_SPST",
+      "description": "Subcategory of RELAY",
+      "parent": 1185,
+      "pathstring": "RELAY/RELAY_SPST",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 46,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1188,
+    "fields": {
+      "metadata": {},
+      "name": "Modules",
+      "description": "Parent category: Modules",
+      "parent": null,
+      "pathstring": "Modules",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 8,
+      "tree_id": 37,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1189,
+    "fields": {
+      "metadata": {},
+      "name": "RF_Modules",
+      "description": "Subcategory of Modules",
+      "parent": 1188,
+      "pathstring": "Modules/RF_Modules",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 37,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1190,
+    "fields": {
+      "metadata": {},
+      "name": "DC_to_DC_Isolated_Module",
+      "description": "Subcategory of Modules",
+      "parent": 1188,
+      "pathstring": "Modules/DC_to_DC_Isolated_Module",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 37,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1191,
+    "fields": {
+      "metadata": {},
+      "name": "THERMISTOR",
+      "description": "Parent category: THERMISTOR",
+      "parent": null,
+      "pathstring": "THERMISTOR",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 56,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1192,
+    "fields": {
+      "metadata": {},
+      "name": "Auto-named_Category_1191",
+      "description": "Subcategory of THERMISTOR",
+      "parent": 1191,
+      "pathstring": "THERMISTOR/Auto-named_Category_1191",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 56,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1193,
+    "fields": {
+      "metadata": {},
+      "name": "Display",
+      "description": "Parent category: Display",
+      "parent": null,
+      "pathstring": "Display",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 18,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1194,
+    "fields": {
+      "metadata": {},
+      "name": "OLED",
+      "description": "Subcategory of Display",
+      "parent": 1193,
+      "pathstring": "Display/OLED",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 18,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1195,
+    "fields": {
+      "metadata": {},
+      "name": "TFT",
+      "description": "Subcategory of Display",
+      "parent": 1193,
+      "pathstring": "Display/TFT",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 18,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1196,
+    "fields": {
+      "metadata": {},
+      "name": "processor",
+      "description": "Parent category: processor",
+      "parent": null,
+      "pathstring": "processor",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 44,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1197,
+    "fields": {
+      "metadata": {},
+      "name": "_",
+      "description": "Subcategory of processor",
+      "parent": 1196,
+      "pathstring": "processor/_",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 44,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1198,
+    "fields": {
+      "metadata": {},
+      "name": "RAM",
+      "description": "Parent category: RAM",
+      "parent": null,
+      "pathstring": "RAM",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 10,
+      "tree_id": 45,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1199,
+    "fields": {
+      "metadata": {},
+      "name": "LPDDR4",
+      "description": "Subcategory of RAM",
+      "parent": 1198,
+      "pathstring": "RAM/LPDDR4",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 45,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1200,
+    "fields": {
+      "metadata": {},
+      "name": "LPDDR4x",
+      "description": "Subcategory of RAM",
+      "parent": 1198,
+      "pathstring": "RAM/LPDDR4x",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 45,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1201,
+    "fields": {
+      "metadata": {},
+      "name": "DDR3",
+      "description": "Subcategory of RAM",
+      "parent": 1198,
+      "pathstring": "RAM/DDR3",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 45,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1202,
+    "fields": {
+      "metadata": {},
+      "name": "Transformers",
+      "description": "Parent category: Transformers",
+      "parent": null,
+      "pathstring": "Transformers",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 57,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1203,
+    "fields": {
+      "metadata": {},
+      "name": "Signal_Transformers",
+      "description": "Subcategory of Transformers",
+      "parent": 1202,
+      "pathstring": "Transformers/Signal_Transformers",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 57,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1204,
+    "fields": {
+      "metadata": {},
+      "name": "step_down_transformers",
+      "description": "Subcategory of Transformers",
+      "parent": 1202,
+      "pathstring": "Transformers/step_down_transformers",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 57,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1205,
+    "fields": {
+      "metadata": {},
+      "name": "Audio_Component",
+      "description": "Parent category: Audio Component",
+      "parent": null,
+      "pathstring": "Audio_Component",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 12,
+      "tree_id": 4,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1206,
+    "fields": {
+      "metadata": {},
+      "name": "SMD",
+      "description": "Subcategory of Audio Component",
+      "parent": 1205,
+      "pathstring": "Audio_Component/SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 4,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1207,
+    "fields": {
+      "metadata": {},
+      "name": "Vibration_Motor",
+      "description": "Subcategory of Audio Component",
+      "parent": 1205,
+      "pathstring": "Audio_Component/Vibration_Motor",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 4,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1208,
+    "fields": {
+      "metadata": {},
+      "name": "Buzzers",
+      "description": "Subcategory of Audio Component",
+      "parent": 1205,
+      "pathstring": "Audio_Component/Buzzers",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 4,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1209,
+    "fields": {
+      "metadata": {},
+      "name": "Auto-named_Category_1205",
+      "description": "Subcategory of Audio Component",
+      "parent": 1205,
+      "pathstring": "Audio_Component/Auto-named_Category_1205",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 4,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1210,
+    "fields": {
+      "metadata": {},
+      "name": "Capacitor",
+      "description": "Parent category: Capacitor",
+      "parent": null,
+      "pathstring": "Capacitor",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 18,
+      "tree_id": 10,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1211,
+    "fields": {
+      "metadata": {},
+      "name": "CAP_0402",
+      "description": "Subcategory of Capacitor",
+      "parent": 1210,
+      "pathstring": "Capacitor/CAP_0402",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 10,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1212,
+    "fields": {
+      "metadata": {},
+      "name": "CAP_0603",
+      "description": "Subcategory of Capacitor",
+      "parent": 1210,
+      "pathstring": "Capacitor/CAP_0603",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 10,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1213,
+    "fields": {
+      "metadata": {},
+      "name": "CAP_1206",
+      "description": "Subcategory of Capacitor",
+      "parent": 1210,
+      "pathstring": "Capacitor/CAP_1206",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 10,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1214,
+    "fields": {
+      "metadata": {},
+      "name": "CAP_0805",
+      "description": "Subcategory of Capacitor",
+      "parent": 1210,
+      "pathstring": "Capacitor/CAP_0805",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 10,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1215,
+    "fields": {
+      "metadata": {},
+      "name": "CAP_SMD",
+      "description": "Subcategory of Capacitor",
+      "parent": 1210,
+      "pathstring": "Capacitor/CAP_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 14,
+      "rght": 15,
+      "tree_id": 10,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1216,
+    "fields": {
+      "metadata": {},
+      "name": "CAP_TH",
+      "description": "Subcategory of Capacitor",
+      "parent": 1210,
+      "pathstring": "Capacitor/CAP_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 10,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1217,
+    "fields": {
+      "metadata": {},
+      "name": "CAP_0201",
+      "description": "Subcategory of Capacitor",
+      "parent": 1210,
+      "pathstring": "Capacitor/CAP_0201",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 10,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1218,
+    "fields": {
+      "metadata": {},
+      "name": "CAP_1210",
+      "description": "Subcategory of Capacitor",
+      "parent": 1210,
+      "pathstring": "Capacitor/CAP_1210",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 10,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1220,
+    "fields": {
+      "metadata": {},
+      "name": "SPDT",
+      "description": "Subcategory of Button",
+      "parent": null,
+      "pathstring": "SPDT",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 51,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1221,
+    "fields": {
+      "metadata": {},
+      "name": "SPST",
+      "description": "Subcategory of Button",
+      "parent": null,
+      "pathstring": "SPST",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 52,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1222,
+    "fields": {
+      "metadata": {},
+      "name": "DPDT",
+      "description": "Subcategory of Button",
+      "parent": null,
+      "pathstring": "DPDT",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 19,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1223,
+    "fields": {
+      "metadata": {},
+      "name": "Shunts_&_Jumpers",
+      "description": "Parent category: Shunts & Jumpers",
+      "parent": null,
+      "pathstring": "Shunts_&_Jumpers",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 50,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1224,
+    "fields": {
+      "metadata": {},
+      "name": "Auto-named_Category_1223",
+      "description": "Subcategory of Shunts & Jumpers",
+      "parent": 1223,
+      "pathstring": "Shunts_&_Jumpers/Auto-named_Category_1223",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 50,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1225,
+    "fields": {
+      "metadata": {},
+      "name": "Header",
+      "description": "Parent category: Header",
+      "parent": null,
+      "pathstring": "Header",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 31,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1226,
+    "fields": {
+      "metadata": {},
+      "name": "Female_Header",
+      "description": "Subcategory of Header",
+      "parent": 1225,
+      "pathstring": "Header/Female_Header",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 31,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1227,
+    "fields": {
+      "metadata": {},
+      "name": "Male_Header",
+      "description": "Subcategory of Header",
+      "parent": 1225,
+      "pathstring": "Header/Male_Header",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 31,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1228,
+    "fields": {
+      "metadata": {},
+      "name": "OSCILLATOR",
+      "description": "Parent category: OSCILLATOR",
+      "parent": null,
+      "pathstring": "OSCILLATOR",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 40,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1229,
+    "fields": {
+      "metadata": {},
+      "name": "OSCILLATOR_SMD",
+      "description": "Subcategory of OSCILLATOR",
+      "parent": 1228,
+      "pathstring": "OSCILLATOR/OSCILLATOR_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 40,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1230,
+    "fields": {
+      "metadata": {},
+      "name": "FUSE",
+      "description": "Parent category: FUSE",
+      "parent": null,
+      "pathstring": "FUSE",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 28,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1231,
+    "fields": {
+      "metadata": {},
+      "name": "FUSE_SMD",
+      "description": "Subcategory of FUSE",
+      "parent": 1230,
+      "pathstring": "FUSE/FUSE_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 28,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1232,
+    "fields": {
+      "metadata": {},
+      "name": "FUSE_TH",
+      "description": "Subcategory of FUSE",
+      "parent": 1230,
+      "pathstring": "FUSE/FUSE_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 28,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1233,
+    "fields": {
+      "metadata": {},
+      "name": "Encoder",
+      "description": "Parent category: Encoder",
+      "parent": null,
+      "pathstring": "Encoder",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 22,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1234,
+    "fields": {
+      "metadata": {},
+      "name": "ENCODER_TH",
+      "description": "Subcategory of Encoder",
+      "parent": 1233,
+      "pathstring": "Encoder/ENCODER_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 22,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1235,
+    "fields": {
+      "metadata": {},
+      "name": "Component Accessories",
+      "description": "Parent category: accessories",
+      "parent": null,
+      "pathstring": "Component Accessories",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 12,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1236,
+    "fields": {
+      "metadata": {},
+      "name": "switch",
+      "description": "Subcategory of accessories",
+      "parent": 1235,
+      "pathstring": "Component Accessories/switch",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 12,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1237,
+    "fields": {
+      "metadata": {},
+      "name": "cap",
+      "description": "Subcategory of accessories",
+      "parent": 1235,
+      "pathstring": "Component Accessories/cap",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 12,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1238,
+    "fields": {
+      "metadata": {},
+      "name": "battery",
+      "description": "Parent category: battery",
+      "parent": null,
+      "pathstring": "battery",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 7,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1239,
+    "fields": {
+      "metadata": {},
+      "name": "battery",
+      "description": "Subcategory of battery",
+      "parent": 1238,
+      "pathstring": "battery/battery",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 7,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1240,
+    "fields": {
+      "metadata": {},
+      "name": "Plug_Pin",
+      "description": "Parent category: Plug Pin",
+      "parent": null,
+      "pathstring": "Plug_Pin",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 42,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1241,
+    "fields": {
+      "metadata": {},
+      "name": "Auto-named_Category_1240",
+      "description": "Subcategory of Plug Pin",
+      "parent": 1240,
+      "pathstring": "Plug_Pin/Auto-named_Category_1240",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 42,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1242,
+    "fields": {
+      "metadata": {},
+      "name": "WIFI_Modules",
+      "description": "Parent category: WIFI Modules",
+      "parent": null,
+      "pathstring": "WIFI_Modules",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 68,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1243,
+    "fields": {
+      "metadata": {},
+      "name": "Auto-named_Category_1242",
+      "description": "Subcategory of WIFI Modules",
+      "parent": 1242,
+      "pathstring": "WIFI_Modules/Auto-named_Category_1242",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 68,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1244,
+    "fields": {
+      "metadata": {},
+      "name": "Ferrite_Beads",
+      "description": "Parent category: Ferrite Beads",
+      "parent": null,
+      "pathstring": "Ferrite_Beads",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 14,
+      "tree_id": 25,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1245,
+    "fields": {
+      "metadata": {},
+      "name": "FB_0402",
+      "description": "Subcategory of Ferrite Beads",
+      "parent": 1244,
+      "pathstring": "Ferrite_Beads/FB_0402",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 25,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1246,
+    "fields": {
+      "metadata": {},
+      "name": "FB_0603",
+      "description": "Subcategory of Ferrite Beads",
+      "parent": 1244,
+      "pathstring": "Ferrite_Beads/FB_0603",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 25,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1247,
+    "fields": {
+      "metadata": {},
+      "name": "FB_0805",
+      "description": "Subcategory of Ferrite Beads",
+      "parent": 1244,
+      "pathstring": "Ferrite_Beads/FB_0805",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 25,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1248,
+    "fields": {
+      "metadata": {},
+      "name": "FB_0806",
+      "description": "Subcategory of Ferrite Beads",
+      "parent": 1244,
+      "pathstring": "Ferrite_Beads/FB_0806",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 25,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1249,
+    "fields": {
+      "metadata": {},
+      "name": "FB_SMD",
+      "description": "Subcategory of Ferrite Beads",
+      "parent": 1244,
+      "pathstring": "Ferrite_Beads/FB_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 25,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1250,
+    "fields": {
+      "metadata": {},
+      "name": "FFC/FPC_Connect_Cables150",
+      "description": "Parent category: FFC/FPC Connect Cables150",
+      "parent": null,
+      "pathstring": "FFC/FPC_Connect_Cables150",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 26,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1251,
+    "fields": {
+      "metadata": {},
+      "name": "Auto-named_Category_1250",
+      "description": "Subcategory of FFC/FPC Connect Cables150",
+      "parent": 1250,
+      "pathstring": "FFC/FPC_Connect_Cables150/Auto-named_Category_1250",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 26,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1252,
+    "fields": {
+      "metadata": {},
+      "name": "Cables",
+      "description": "Parent category: Cables",
+      "parent": null,
+      "pathstring": "Cables",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 9,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1253,
+    "fields": {
+      "metadata": {},
+      "name": "FFC/FPC__Cables",
+      "description": "Subcategory of Cables",
+      "parent": 1252,
+      "pathstring": "Cables/FFC/FPC__Cables",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 9,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1254,
+    "fields": {
+      "metadata": {},
+      "name": "Drivers",
+      "description": "Parent category: Drivers",
+      "parent": null,
+      "pathstring": "Drivers",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 20,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1255,
+    "fields": {
+      "metadata": {},
+      "name": "Bipolar_Motor_Driver",
+      "description": "Subcategory of Drivers",
+      "parent": 1254,
+      "pathstring": "Drivers/Bipolar_Motor_Driver",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 20,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1256,
+    "fields": {
+      "metadata": {},
+      "name": "IC",
+      "description": "Parent category: IC",
+      "parent": null,
+      "pathstring": "IC",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 52,
+      "tree_id": 32,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1257,
+    "fields": {
+      "metadata": {},
+      "name": "RF_Transceiver_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/RF_Transceiver_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 42,
+      "rght": 43,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1258,
+    "fields": {
+      "metadata": {},
+      "name": "Interface_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Interface_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 22,
+      "rght": 23,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1259,
+    "fields": {
+      "metadata": {},
+      "name": "Memory",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Memory",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 28,
+      "rght": 31,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1260,
+    "fields": {
+      "metadata": {},
+      "name": "MCU",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/MCU",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 26,
+      "rght": 27,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1261,
+    "fields": {
+      "metadata": {},
+      "name": "OpAmps",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/OpAmps",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 36,
+      "rght": 37,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1262,
+    "fields": {
+      "metadata": {},
+      "name": "genearl_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/genearl_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 14,
+      "rght": 15,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1263,
+    "fields": {
+      "metadata": {},
+      "name": "Multiplerxer_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Multiplerxer_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 34,
+      "rght": 35,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1264,
+    "fields": {
+      "metadata": {},
+      "name": "Amplifier_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Amplifier_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1265,
+    "fields": {
+      "metadata": {},
+      "name": "Buffers_&_Line_Drivers",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Buffers_&_Line_Drivers",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1266,
+    "fields": {
+      "metadata": {},
+      "name": "Buffers",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Buffers",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1267,
+    "fields": {
+      "metadata": {},
+      "name": "power_line_communications_(PLC)",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/power_line_communications_(PLC)",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 38,
+      "rght": 39,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1268,
+    "fields": {
+      "metadata": {},
+      "name": "Voltage_level_shifter",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Voltage_level_shifter",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 50,
+      "rght": 51,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1269,
+    "fields": {
+      "metadata": {},
+      "name": "I/O_Expander",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/I/O_Expander",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 18,
+      "rght": 19,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1270,
+    "fields": {
+      "metadata": {},
+      "name": "Motor_Driver_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Motor_Driver_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 32,
+      "rght": 33,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1271,
+    "fields": {
+      "metadata": {},
+      "name": "SUPERVISOR",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/SUPERVISOR",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 46,
+      "rght": 47,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1272,
+    "fields": {
+      "metadata": {},
+      "name": "Logic_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Logic_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 24,
+      "rght": 25,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1273,
+    "fields": {
+      "metadata": {},
+      "name": "FPGA",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/FPGA",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1274,
+    "fields": {
+      "metadata": {},
+      "name": "Audio_Codec_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Audio_Codec_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1275,
+    "fields": {
+      "metadata": {},
+      "name": "RTC/Clock_Chip",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/RTC/Clock_Chip",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 44,
+      "rght": 45,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1276,
+    "fields": {
+      "metadata": {},
+      "name": "RF_Switch_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/RF_Switch_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 40,
+      "rght": 41,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1277,
+    "fields": {
+      "metadata": {},
+      "name": "Power_ICs",
+      "description": "Parent category: Power ICs",
+      "parent": null,
+      "pathstring": "Power_ICs",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 26,
+      "tree_id": 43,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1278,
+    "fields": {
+      "metadata": {},
+      "name": "LDO",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/LDO",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1279,
+    "fields": {
+      "metadata": {},
+      "name": "Buck",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/Buck",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1280,
+    "fields": {
+      "metadata": {},
+      "name": "Boost",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/Boost",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1281,
+    "fields": {
+      "metadata": {},
+      "name": "Buck-Boost",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/Buck-Boost",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1282,
+    "fields": {
+      "metadata": {},
+      "name": "Battery_Management_IC",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/Battery_Management_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1283,
+    "fields": {
+      "metadata": {},
+      "name": "Power_Monitor",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/Power_Monitor",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 20,
+      "rght": 21,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1284,
+    "fields": {
+      "metadata": {},
+      "name": "AC_To_DC_Converters",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/AC_To_DC_Converters",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1285,
+    "fields": {
+      "metadata": {},
+      "name": "Supervisory_Circuits",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/Supervisory_Circuits",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 24,
+      "rght": 25,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1286,
+    "fields": {
+      "metadata": {},
+      "name": "Power_Switch_IC",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/Power_Switch_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 22,
+      "rght": 23,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1288,
+    "fields": {
+      "metadata": {},
+      "name": "PMIC",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/PMIC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 18,
+      "rght": 19,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1289,
+    "fields": {
+      "metadata": {},
+      "name": "MOSFET",
+      "description": "Parent category: MOSFET",
+      "parent": null,
+      "pathstring": "MOSFET",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 38,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1290,
+    "fields": {
+      "metadata": {},
+      "name": "P_MOS",
+      "description": "Subcategory of MOSFET",
+      "parent": 1289,
+      "pathstring": "MOSFET/P_MOS",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 38,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1291,
+    "fields": {
+      "metadata": {},
+      "name": "N_MOS",
+      "description": "Subcategory of MOSFET",
+      "parent": 1289,
+      "pathstring": "MOSFET/N_MOS",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 38,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1292,
+    "fields": {
+      "metadata": {},
+      "name": "Crystal",
+      "description": "Parent category: Crystal",
+      "parent": null,
+      "pathstring": "Crystal",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 14,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1293,
+    "fields": {
+      "metadata": {},
+      "name": "CRYSTAL_SMD",
+      "description": "Subcategory of Crystal",
+      "parent": 1292,
+      "pathstring": "Crystal/CRYSTAL_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 14,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1294,
+    "fields": {
+      "metadata": {},
+      "name": "CRYSTAL_TH",
+      "description": "Subcategory of Crystal",
+      "parent": 1292,
+      "pathstring": "Crystal/CRYSTAL_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 14,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1295,
+    "fields": {
+      "metadata": {},
+      "name": "Connectors",
+      "description": "Parent category: Connectors",
+      "parent": null,
+      "pathstring": "Connectors",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 72,
+      "tree_id": 13,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1296,
+    "fields": {
+      "metadata": {},
+      "name": "USB_Micro-B_Female",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/USB_Micro-B_Female",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 58,
+      "rght": 59,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1297,
+    "fields": {
+      "metadata": {},
+      "name": "USB_Type-A_Male",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/USB_Type-A_Male",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 62,
+      "rght": 63,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1298,
+    "fields": {
+      "metadata": {},
+      "name": "Header_SMD",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Header_SMD",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 20,
+      "rght": 21,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1299,
+    "fields": {
+      "metadata": {},
+      "name": "Header_TH",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Header_TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 22,
+      "rght": 23,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1300,
+    "fields": {
+      "metadata": {},
+      "name": "SATA",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/SATA",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 38,
+      "rght": 39,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1301,
+    "fields": {
+      "metadata": {},
+      "name": "TH",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/TH",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 52,
+      "rght": 53,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1302,
+    "fields": {
+      "metadata": {},
+      "name": "USB_Type-C_Female",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/USB_Type-C_Female",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 66,
+      "rght": 67,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1303,
+    "fields": {
+      "metadata": {},
+      "name": "USB_Type-C",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/USB_Type-C",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 64,
+      "rght": 65,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1304,
+    "fields": {
+      "metadata": {},
+      "name": "WAGO",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/WAGO",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 68,
+      "rght": 69,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1305,
+    "fields": {
+      "metadata": {},
+      "name": "Spring_Test_Probe_Pogo_pin",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Spring_Test_Probe_Pogo_pin",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 48,
+      "rght": 49,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1306,
+    "fields": {
+      "metadata": {},
+      "name": "FFC/FPC_Connector",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/FFC/FPC_Connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 18,
+      "rght": 19,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1307,
+    "fields": {
+      "metadata": {},
+      "name": "Micro_SD_Memory_Card_Socket",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Micro_SD_Memory_Card_Socket",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 30,
+      "rght": 31,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1308,
+    "fields": {
+      "metadata": {},
+      "name": "Spring_Clamp_System_Terminal_Block",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Spring_Clamp_System_Terminal_Block",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 46,
+      "rght": 47,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1309,
+    "fields": {
+      "metadata": {},
+      "name": "Battery_Connector",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Battery_Connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1310,
+    "fields": {
+      "metadata": {},
+      "name": "PCI_Connector",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/PCI_Connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 32,
+      "rght": 33,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1311,
+    "fields": {
+      "metadata": {},
+      "name": "Ethernet_Connectors",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Ethernet_Connectors",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 14,
+      "rght": 15,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1312,
+    "fields": {
+      "metadata": {},
+      "name": "Board_to_Board_&_Mezzanine_Connectors",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Board_to_Board_&_Mezzanine_Connectors",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1313,
+    "fields": {
+      "metadata": {},
+      "name": "UFL_Connector",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/UFL_Connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 54,
+      "rght": 55,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1314,
+    "fields": {
+      "metadata": {},
+      "name": "Wire_To_Board_And_Wire_to_wire",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Wire_To_Board_And_Wire_to_wire",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 70,
+      "rght": 71,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1315,
+    "fields": {
+      "metadata": {},
+      "name": "USB_3.0",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/USB_3.0",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 56,
+      "rght": 57,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1316,
+    "fields": {
+      "metadata": {},
+      "name": "Pluggable_System_Terminal_Block",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Pluggable_System_Terminal_Block",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 34,
+      "rght": 35,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1317,
+    "fields": {
+      "metadata": {},
+      "name": "Audio_Connectors",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Audio_Connectors",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1318,
+    "fields": {
+      "metadata": {},
+      "name": "USB_Type-A_Female",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/USB_Type-A_Female",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 60,
+      "rght": 61,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1319,
+    "fields": {
+      "metadata": {},
+      "name": "Female_HDMI_Connector",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Female_HDMI_Connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1320,
+    "fields": {
+      "metadata": {},
+      "name": "Card_Edge_Connectors",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/Card_Edge_Connectors",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1321,
+    "fields": {
+      "metadata": {},
+      "name": "power_connector",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/power_connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 36,
+      "rght": 37,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1322,
+    "fields": {
+      "metadata": {},
+      "name": "SIM-card_connector",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/SIM-card_connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 42,
+      "rght": 43,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1323,
+    "fields": {
+      "metadata": {},
+      "name": "Uncategorized",
+      "description": "Category for Uncategorized",
+      "parent": null,
+      "pathstring": "Uncategorized",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": null,
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 60,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1324,
+    "fields": {
+      "metadata": {},
+      "name": "speaker",
+      "description": "Subcategory of Audio Components",
+      "parent": 1205,
+      "pathstring": "Audio_Component/speaker",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 4,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1325,
+    "fields": {
+      "metadata": {},
+      "name": "AC to DC isolated Module",
+      "description": "Subcategory of Modules",
+      "parent": 1188,
+      "pathstring": "Modules/AC to DC isolated Module",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 37,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1326,
+    "fields": {
+      "metadata": {},
+      "name": "Test_Probes",
+      "description": "Parent Category:Test Probes",
+      "parent": null,
+      "pathstring": "Test_Probes",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 55,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1327,
+    "fields": {
+      "metadata": {},
+      "name": "Oscilloscope_ Accessory",
+      "description": "Subcategory of Test Probes",
+      "parent": 1326,
+      "pathstring": "Test_Probes/Oscilloscope_ Accessory",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 55,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1328,
+    "fields": {
+      "metadata": {},
+      "name": "Terminal Block",
+      "description": "Subcategory of Connector",
+      "parent": 1295,
+      "pathstring": "Connectors/Terminal Block",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 50,
+      "rght": 51,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1329,
+    "fields": {
+      "metadata": {},
+      "name": "Screw Terminal Blocks",
+      "description": "Subcategory of Connector",
+      "parent": 1295,
+      "pathstring": "Connectors/Screw Terminal Blocks",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 40,
+      "rght": 41,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1330,
+    "fields": {
+      "metadata": {},
+      "name": "DC_Jack",
+      "description": "Subcategory of Connectors",
+      "parent": 1295,
+      "pathstring": "Connectors/DC_Jack",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1331,
+    "fields": {
+      "metadata": {},
+      "name": "RELAY_DPDT",
+      "description": "Subcategory of RELAY",
+      "parent": 1185,
+      "pathstring": "RELAY/RELAY_DPDT",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 46,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1332,
+    "fields": {
+      "metadata": {},
+      "name": "SMA",
+      "description": "Subcategory of Connector",
+      "parent": 1295,
+      "pathstring": "Connectors/SMA",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 44,
+      "rght": 45,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1333,
+    "fields": {
+      "metadata": {},
+      "name": "PD_Controlar",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/PD_Controlar",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1334,
+    "fields": {
+      "metadata": {},
+      "name": "Common Mode Choke",
+      "description": "Subcategory of Ferrite Beads",
+      "parent": 1244,
+      "pathstring": "Ferrite_Beads/Common Mode Choke",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 25,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1335,
+    "fields": {
+      "metadata": {},
+      "name": "USB to SD Card Reader",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/USB to SD Card Reader",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 48,
+      "rght": 49,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1336,
+    "fields": {
+      "metadata": {},
+      "name": "Clock Generator",
+      "description": "",
+      "parent": null,
+      "pathstring": "Clock Generator",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 11,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1337,
+    "fields": {
+      "metadata": {},
+      "name": "Differential Clock Generator",
+      "description": "",
+      "parent": 1336,
+      "pathstring": "Clock Generator/Differential Clock Generator",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 11,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1340,
+    "fields": {
+      "metadata": {},
+      "name": "Interface_Convertor_IC",
+      "description": "Subcategory of IC",
+      "parent": 1256,
+      "pathstring": "IC/Interface_Convertor_IC",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 20,
+      "rght": 21,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1341,
+    "fields": {
+      "metadata": {},
+      "name": "DDR_Connector",
+      "description": "Subcategory of Connector",
+      "parent": 1295,
+      "pathstring": "Connectors/DDR_Connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1342,
+    "fields": {
+      "metadata": {},
+      "name": "MCIO_Connector",
+      "description": "Subcategory of Connector",
+      "parent": 1295,
+      "pathstring": "Connectors/MCIO_Connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 28,
+      "rght": 29,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1343,
+    "fields": {
+      "metadata": {},
+      "name": "MCIO_Cable",
+      "description": "Subcategory of Cable",
+      "parent": 1252,
+      "pathstring": "Cables/MCIO_Cable",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 9,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1344,
+    "fields": {
+      "metadata": {},
+      "name": "LED_Driver",
+      "description": "Subcategory of Power ICs",
+      "parent": 1277,
+      "pathstring": "Power_ICs/LED_Driver",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 14,
+      "rght": 15,
+      "tree_id": 43,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1345,
+    "fields": {
+      "metadata": {},
+      "name": "Mechanical Parts",
+      "description": "Parent category : Mechanical Parts",
+      "parent": null,
+      "pathstring": "Mechanical Parts",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 8,
+      "tree_id": 36,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1346,
+    "fields": {
+      "metadata": {},
+      "name": "Memory_Cards",
+      "description": "Subcategory of Mechanical Parts",
+      "parent": 1345,
+      "pathstring": "Mechanical Parts/Memory_Cards",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 36,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1347,
+    "fields": {
+      "metadata": {},
+      "name": "Shielding_clips",
+      "description": "Subcategory of hardware/fasteners/sealing",
+      "parent": 1147,
+      "pathstring": "hardware/fasteners/sealing/Shielding_clips",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 30,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1349,
+    "fields": {
+      "metadata": {},
+      "name": "AXON 1.0",
+      "description": "AXON Single Board Comupter from Vicharak",
+      "parent": 1415,
+      "pathstring": "AXON/AXON 1.0",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 5,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1350,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN 1.3",
+      "description": "VAAMAN Single Board Computer from Vicharak",
+      "parent": 1406,
+      "pathstring": "VAAMAN/VAAMAN 1.0/VAAMAN 1.3",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 13,
+      "rght": 14,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1352,
+    "fields": {
+      "metadata": {},
+      "name": "SBC_Accessories",
+      "description": "Parent Category : SBC_Accessories",
+      "parent": null,
+      "pathstring": "SBC_Accessories",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 26,
+      "tree_id": 48,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1353,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN_NVME_Board",
+      "description": "",
+      "parent": 1407,
+      "pathstring": "VAAMAN/VAAMAN 1.0/VAAMAN 1.0 Accessories/VAAMAN_NVME_Board",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 61,
+      "level": 3
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1354,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN_JTAG_Programmer",
+      "description": "",
+      "parent": 1413,
+      "pathstring": "VAAMAN/VAAMAN Accessories/VAAMAN_JTAG_Programmer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 31,
+      "rght": 32,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1355,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN SATA Expansion Board",
+      "description": "",
+      "parent": 1407,
+      "pathstring": "VAAMAN/VAAMAN 1.0/VAAMAN 1.0 Accessories/VAAMAN SATA Expansion Board",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 61,
+      "level": 3
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1356,
+    "fields": {
+      "metadata": {},
+      "name": "Axon PCIE to Ethernet V1.3",
+      "description": "",
+      "parent": null,
+      "pathstring": "Axon PCIE to Ethernet V1.3",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 6,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1357,
+    "fields": {
+      "metadata": {},
+      "name": "Axon Antenna",
+      "description": "",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon Antenna",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 13,
+      "rght": 14,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1358,
+    "fields": {
+      "metadata": {},
+      "name": "Axon SATA Module",
+      "description": "",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon SATA Module",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 41,
+      "rght": 42,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1359,
+    "fields": {
+      "metadata": {},
+      "name": "Camera_Board",
+      "description": "Subcategory of SBC_Accessories",
+      "parent": 1352,
+      "pathstring": "SBC_Accessories/Camera_Board",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 9,
+      "tree_id": 48,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1360,
+    "fields": {
+      "metadata": {},
+      "name": "PD_Cable",
+      "description": "Subcategory of SBC_Accessories",
+      "parent": 1352,
+      "pathstring": "SBC_Accessories/PD_Cable",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 48,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1361,
+    "fields": {
+      "metadata": {},
+      "name": "PD_Charger",
+      "description": "Subcategory of SBC_Accessories",
+      "parent": 1352,
+      "pathstring": "SBC_Accessories/PD_Charger",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 18,
+      "rght": 19,
+      "tree_id": 48,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1362,
+    "fields": {
+      "metadata": {},
+      "name": "RED_LOGGER",
+      "description": "Subcategory of SBC_Accessories",
+      "parent": 1352,
+      "pathstring": "SBC_Accessories/RED_LOGGER",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 22,
+      "rght": 23,
+      "tree_id": 48,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1363,
+    "fields": {
+      "metadata": {},
+      "name": "Type-A to Type-C",
+      "description": "Subcategory of SBC_Accessories",
+      "parent": 1352,
+      "pathstring": "SBC_Accessories/Type-A to Type-C",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 24,
+      "rght": 25,
+      "tree_id": 48,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1364,
+    "fields": {
+      "metadata": {},
+      "name": "BLANK PCB",
+      "description": "Parent Category : BLANK PCB",
+      "parent": null,
+      "pathstring": "BLANK PCB",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 32,
+      "tree_id": 8,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1372,
+    "fields": {
+      "metadata": {},
+      "name": "Antenna Blank PCB",
+      "description": "",
+      "parent": 1498,
+      "pathstring": "BLANK PCB/1 Layer/Antenna Blank PCB",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 3,
+      "rght": 6,
+      "tree_id": 8,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1373,
+    "fields": {
+      "metadata": {},
+      "name": "Axon Antenna V1.0",
+      "description": "",
+      "parent": 1372,
+      "pathstring": "BLANK PCB/1 Layer/Antenna Blank PCB/Axon Antenna V1.0",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 8,
+      "level": 3
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1380,
+    "fields": {
+      "metadata": {},
+      "name": "Display_Board",
+      "description": "Subcategory of SBC_Accessories",
+      "parent": 1352,
+      "pathstring": "SBC_Accessories/Display_Board",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 15,
+      "tree_id": 48,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1381,
+    "fields": {
+      "metadata": {},
+      "name": "MIPI_CSI_2_Lane_0 & 1",
+      "description": "Subcategory of SBC_Accessories",
+      "parent": 1359,
+      "pathstring": "SBC_Accessories/Camera_Board/MIPI_CSI_2_Lane_0 & 1",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 3,
+      "rght": 4,
+      "tree_id": 48,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1382,
+    "fields": {
+      "metadata": {},
+      "name": "MIPI_CSI_2_Lane_2 & 3",
+      "description": "Subcategory of SBC_Accessories",
+      "parent": 1359,
+      "pathstring": "SBC_Accessories/Camera_Board/MIPI_CSI_2_Lane_2 & 3",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 5,
+      "rght": 6,
+      "tree_id": 48,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1383,
+    "fields": {
+      "metadata": {},
+      "name": "Axon MIPI Cable",
+      "description": "",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon MIPI Cable",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 27,
+      "rght": 28,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1404,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN 1.0 SOM",
+      "description": "Vaaman SBC SOM module",
+      "parent": 1405,
+      "pathstring": "VAAMAN/VAAMAN 1.0 SOM",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Vaaman SBC SOM module",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 61,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1405,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN",
+      "description": "VAAMAN SERIES",
+      "parent": null,
+      "pathstring": "VAAMAN",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 34,
+      "tree_id": 61,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1406,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN 1.0",
+      "description": "Single Board Computers",
+      "parent": 1405,
+      "pathstring": "VAAMAN/VAAMAN 1.0",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 15,
+      "tree_id": 61,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1407,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN 1.0 Accessories",
+      "description": "",
+      "parent": 1406,
+      "pathstring": "VAAMAN/VAAMAN 1.0/VAAMAN 1.0 Accessories",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 3,
+      "rght": 8,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1412,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN 2.0",
+      "description": "Single Board Computers",
+      "parent": 1405,
+      "pathstring": "VAAMAN/VAAMAN 2.0",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 18,
+      "rght": 19,
+      "tree_id": 61,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1413,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN Accessories",
+      "description": "",
+      "parent": 1405,
+      "pathstring": "VAAMAN/VAAMAN Accessories",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 20,
+      "rght": 33,
+      "tree_id": 61,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1415,
+    "fields": {
+      "metadata": {},
+      "name": "AXON",
+      "description": "Single Board Computers",
+      "parent": null,
+      "pathstring": "AXON",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 50,
+      "tree_id": 5,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1417,
+    "fields": {
+      "metadata": {},
+      "name": "AXON Accessories",
+      "description": "",
+      "parent": 1415,
+      "pathstring": "AXON/AXON Accessories",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 45,
+      "tree_id": 5,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1418,
+    "fields": {
+      "metadata": {},
+      "name": "AXON_CM V1.0",
+      "description": "AXON SOM",
+      "parent": 1415,
+      "pathstring": "AXON/AXON_CM V1.0",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "AXON SOM ,AXON CM,AXON SYSTEM ON MODULE , AXON COMPUTE MODULE",
+      "lft": 46,
+      "rght": 47,
+      "tree_id": 5,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1421,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN 1.1",
+      "description": "VAAMAN Single Board Computer from Vicharak",
+      "parent": 1406,
+      "pathstring": "VAAMAN/VAAMAN 1.0/VAAMAN 1.1",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 9,
+      "rght": 10,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1422,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN 1.2",
+      "description": "VAAMAN Single Board Computer from Vicharak",
+      "parent": 1406,
+      "pathstring": "VAAMAN/VAAMAN 1.0/VAAMAN 1.2",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 11,
+      "rght": 12,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1423,
+    "fields": {
+      "metadata": {},
+      "name": "MIPI_DSI_4_Lane",
+      "description": "",
+      "parent": 1380,
+      "pathstring": "SBC_Accessories/Display_Board/MIPI_DSI_4_Lane",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 13,
+      "rght": 14,
+      "tree_id": 48,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1424,
+    "fields": {
+      "metadata": {},
+      "name": "MIPI_DSI_2_Lane",
+      "description": "",
+      "parent": 1380,
+      "pathstring": "SBC_Accessories/Display_Board/MIPI_DSI_2_Lane",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 11,
+      "rght": 12,
+      "tree_id": 48,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1425,
+    "fields": {
+      "metadata": {},
+      "name": "MIPI_CSI_4_Lane_Camera",
+      "description": "",
+      "parent": 1359,
+      "pathstring": "SBC_Accessories/Camera_Board/MIPI_CSI_4_Lane_Camera",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 7,
+      "rght": 8,
+      "tree_id": 48,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1427,
+    "fields": {
+      "metadata": {},
+      "name": "Vaaman M.2 SATA",
+      "description": "",
+      "parent": 1413,
+      "pathstring": "VAAMAN/VAAMAN Accessories/Vaaman M.2 SATA",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 29,
+      "rght": 30,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1430,
+    "fields": {
+      "metadata": {},
+      "name": "Durvasa",
+      "description": "FPGA Development Board",
+      "parent": null,
+      "pathstring": "Durvasa",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "FPGA Development Board",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 21,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1431,
+    "fields": {
+      "metadata": {},
+      "name": "Durvasa 1.0",
+      "description": "Speedter 7t FPGA based Development Board",
+      "parent": 1430,
+      "pathstring": "Durvasa/Durvasa 1.0",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Speedter 7t FPGA based Development Board",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 21,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1434,
+    "fields": {
+      "metadata": {},
+      "name": "AXON GPIO hat",
+      "description": "",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/AXON GPIO hat",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 19,
+      "rght": 20,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1435,
+    "fields": {
+      "metadata": {},
+      "name": "AXON MIPI CAM D0&1 2 Layer PCB",
+      "description": "AXON MIPI CAM D0&1 2 Layer PCB",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/AXON MIPI CAM D0&1 2 Layer PCB",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 29,
+      "rght": 30,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1436,
+    "fields": {
+      "metadata": {},
+      "name": "AXON MIPI CAM D2&3  2 Layer PCB",
+      "description": "",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/AXON MIPI CAM D2&3  2 Layer PCB",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 31,
+      "rght": 32,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1437,
+    "fields": {
+      "metadata": {},
+      "name": "AXON MIPI DISPLAY 2 Layer PCB",
+      "description": "AXON MIPI DISPLAY 2 Layer PCB",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/AXON MIPI DISPLAY 2 Layer PCB",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 35,
+      "rght": 36,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1441,
+    "fields": {
+      "metadata": {},
+      "name": "FORGEFPGA Development Board",
+      "description": "",
+      "parent": null,
+      "pathstring": "FORGEFPGA Development Board",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Renesas FPGA SLG47910 Board with RP2040 MCU",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 27,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1445,
+    "fields": {
+      "metadata": {},
+      "name": "AXON PCIe to Ethernet",
+      "description": "AXON PCIe to Ethernet 4 layer",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/AXON PCIe to Ethernet",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "AXON PCIe to Ethernet 4 layer",
+      "lft": 39,
+      "rght": 40,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1448,
+    "fields": {
+      "metadata": {},
+      "name": "FORGEFPGA-RP2040 Development",
+      "description": "",
+      "parent": 1441,
+      "pathstring": "FORGEFPGA Development Board/FORGEFPGA-RP2040 Development",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "FORGEFPGA-RP2040 Development",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 27,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1449,
+    "fields": {
+      "metadata": {},
+      "name": "Pmod MicroSD card Reader",
+      "description": "",
+      "parent": 1441,
+      "pathstring": "FORGEFPGA Development Board/Pmod MicroSD card Reader",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 27,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1451,
+    "fields": {
+      "metadata": {},
+      "name": "Vaaman GPIO Hat",
+      "description": "4 layer 1.6mm Vaaman GPIO Hat",
+      "parent": 1413,
+      "pathstring": "VAAMAN/VAAMAN Accessories/Vaaman GPIO Hat",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "4 layer 1.6mm Vaaman GPIO Hat",
+      "lft": 23,
+      "rght": 24,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1453,
+    "fields": {
+      "metadata": {},
+      "name": "Vaaman Flex LVDS Cable",
+      "description": "2 layer Vaaman Flex LVDS Cable single ended",
+      "parent": 1413,
+      "pathstring": "VAAMAN/VAAMAN Accessories/Vaaman Flex LVDS Cable",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "2 layer Vaaman Flex LVDS Cable single ended",
+      "lft": 21,
+      "rght": 22,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1456,
+    "fields": {
+      "metadata": {},
+      "name": "Vaaman LVDS 10 Lane",
+      "description": "Vaaman LVDS 10 Lane",
+      "parent": 1413,
+      "pathstring": "VAAMAN/VAAMAN Accessories/Vaaman LVDS 10 Lane",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Vaaman LVDS 10 Lane",
+      "lft": 25,
+      "rght": 26,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1457,
+    "fields": {
+      "metadata": {},
+      "name": "Vaaman LVDS 20 Lane",
+      "description": "Vaaman LVDS 20 Lane 4 layer",
+      "parent": 1413,
+      "pathstring": "VAAMAN/VAAMAN Accessories/Vaaman LVDS 20 Lane",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 27,
+      "rght": 28,
+      "tree_id": 61,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1460,
+    "fields": {
+      "metadata": {},
+      "name": "MIPI D/CSI TOP PCB",
+      "description": "AXON MIPI D/CSI TOP PCB",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/MIPI D/CSI TOP PCB",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "MIPI D/CSI TOP PCB",
+      "lft": 43,
+      "rght": 44,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1461,
+    "fields": {
+      "metadata": {},
+      "name": "AXON MIPI D/CSI BOTTOM  PCB",
+      "description": "AXON MIPI D/CSI BOTTOM 4 layer  PCB",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/AXON MIPI D/CSI BOTTOM  PCB",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "AXON MIPI D/CSI BOTTOM 4 layer  PCB",
+      "lft": 33,
+      "rght": 34,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1463,
+    "fields": {
+      "metadata": {},
+      "name": "ESP DEVELOPMENT KIT",
+      "description": "",
+      "parent": null,
+      "pathstring": "ESP DEVELOPMENT KIT",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 23,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1464,
+    "fields": {
+      "metadata": {},
+      "name": "Development Kits",
+      "description": "",
+      "parent": null,
+      "pathstring": "Development Kits",
+      "default_location": null,
+      "structural": true,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 4,
+      "tree_id": 16,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1465,
+    "fields": {
+      "metadata": {},
+      "name": "Ethernet to SPI Module",
+      "description": "",
+      "parent": 1464,
+      "pathstring": "Development Kits/Ethernet to SPI Module",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 16,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1466,
+    "fields": {
+      "metadata": {},
+      "name": "Raspberry Pi Camera Module",
+      "description": "Raspberry Pi Camera Module",
+      "parent": 1352,
+      "pathstring": "SBC_Accessories/Raspberry Pi Camera Module",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 20,
+      "rght": 21,
+      "tree_id": 48,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1467,
+    "fields": {
+      "metadata": {},
+      "name": "VAAMAN2.0",
+      "description": "Vaaman 2.0_RK3588CPU and Ti180 FPGA",
+      "parent": null,
+      "pathstring": "VAAMAN2.0",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 63,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1468,
+    "fields": {
+      "metadata": {},
+      "name": "Axon 3D printed case",
+      "description": "",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon 3D printed case",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 9,
+      "rght": 10,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1469,
+    "fields": {
+      "metadata": {},
+      "name": "Accessories",
+      "description": "",
+      "parent": null,
+      "pathstring": "Accessories",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 1,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1471,
+    "fields": {
+      "metadata": {},
+      "name": "Vaaman FPGA Debugger",
+      "description": "Vaaman FPGA Debugger Lattice Crosslink NX 33U FPGA",
+      "parent": null,
+      "pathstring": "Vaaman FPGA Debugger",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Vaaman FPGA Debugger Lattice Crosslink NX 33U FPGA",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 62,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1474,
+    "fields": {
+      "metadata": {},
+      "name": "MAYPOLE_V4.0",
+      "description": "All-in-One Smart Tool for Seamless File Management, Online Connectivity, and Remote Software Updates.",
+      "parent": null,
+      "pathstring": "MAYPOLE_V4.0",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "All-in-One Smart Tool for Seamless File Management, Online Connectivity, and Remote Software Updates.",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 35,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1475,
+    "fields": {
+      "metadata": {},
+      "name": "FAN",
+      "description": "",
+      "parent": null,
+      "pathstring": "FAN",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 24,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1479,
+    "fields": {
+      "metadata": {},
+      "name": "Axon M.2 e-key Expansion Board",
+      "description": "M.2 e-key Expansion Board for Axon",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon M.2 e-key Expansion Board",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "M.2 e-key Expansion Board for Axon",
+      "lft": 21,
+      "rght": 22,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1480,
+    "fields": {
+      "metadata": {},
+      "name": "Standoff Nuts",
+      "description": "",
+      "parent": null,
+      "pathstring": "Standoff Nuts",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 6,
+      "tree_id": 53,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1481,
+    "fields": {
+      "metadata": {},
+      "name": "Female to Female",
+      "description": "",
+      "parent": 1480,
+      "pathstring": "Standoff Nuts/Female to Female",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 3,
+      "tree_id": 53,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1482,
+    "fields": {
+      "metadata": {},
+      "name": "Male to Female",
+      "description": "",
+      "parent": 1480,
+      "pathstring": "Standoff Nuts/Male to Female",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 53,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1485,
+    "fields": {
+      "metadata": {},
+      "name": "AXON 4G MODULE HAT",
+      "description": "",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/AXON 4G MODULE HAT",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "AXON 4G MODULE HAT",
+      "lft": 11,
+      "rght": 12,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1487,
+    "fields": {
+      "metadata": {},
+      "name": "Axon Camera Splitmode Expansion",
+      "description": "Splitmode I2C expansion for Axon camera module",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon Camera Splitmode Expansion",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Splitmode I2C expansion for Axon camera module",
+      "lft": 15,
+      "rght": 16,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1489,
+    "fields": {
+      "metadata": {},
+      "name": "Axon MiniPCIe Expansion Board",
+      "description": "Axon MiniPCIe Expansion Board",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon MiniPCIe Expansion Board",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Axon MiniPCIe Expansion Board",
+      "lft": 25,
+      "rght": 26,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1491,
+    "fields": {
+      "metadata": {},
+      "name": "Axon e-key-minipcie Expansion Board",
+      "description": "Axon e-key-minipcie Expansion Board",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon e-key-minipcie Expansion Board",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Axon e-key-minipcie Expansion Board",
+      "lft": 17,
+      "rght": 18,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1492,
+    "fields": {
+      "metadata": {},
+      "name": "AXON 1.3",
+      "description": "AXON Single Board Comupter from Vicharak",
+      "parent": 1415,
+      "pathstring": "AXON/AXON 1.3",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 5,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1494,
+    "fields": {
+      "metadata": {},
+      "name": "Axon PCIe M.2 M-KEY Adapter",
+      "description": "Axon PCIe M.2 M-KEY Adapter",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon PCIe M.2 M-KEY Adapter",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Axon PCIe M.2 M-KEY Adapter",
+      "lft": 37,
+      "rght": 38,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1496,
+    "fields": {
+      "metadata": {},
+      "name": "Axon M.2 M-KEY Expansion Board",
+      "description": "M.2 M-KEY Expansion Board for Axon",
+      "parent": 1417,
+      "pathstring": "AXON/AXON Accessories/Axon M.2 M-KEY Expansion Board",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Axon M.2 M-KEY Expansion Board",
+      "lft": 23,
+      "rght": 24,
+      "tree_id": 5,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1497,
+    "fields": {
+      "metadata": {},
+      "name": "Housing Contact",
+      "description": "Subcategory of Connector",
+      "parent": 1295,
+      "pathstring": "Connectors/Housing Contact",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 24,
+      "rght": 25,
+      "tree_id": 13,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1498,
+    "fields": {
+      "metadata": {},
+      "name": "1 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/1 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 2,
+      "rght": 7,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1499,
+    "fields": {
+      "metadata": {},
+      "name": "2 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/2 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1500,
+    "fields": {
+      "metadata": {},
+      "name": "4 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/4 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 20,
+      "rght": 21,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1501,
+    "fields": {
+      "metadata": {},
+      "name": "6 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/6 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 22,
+      "rght": 23,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1502,
+    "fields": {
+      "metadata": {},
+      "name": "8 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/8 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 24,
+      "rght": 25,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1503,
+    "fields": {
+      "metadata": {},
+      "name": "10 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/10 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1504,
+    "fields": {
+      "metadata": {},
+      "name": "12 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/12 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1505,
+    "fields": {
+      "metadata": {},
+      "name": "14 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/14 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 12,
+      "rght": 13,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1506,
+    "fields": {
+      "metadata": {},
+      "name": "16 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/16 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 14,
+      "rght": 15,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1507,
+    "fields": {
+      "metadata": {},
+      "name": "20 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/20 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 18,
+      "rght": 19,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1508,
+    "fields": {
+      "metadata": {},
+      "name": "Flex PCB 1 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/Flex PCB 1 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 26,
+      "rght": 27,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1509,
+    "fields": {
+      "metadata": {},
+      "name": "Flex PCB 2 layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/Flex PCB 2 layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 28,
+      "rght": 29,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1510,
+    "fields": {
+      "metadata": {},
+      "name": "Flex PCB 4 Layer",
+      "description": "",
+      "parent": 1364,
+      "pathstring": "BLANK PCB/Flex PCB 4 Layer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 30,
+      "rght": 31,
+      "tree_id": 8,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1567,
+    "fields": {
+      "metadata": {},
+      "name": "MAYPOLE_V1.4",
+      "description": "All-in-One Smart Tool for Seamless File Managemen...Online Connectivity, and Remote Software Updates.",
+      "parent": null,
+      "pathstring": "MAYPOLE_V1.4",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "All-in-One Smart Tool for Seamless File Managemen...Online Connectivity, and Remote Software Updates.",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 34,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1574,
+    "fields": {
+      "metadata": {},
+      "name": "WiDrive_V0.3",
+      "description": "WiDrive_V0.3",
+      "parent": null,
+      "pathstring": "WiDrive_V0.3",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "WiDrive_V0.3",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 66,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1575,
+    "fields": {
+      "metadata": {},
+      "name": "WiDrive_V0.4",
+      "description": "WiDrive_V0.4",
+      "parent": null,
+      "pathstring": "WiDrive_V0.4",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "WiDrive_V0.4",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 67,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1578,
+    "fields": {
+      "metadata": {},
+      "name": "WiDrive_OEM",
+      "description": "WiDrive_OEM",
+      "parent": null,
+      "pathstring": "WiDrive_OEM",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "WiDrive_OEM",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 65,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1584,
+    "fields": {
+      "metadata": {},
+      "name": "Axon 1.4",
+      "description": "AXON Single Board Comupter from Vicharak",
+      "parent": 1415,
+      "pathstring": "AXON/Axon 1.4",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 5,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1585,
+    "fields": {
+      "metadata": {},
+      "name": "EEPROM",
+      "description": "",
+      "parent": 1259,
+      "pathstring": "IC/Memory/EEPROM",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "EEPROM",
+      "lft": 29,
+      "rght": 30,
+      "tree_id": 32,
+      "level": 2
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1586,
+    "fields": {
+      "metadata": {},
+      "name": "AXON-Mini",
+      "description": "QCS6490 Based Single Board Computer",
+      "parent": 1415,
+      "pathstring": "AXON/AXON-Mini",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "AXON Mini",
+      "lft": 48,
+      "rght": 49,
+      "tree_id": 5,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1587,
+    "fields": {
+      "metadata": {},
+      "name": "LPDDR5",
+      "description": "Subcategory of RAM",
+      "parent": 1198,
+      "pathstring": "RAM/LPDDR5",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 8,
+      "rght": 9,
+      "tree_id": 45,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1588,
+    "fields": {
+      "metadata": {},
+      "name": "Clock Buffer",
+      "description": "Clock Buffer/MUX",
+      "parent": 1256,
+      "pathstring": "IC/Clock Buffer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "Clock Buffer/MUX",
+      "lft": 10,
+      "rght": 11,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1589,
+    "fields": {
+      "metadata": {},
+      "name": "PCB Broad & module",
+      "description": "Ready product PCB",
+      "parent": null,
+      "pathstring": "PCB Broad & module",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 1,
+      "rght": 2,
+      "tree_id": 41,
+      "level": 0
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1590,
+    "fields": {
+      "metadata": {},
+      "name": "HUB controllers",
+      "description": "USB2.0, USB3.0, PCIe etc. HUB IC",
+      "parent": 1256,
+      "pathstring": "IC/HUB controllers",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "HUB controllers - USB2.0, USB3.0, PCIe etc. HUB IC",
+      "lft": 16,
+      "rght": 17,
+      "tree_id": 32,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1591,
+    "fields": {
+      "metadata": {},
+      "name": "VIRATION SENSORS",
+      "description": "",
+      "parent": 1149,
+      "pathstring": "Sensor/VIRATION SENSORS",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 28,
+      "rght": 29,
+      "tree_id": 49,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1592,
+    "fields": {
+      "metadata": {},
+      "name": "Plastic spacer",
+      "description": "",
+      "parent": 1345,
+      "pathstring": "Mechanical Parts/Plastic spacer",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 4,
+      "rght": 5,
+      "tree_id": 36,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1593,
+    "fields": {
+      "metadata": {},
+      "name": "Thermal Pads",
+      "description": "",
+      "parent": 1345,
+      "pathstring": "Mechanical Parts/Thermal Pads",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 6,
+      "rght": 7,
+      "tree_id": 36,
+      "level": 1
+    }
+  },
+  {
+    "model": "part.partcategory",
+    "pk": 1594,
+    "fields": {
+      "metadata": {},
+      "name": "JST Connector",
+      "description": "",
+      "parent": 1295,
+      "pathstring": "Connectors/JST Connector",
+      "default_location": null,
+      "structural": false,
+      "default_keywords": "",
+      "lft": 26,
+      "rght": 27,
+      "tree_id": 13,
+      "level": 1
+    }
+  }
+]

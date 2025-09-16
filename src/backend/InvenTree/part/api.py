@@ -1031,6 +1031,8 @@ class PartList(PartMixin, BulkUpdateMixin, DataExportViewMixin, ListCreateAPI):
     def list(self, request, *args, **kwargs):
             """Override the 'list' method to repeat parts with multiple locations."""
             queryset = self.filter_queryset(self.get_queryset())
+            print(f"[DEBUG] Initial queryset count: {queryset.count()}")  # 👈 debug
+
             page = self.paginate_queryset(queryset)
 
             if page is not None:
@@ -1039,16 +1041,20 @@ class PartList(PartMixin, BulkUpdateMixin, DataExportViewMixin, ListCreateAPI):
                 serializer = self.get_serializer(queryset, many=True)
 
             data = serializer.data
+            print(f"[DEBUG] Serialized parts count: {len(data)}")  # 👈 debug
+
             expanded_data = []
 
             user = request.user
             user_is_stock_viewer = user.groups.filter(name="Stock Viewers").exists()
+            print(f"[DEBUG] User: {user.username}, StockViewer={user_is_stock_viewer}")  # 👈 debug
 
             for part in data:
                 stock_locations = part.get('stock_location_detail', [])
+                part_copy = part.copy()
+
                 if stock_locations:
                     for location in stock_locations:
-                        part_copy = part.copy()
                         loc = location.get('location')
                         location_id = loc.get('pk') if loc else None
 
@@ -1057,19 +1063,28 @@ class PartList(PartMixin, BulkUpdateMixin, DataExportViewMixin, ListCreateAPI):
                         except StockLocation.DoesNotExist:
                             loc_obj = None
 
+                        part_copy = part.copy()
+
+                        print(f"[DEBUG] Before check → Part {part.get('pk')} Location={loc}")  # 👈 before
+
+                        # 🚫 If location (or any parent) is "Stock" and user is NOT a Stock Viewer → hide
                         if loc_obj and is_under_stock_location(loc_obj) and not user_is_stock_viewer:
-                            if loc:
-                                loc = loc.copy()
-                                loc.pop('name', None)  # Hide only the name
-                            part_copy['stock_location'] = loc
+                            part_copy.pop('stock_location_detail', None)
+                            part_copy['stock_location'] = None
+                            part_copy['quantity'] = None
+                            part_copy['stock_ids'] = []
+
+                            print(f"[DEBUG] After change → Part {part.get('pk')} Location HIDDEN")  # 👈 after
                         else:
                             part_copy['stock_location'] = loc
                             part_copy['quantity'] = location.get('quantity')
                             part_copy['stock_ids'] = location.get('stock_ids')
 
+                            print(f"[DEBUG] After change → Part {part.get('pk')} Location SHOWN: {loc}")  # 👈 after
+
                         expanded_data.append(part_copy)
                 else:
-                    expanded_data.append(part)
+                    expanded_data.append(part_copy)
 
             if page is not None:
                 return self.get_paginated_response(expanded_data)
@@ -1080,16 +1095,19 @@ class PartList(PartMixin, BulkUpdateMixin, DataExportViewMixin, ListCreateAPI):
     def filter_queryset(self, queryset):
         """Perform custom filtering of the queryset."""
         params = self.request.query_params
-
+        print(f"[DEBUG] Incoming query params: {params}")  # 👈 debug
+        
         queryset = super().filter_queryset(queryset)
-
+        print(f"[DEBUG] After base filter, count={queryset.count()}")  # 👈 debug
+        
         # Exclude specific part ID values?
         exclude_id = []
 
         for key in ['exclude_id', 'exclude_id[]']:
             if key in params:
                 exclude_id += params.getlist(key, [])
-
+        print(f"[DEBUG] Excluding IDs: {exclude_id}")  # 👈 debug
+                
         if exclude_id:
             id_values = []
 

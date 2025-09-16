@@ -399,12 +399,69 @@ class StockLocationList(
 
     ordering = ['tree_id', 'lft', 'name']
 
+    def list(self, request, *args, **kwargs):
+        print("➡️ StockLocationList.list() called")
+        print("  User:", request.user)
+        print("  Query Params:", request.query_params)
+
+        queryset = self.filter_queryset(self.get_queryset())
+        print("  Initial queryset count:", queryset.count())
+
+        # 🔒 Permission check for "Stock" location
+        if not (
+            request.user.is_staff
+            or request.user.is_superuser
+            or request.user.groups.filter(name="Stock Viewers").exists()
+        ):
+            queryset = queryset.exclude(name="Stock")
+            print("  ❌ Removed 'Stock' location (user not authorized)")
+
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+        else:
+            serializer = self.get_serializer(queryset, many=True)
+
+        data = serializer.data
+
+        for item in data[:5]:
+            print("   ✅ Returning location:", item.get("name"))
+
+        return self.get_paginated_response(data) if page is not None else Response(data)
+
+
+from rest_framework.exceptions import PermissionDenied
 
 class StockLocationDetail(StockLocationMixin, CustomRetrieveUpdateDestroyAPI):
     """API endpoint for detail view of StockLocation object."""
 
+    def get_object(self):
+        obj = super().get_object()
+        user = self.request.user
+        print(f"➡️ StockLocationDetail.get_object() called - ID: {obj.id}, User: {user}")
+
+        # Check if location is "Stock" or a child of "Stock"
+        try:
+            stock_root = StockLocation.objects.get(name="Stock")
+        except StockLocation.DoesNotExist:
+            stock_root = None
+
+        is_stock_location = stock_root and (obj == stock_root or obj in stock_root.get_descendants())
+
+        if is_stock_location:
+            # Only allow admins or Stock Viewers
+            if not (user.is_superuser or user.is_staff or user.groups.filter(name="Stock viewers").exists()):
+                print(f"❌ Access denied for location {obj.name} to user {user}")
+                raise PermissionDenied("You do not have permission to view this stock location.")
+
+        print(f"✅ Access granted for location {obj.name} to user {user}")
+        return obj
+
     def destroy(self, request, *args, **kwargs):
         """Delete a Stock location instance via the API."""
+        print(f"🗑️ StockLocationDetail.destroy() called - User: {request.user}")
+
         delete_stock_items = str(request.data.get('delete_stock_items', 0)) == '1'
         delete_sub_locations = str(request.data.get('delete_sub_locations', 0)) == '1'
 
@@ -439,7 +496,7 @@ class StockLocationTree(ListAPI):
         queryset = super().get_queryset(*args, **kwargs)
         queryset = StockSerializers.LocationTreeSerializer.annotate_queryset(queryset)
         return queryset
-
+ 
 
 class StockLocationTypeList(ListCreateAPI):
     """API endpoint for a list of StockLocationType objects.
@@ -971,6 +1028,7 @@ class StockApiMixin:
         return super().get_serializer(*args, **kwargs)
 
 
+from part.api import is_under_stock_location
 class StockList(DataExportViewMixin, StockApiMixin, ListCreateDestroyAPIView):
     """API endpoint for list view of Stock objects.
 
@@ -980,6 +1038,42 @@ class StockList(DataExportViewMixin, StockApiMixin, ListCreateDestroyAPIView):
     """
 
     filterset_class = StockFilter
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
+
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+        else:
+            serializer = self.get_serializer(queryset, many=True)
+
+        data = serializer.data
+
+        user = request.user
+        user_is_stock_viewer = user.groups.filter(name="Stock Viewers").exists()
+
+        for item in data:
+            loc_id = item.get('location')
+            if loc_id:
+                try:
+                    loc_obj = StockLocation.objects.get(pk=loc_id)
+                except StockLocation.DoesNotExist:
+                    loc_obj = None
+
+                print(f"[DEBUG] StockItem {item.get('pk')} Location before: {item.get('location_detail')} (User in StockViewers={user_is_stock_viewer})")
+
+                # 🚫 Hide location only if NOT Stock Viewer and under "Stock"
+                if loc_obj and is_under_stock_location(loc_obj) and not user_is_stock_viewer:
+                    item['location'] = None
+                    item.pop('location_detail', None)
+                    print(f"[DEBUG] StockItem {item.get('pk')} Location hidden (under Stock, non-viewer)")
+                else:
+                    print(f"[DEBUG] StockItem {item.get('pk')} Location kept: {item.get('location_detail')}")
+
+        if page is not None:
+            return self.get_paginated_response(data)
+        return Response(data)
 
     def create(self, request, *args, **kwargs):
         """Create a new StockItem object via the API.

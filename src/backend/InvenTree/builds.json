@@ -1,0 +1,3359 @@
+[
+  {
+    "model": "build.buildline",
+    "pk": 563,
+    "fields": {
+      "build": 5,
+      "bom_item": 3051,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 564,
+    "fields": {
+      "build": 5,
+      "bom_item": 3052,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 565,
+    "fields": {
+      "build": 5,
+      "bom_item": 3053,
+      "quantity": "45.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 566,
+    "fields": {
+      "build": 5,
+      "bom_item": 3054,
+      "quantity": "42.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 568,
+    "fields": {
+      "build": 5,
+      "bom_item": 3056,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 569,
+    "fields": {
+      "build": 5,
+      "bom_item": 3057,
+      "quantity": "9.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 570,
+    "fields": {
+      "build": 5,
+      "bom_item": 3058,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 571,
+    "fields": {
+      "build": 5,
+      "bom_item": 3059,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 572,
+    "fields": {
+      "build": 5,
+      "bom_item": 3060,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 573,
+    "fields": {
+      "build": 5,
+      "bom_item": 3061,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 574,
+    "fields": {
+      "build": 5,
+      "bom_item": 3062,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 575,
+    "fields": {
+      "build": 5,
+      "bom_item": 3063,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 576,
+    "fields": {
+      "build": 5,
+      "bom_item": 3064,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 577,
+    "fields": {
+      "build": 5,
+      "bom_item": 3065,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 578,
+    "fields": {
+      "build": 5,
+      "bom_item": 3066,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 579,
+    "fields": {
+      "build": 5,
+      "bom_item": 3067,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 580,
+    "fields": {
+      "build": 5,
+      "bom_item": 3068,
+      "quantity": "18.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 581,
+    "fields": {
+      "build": 5,
+      "bom_item": 3069,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 582,
+    "fields": {
+      "build": 5,
+      "bom_item": 3070,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 583,
+    "fields": {
+      "build": 5,
+      "bom_item": 3071,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 584,
+    "fields": {
+      "build": 5,
+      "bom_item": 3072,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 585,
+    "fields": {
+      "build": 5,
+      "bom_item": 3073,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 586,
+    "fields": {
+      "build": 5,
+      "bom_item": 3074,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 587,
+    "fields": {
+      "build": 6,
+      "bom_item": 3051,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 588,
+    "fields": {
+      "build": 6,
+      "bom_item": 3052,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 589,
+    "fields": {
+      "build": 6,
+      "bom_item": 3053,
+      "quantity": "45.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 590,
+    "fields": {
+      "build": 6,
+      "bom_item": 3054,
+      "quantity": "42.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 592,
+    "fields": {
+      "build": 6,
+      "bom_item": 3056,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 593,
+    "fields": {
+      "build": 6,
+      "bom_item": 3057,
+      "quantity": "9.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 594,
+    "fields": {
+      "build": 6,
+      "bom_item": 3058,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 595,
+    "fields": {
+      "build": 6,
+      "bom_item": 3059,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 596,
+    "fields": {
+      "build": 6,
+      "bom_item": 3060,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 597,
+    "fields": {
+      "build": 6,
+      "bom_item": 3061,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 598,
+    "fields": {
+      "build": 6,
+      "bom_item": 3062,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 599,
+    "fields": {
+      "build": 6,
+      "bom_item": 3063,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 600,
+    "fields": {
+      "build": 6,
+      "bom_item": 3064,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 601,
+    "fields": {
+      "build": 6,
+      "bom_item": 3065,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 602,
+    "fields": {
+      "build": 6,
+      "bom_item": 3066,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 603,
+    "fields": {
+      "build": 6,
+      "bom_item": 3067,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 604,
+    "fields": {
+      "build": 6,
+      "bom_item": 3068,
+      "quantity": "18.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 605,
+    "fields": {
+      "build": 6,
+      "bom_item": 3069,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 606,
+    "fields": {
+      "build": 6,
+      "bom_item": 3070,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 607,
+    "fields": {
+      "build": 6,
+      "bom_item": 3071,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 608,
+    "fields": {
+      "build": 6,
+      "bom_item": 3072,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 609,
+    "fields": {
+      "build": 6,
+      "bom_item": 3073,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 610,
+    "fields": {
+      "build": 6,
+      "bom_item": 3074,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 611,
+    "fields": {
+      "build": 7,
+      "bom_item": 2453,
+      "quantity": "5.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 612,
+    "fields": {
+      "build": 7,
+      "bom_item": 2454,
+      "quantity": "5.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 614,
+    "fields": {
+      "build": 7,
+      "bom_item": 2456,
+      "quantity": "10.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 615,
+    "fields": {
+      "build": 7,
+      "bom_item": 2457,
+      "quantity": "5.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 778,
+    "fields": {
+      "build": 9,
+      "bom_item": 2866,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 779,
+    "fields": {
+      "build": 9,
+      "bom_item": 2867,
+      "quantity": "9.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 780,
+    "fields": {
+      "build": 9,
+      "bom_item": 2868,
+      "quantity": "9.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 781,
+    "fields": {
+      "build": 9,
+      "bom_item": 2869,
+      "quantity": "81.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 782,
+    "fields": {
+      "build": 9,
+      "bom_item": 2870,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 783,
+    "fields": {
+      "build": 9,
+      "bom_item": 2871,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 784,
+    "fields": {
+      "build": 9,
+      "bom_item": 2872,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 785,
+    "fields": {
+      "build": 9,
+      "bom_item": 2873,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 786,
+    "fields": {
+      "build": 9,
+      "bom_item": 2874,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 787,
+    "fields": {
+      "build": 9,
+      "bom_item": 2875,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 788,
+    "fields": {
+      "build": 9,
+      "bom_item": 2876,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 789,
+    "fields": {
+      "build": 9,
+      "bom_item": 2877,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 790,
+    "fields": {
+      "build": 9,
+      "bom_item": 2878,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 791,
+    "fields": {
+      "build": 9,
+      "bom_item": 2879,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 792,
+    "fields": {
+      "build": 9,
+      "bom_item": 2880,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 793,
+    "fields": {
+      "build": 9,
+      "bom_item": 2881,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 794,
+    "fields": {
+      "build": 9,
+      "bom_item": 2882,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 795,
+    "fields": {
+      "build": 9,
+      "bom_item": 2883,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 796,
+    "fields": {
+      "build": 9,
+      "bom_item": 2884,
+      "quantity": "6.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 797,
+    "fields": {
+      "build": 9,
+      "bom_item": 2885,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 798,
+    "fields": {
+      "build": 9,
+      "bom_item": 2886,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 799,
+    "fields": {
+      "build": 9,
+      "bom_item": 2887,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 800,
+    "fields": {
+      "build": 10,
+      "bom_item": 3446,
+      "quantity": "100.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 801,
+    "fields": {
+      "build": 10,
+      "bom_item": 3447,
+      "quantity": "40.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 802,
+    "fields": {
+      "build": 10,
+      "bom_item": 3448,
+      "quantity": "40.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 803,
+    "fields": {
+      "build": 10,
+      "bom_item": 3449,
+      "quantity": "20.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 804,
+    "fields": {
+      "build": 10,
+      "bom_item": 3450,
+      "quantity": "20.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 805,
+    "fields": {
+      "build": 10,
+      "bom_item": 3451,
+      "quantity": "80.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 806,
+    "fields": {
+      "build": 10,
+      "bom_item": 3452,
+      "quantity": "20.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 807,
+    "fields": {
+      "build": 10,
+      "bom_item": 3453,
+      "quantity": "80.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 808,
+    "fields": {
+      "build": 10,
+      "bom_item": 3454,
+      "quantity": "40.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 809,
+    "fields": {
+      "build": 10,
+      "bom_item": 3455,
+      "quantity": "100.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 810,
+    "fields": {
+      "build": 10,
+      "bom_item": 3456,
+      "quantity": "80.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 811,
+    "fields": {
+      "build": 10,
+      "bom_item": 3457,
+      "quantity": "80.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 812,
+    "fields": {
+      "build": 10,
+      "bom_item": 3458,
+      "quantity": "20.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 813,
+    "fields": {
+      "build": 10,
+      "bom_item": 3459,
+      "quantity": "20.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 814,
+    "fields": {
+      "build": 10,
+      "bom_item": 3460,
+      "quantity": "40.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 815,
+    "fields": {
+      "build": 10,
+      "bom_item": 3461,
+      "quantity": "20.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 816,
+    "fields": {
+      "build": 10,
+      "bom_item": 3462,
+      "quantity": "20.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 817,
+    "fields": {
+      "build": 11,
+      "bom_item": 2453,
+      "quantity": "19.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 818,
+    "fields": {
+      "build": 11,
+      "bom_item": 2454,
+      "quantity": "19.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 819,
+    "fields": {
+      "build": 11,
+      "bom_item": 2456,
+      "quantity": "38.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 820,
+    "fields": {
+      "build": 11,
+      "bom_item": 2457,
+      "quantity": "19.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 821,
+    "fields": {
+      "build": 12,
+      "bom_item": 3051,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 822,
+    "fields": {
+      "build": 12,
+      "bom_item": 3052,
+      "quantity": "64.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 823,
+    "fields": {
+      "build": 12,
+      "bom_item": 3053,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 824,
+    "fields": {
+      "build": 12,
+      "bom_item": 3054,
+      "quantity": "224.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 826,
+    "fields": {
+      "build": 12,
+      "bom_item": 3056,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 827,
+    "fields": {
+      "build": 12,
+      "bom_item": 3057,
+      "quantity": "48.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 828,
+    "fields": {
+      "build": 12,
+      "bom_item": 3058,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 829,
+    "fields": {
+      "build": 12,
+      "bom_item": 3059,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 830,
+    "fields": {
+      "build": 12,
+      "bom_item": 3060,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 831,
+    "fields": {
+      "build": 12,
+      "bom_item": 3061,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 832,
+    "fields": {
+      "build": 12,
+      "bom_item": 3062,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 833,
+    "fields": {
+      "build": 12,
+      "bom_item": 3063,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 834,
+    "fields": {
+      "build": 12,
+      "bom_item": 3064,
+      "quantity": "64.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 835,
+    "fields": {
+      "build": 12,
+      "bom_item": 3065,
+      "quantity": "64.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 836,
+    "fields": {
+      "build": 12,
+      "bom_item": 3066,
+      "quantity": "32.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 837,
+    "fields": {
+      "build": 12,
+      "bom_item": 3067,
+      "quantity": "32.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 838,
+    "fields": {
+      "build": 12,
+      "bom_item": 3068,
+      "quantity": "96.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 839,
+    "fields": {
+      "build": 12,
+      "bom_item": 3069,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 840,
+    "fields": {
+      "build": 12,
+      "bom_item": 3070,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 841,
+    "fields": {
+      "build": 12,
+      "bom_item": 3071,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 842,
+    "fields": {
+      "build": 12,
+      "bom_item": 3072,
+      "quantity": "32.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 843,
+    "fields": {
+      "build": 12,
+      "bom_item": 3073,
+      "quantity": "16.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 844,
+    "fields": {
+      "build": 12,
+      "bom_item": 3074,
+      "quantity": "32.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 977,
+    "fields": {
+      "build": 13,
+      "bom_item": 3887,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 978,
+    "fields": {
+      "build": 13,
+      "bom_item": 3888,
+      "quantity": "15300.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 979,
+    "fields": {
+      "build": 13,
+      "bom_item": 3889,
+      "quantity": "8160.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 980,
+    "fields": {
+      "build": 13,
+      "bom_item": 3890,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 981,
+    "fields": {
+      "build": 13,
+      "bom_item": 3891,
+      "quantity": "3060.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 982,
+    "fields": {
+      "build": 13,
+      "bom_item": 3892,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 983,
+    "fields": {
+      "build": 13,
+      "bom_item": 3893,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 984,
+    "fields": {
+      "build": 13,
+      "bom_item": 3894,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 985,
+    "fields": {
+      "build": 13,
+      "bom_item": 3895,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 986,
+    "fields": {
+      "build": 13,
+      "bom_item": 3896,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 987,
+    "fields": {
+      "build": 13,
+      "bom_item": 3897,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 988,
+    "fields": {
+      "build": 13,
+      "bom_item": 3898,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 989,
+    "fields": {
+      "build": 13,
+      "bom_item": 3899,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 990,
+    "fields": {
+      "build": 13,
+      "bom_item": 3900,
+      "quantity": "7140.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 991,
+    "fields": {
+      "build": 13,
+      "bom_item": 3901,
+      "quantity": "3060.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 992,
+    "fields": {
+      "build": 13,
+      "bom_item": 3902,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 993,
+    "fields": {
+      "build": 13,
+      "bom_item": 3903,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 994,
+    "fields": {
+      "build": 13,
+      "bom_item": 3904,
+      "quantity": "2040.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 995,
+    "fields": {
+      "build": 13,
+      "bom_item": 3905,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 996,
+    "fields": {
+      "build": 13,
+      "bom_item": 3906,
+      "quantity": "2040.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 997,
+    "fields": {
+      "build": 13,
+      "bom_item": 3907,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 998,
+    "fields": {
+      "build": 13,
+      "bom_item": 3908,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 999,
+    "fields": {
+      "build": 13,
+      "bom_item": 3909,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 1000,
+    "fields": {
+      "build": 13,
+      "bom_item": 3910,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 1001,
+    "fields": {
+      "build": 13,
+      "bom_item": 3911,
+      "quantity": "2040.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 1002,
+    "fields": {
+      "build": 13,
+      "bom_item": 3912,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 1003,
+    "fields": {
+      "build": 13,
+      "bom_item": 3913,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 1004,
+    "fields": {
+      "build": 13,
+      "bom_item": 3914,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 1005,
+    "fields": {
+      "build": 13,
+      "bom_item": 3915,
+      "quantity": "1020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3742,
+    "fields": {
+      "build": 18,
+      "bom_item": 5322,
+      "quantity": "6048.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3743,
+    "fields": {
+      "build": 18,
+      "bom_item": 5323,
+      "quantity": "4032.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3744,
+    "fields": {
+      "build": 18,
+      "bom_item": 5324,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3745,
+    "fields": {
+      "build": 18,
+      "bom_item": 5325,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3746,
+    "fields": {
+      "build": 18,
+      "bom_item": 5326,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3747,
+    "fields": {
+      "build": 18,
+      "bom_item": 5327,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3748,
+    "fields": {
+      "build": 18,
+      "bom_item": 5328,
+      "quantity": "2016.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3749,
+    "fields": {
+      "build": 18,
+      "bom_item": 5329,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3750,
+    "fields": {
+      "build": 18,
+      "bom_item": 5330,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3751,
+    "fields": {
+      "build": 18,
+      "bom_item": 5331,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3752,
+    "fields": {
+      "build": 18,
+      "bom_item": 5332,
+      "quantity": "7056.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3753,
+    "fields": {
+      "build": 18,
+      "bom_item": 5333,
+      "quantity": "2016.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3754,
+    "fields": {
+      "build": 18,
+      "bom_item": 5334,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3755,
+    "fields": {
+      "build": 18,
+      "bom_item": 5335,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3756,
+    "fields": {
+      "build": 18,
+      "bom_item": 5336,
+      "quantity": "3024.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3757,
+    "fields": {
+      "build": 18,
+      "bom_item": 5337,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3758,
+    "fields": {
+      "build": 18,
+      "bom_item": 5338,
+      "quantity": "6048.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3759,
+    "fields": {
+      "build": 18,
+      "bom_item": 5339,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3760,
+    "fields": {
+      "build": 18,
+      "bom_item": 5340,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3761,
+    "fields": {
+      "build": 18,
+      "bom_item": 5341,
+      "quantity": "2016.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3762,
+    "fields": {
+      "build": 18,
+      "bom_item": 5342,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3763,
+    "fields": {
+      "build": 18,
+      "bom_item": 5343,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3764,
+    "fields": {
+      "build": 18,
+      "bom_item": 5344,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3765,
+    "fields": {
+      "build": 18,
+      "bom_item": 5345,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3766,
+    "fields": {
+      "build": 18,
+      "bom_item": 5346,
+      "quantity": "4032.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3767,
+    "fields": {
+      "build": 18,
+      "bom_item": 5347,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3768,
+    "fields": {
+      "build": 18,
+      "bom_item": 5348,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3769,
+    "fields": {
+      "build": 18,
+      "bom_item": 5349,
+      "quantity": "1008.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3770,
+    "fields": {
+      "build": 8,
+      "bom_item": 5388,
+      "quantity": "360.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3771,
+    "fields": {
+      "build": 8,
+      "bom_item": 5389,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3772,
+    "fields": {
+      "build": 8,
+      "bom_item": 5390,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3773,
+    "fields": {
+      "build": 8,
+      "bom_item": 5391,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3774,
+    "fields": {
+      "build": 8,
+      "bom_item": 5392,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3775,
+    "fields": {
+      "build": 8,
+      "bom_item": 5393,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3776,
+    "fields": {
+      "build": 8,
+      "bom_item": 5394,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3778,
+    "fields": {
+      "build": 8,
+      "bom_item": 5396,
+      "quantity": "4260.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3779,
+    "fields": {
+      "build": 8,
+      "bom_item": 5397,
+      "quantity": "1200.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3780,
+    "fields": {
+      "build": 8,
+      "bom_item": 5398,
+      "quantity": "780.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3781,
+    "fields": {
+      "build": 8,
+      "bom_item": 5399,
+      "quantity": "420.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3782,
+    "fields": {
+      "build": 8,
+      "bom_item": 5400,
+      "quantity": "2820.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3783,
+    "fields": {
+      "build": 8,
+      "bom_item": 5401,
+      "quantity": "2340.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3784,
+    "fields": {
+      "build": 8,
+      "bom_item": 5402,
+      "quantity": "4380.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3785,
+    "fields": {
+      "build": 8,
+      "bom_item": 5403,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3786,
+    "fields": {
+      "build": 8,
+      "bom_item": 5404,
+      "quantity": "1800.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3787,
+    "fields": {
+      "build": 8,
+      "bom_item": 5405,
+      "quantity": "360.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3788,
+    "fields": {
+      "build": 8,
+      "bom_item": 5406,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3789,
+    "fields": {
+      "build": 8,
+      "bom_item": 5407,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3790,
+    "fields": {
+      "build": 8,
+      "bom_item": 5408,
+      "quantity": "1080.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3791,
+    "fields": {
+      "build": 8,
+      "bom_item": 5409,
+      "quantity": "3960.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3792,
+    "fields": {
+      "build": 8,
+      "bom_item": 5410,
+      "quantity": "10020.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3793,
+    "fields": {
+      "build": 8,
+      "bom_item": 5411,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3794,
+    "fields": {
+      "build": 8,
+      "bom_item": 5412,
+      "quantity": "480.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3795,
+    "fields": {
+      "build": 8,
+      "bom_item": 5413,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3796,
+    "fields": {
+      "build": 8,
+      "bom_item": 5414,
+      "quantity": "420.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3797,
+    "fields": {
+      "build": 8,
+      "bom_item": 5415,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3798,
+    "fields": {
+      "build": 8,
+      "bom_item": 5416,
+      "quantity": "1440.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3799,
+    "fields": {
+      "build": 8,
+      "bom_item": 5417,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3800,
+    "fields": {
+      "build": 8,
+      "bom_item": 5418,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3801,
+    "fields": {
+      "build": 8,
+      "bom_item": 5419,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3802,
+    "fields": {
+      "build": 8,
+      "bom_item": 5420,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3803,
+    "fields": {
+      "build": 8,
+      "bom_item": 5421,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3804,
+    "fields": {
+      "build": 8,
+      "bom_item": 5422,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3806,
+    "fields": {
+      "build": 8,
+      "bom_item": 5424,
+      "quantity": "1440.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3807,
+    "fields": {
+      "build": 8,
+      "bom_item": 5425,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3808,
+    "fields": {
+      "build": 8,
+      "bom_item": 5426,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3809,
+    "fields": {
+      "build": 8,
+      "bom_item": 5427,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3810,
+    "fields": {
+      "build": 8,
+      "bom_item": 5428,
+      "quantity": "420.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3811,
+    "fields": {
+      "build": 8,
+      "bom_item": 5429,
+      "quantity": "360.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3812,
+    "fields": {
+      "build": 8,
+      "bom_item": 5430,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3813,
+    "fields": {
+      "build": 8,
+      "bom_item": 5431,
+      "quantity": "840.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3814,
+    "fields": {
+      "build": 8,
+      "bom_item": 5432,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3815,
+    "fields": {
+      "build": 8,
+      "bom_item": 5433,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3816,
+    "fields": {
+      "build": 8,
+      "bom_item": 5434,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3818,
+    "fields": {
+      "build": 8,
+      "bom_item": 5436,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3819,
+    "fields": {
+      "build": 8,
+      "bom_item": 5437,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3820,
+    "fields": {
+      "build": 8,
+      "bom_item": 5438,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3821,
+    "fields": {
+      "build": 8,
+      "bom_item": 5439,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3822,
+    "fields": {
+      "build": 8,
+      "bom_item": 5440,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3823,
+    "fields": {
+      "build": 8,
+      "bom_item": 5441,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3824,
+    "fields": {
+      "build": 8,
+      "bom_item": 5442,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3825,
+    "fields": {
+      "build": 8,
+      "bom_item": 5443,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3826,
+    "fields": {
+      "build": 8,
+      "bom_item": 5444,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3827,
+    "fields": {
+      "build": 8,
+      "bom_item": 5445,
+      "quantity": "360.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3828,
+    "fields": {
+      "build": 8,
+      "bom_item": 5446,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3829,
+    "fields": {
+      "build": 8,
+      "bom_item": 5447,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3830,
+    "fields": {
+      "build": 8,
+      "bom_item": 5448,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3831,
+    "fields": {
+      "build": 8,
+      "bom_item": 5449,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3832,
+    "fields": {
+      "build": 8,
+      "bom_item": 5450,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3833,
+    "fields": {
+      "build": 8,
+      "bom_item": 5451,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3834,
+    "fields": {
+      "build": 8,
+      "bom_item": 5452,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3835,
+    "fields": {
+      "build": 8,
+      "bom_item": 5453,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3836,
+    "fields": {
+      "build": 8,
+      "bom_item": 5454,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3837,
+    "fields": {
+      "build": 8,
+      "bom_item": 5455,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3838,
+    "fields": {
+      "build": 8,
+      "bom_item": 5456,
+      "quantity": "360.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3839,
+    "fields": {
+      "build": 8,
+      "bom_item": 5457,
+      "quantity": "420.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3840,
+    "fields": {
+      "build": 8,
+      "bom_item": 5458,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3841,
+    "fields": {
+      "build": 8,
+      "bom_item": 5459,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3842,
+    "fields": {
+      "build": 8,
+      "bom_item": 5460,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3843,
+    "fields": {
+      "build": 8,
+      "bom_item": 5461,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3844,
+    "fields": {
+      "build": 8,
+      "bom_item": 5462,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3845,
+    "fields": {
+      "build": 8,
+      "bom_item": 5463,
+      "quantity": "960.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3846,
+    "fields": {
+      "build": 8,
+      "bom_item": 5464,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3847,
+    "fields": {
+      "build": 8,
+      "bom_item": 5465,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3848,
+    "fields": {
+      "build": 8,
+      "bom_item": 5466,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3849,
+    "fields": {
+      "build": 8,
+      "bom_item": 5467,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3850,
+    "fields": {
+      "build": 8,
+      "bom_item": 5468,
+      "quantity": "480.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3851,
+    "fields": {
+      "build": 8,
+      "bom_item": 5469,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3852,
+    "fields": {
+      "build": 8,
+      "bom_item": 5470,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3853,
+    "fields": {
+      "build": 8,
+      "bom_item": 5471,
+      "quantity": "540.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3854,
+    "fields": {
+      "build": 8,
+      "bom_item": 5472,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3855,
+    "fields": {
+      "build": 8,
+      "bom_item": 5473,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3856,
+    "fields": {
+      "build": 8,
+      "bom_item": 5474,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3857,
+    "fields": {
+      "build": 8,
+      "bom_item": 5475,
+      "quantity": "720.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3858,
+    "fields": {
+      "build": 8,
+      "bom_item": 5476,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3859,
+    "fields": {
+      "build": 8,
+      "bom_item": 5477,
+      "quantity": "540.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3860,
+    "fields": {
+      "build": 8,
+      "bom_item": 5478,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3861,
+    "fields": {
+      "build": 8,
+      "bom_item": 5479,
+      "quantity": "1800.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3862,
+    "fields": {
+      "build": 8,
+      "bom_item": 5480,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3863,
+    "fields": {
+      "build": 8,
+      "bom_item": 5481,
+      "quantity": "960.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3864,
+    "fields": {
+      "build": 8,
+      "bom_item": 5482,
+      "quantity": "300.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3865,
+    "fields": {
+      "build": 8,
+      "bom_item": 5483,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3866,
+    "fields": {
+      "build": 8,
+      "bom_item": 5484,
+      "quantity": "2160.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3867,
+    "fields": {
+      "build": 8,
+      "bom_item": 5485,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3868,
+    "fields": {
+      "build": 8,
+      "bom_item": 5486,
+      "quantity": "480.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3869,
+    "fields": {
+      "build": 8,
+      "bom_item": 5487,
+      "quantity": "480.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3870,
+    "fields": {
+      "build": 8,
+      "bom_item": 5488,
+      "quantity": "840.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3871,
+    "fields": {
+      "build": 8,
+      "bom_item": 5489,
+      "quantity": "1320.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3872,
+    "fields": {
+      "build": 8,
+      "bom_item": 5490,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3873,
+    "fields": {
+      "build": 8,
+      "bom_item": 5491,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3874,
+    "fields": {
+      "build": 8,
+      "bom_item": 5492,
+      "quantity": "720.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3875,
+    "fields": {
+      "build": 8,
+      "bom_item": 5493,
+      "quantity": "960.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3876,
+    "fields": {
+      "build": 8,
+      "bom_item": 5494,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3877,
+    "fields": {
+      "build": 8,
+      "bom_item": 5495,
+      "quantity": "540.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3878,
+    "fields": {
+      "build": 8,
+      "bom_item": 5496,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3879,
+    "fields": {
+      "build": 8,
+      "bom_item": 5497,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3880,
+    "fields": {
+      "build": 8,
+      "bom_item": 5498,
+      "quantity": "840.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3881,
+    "fields": {
+      "build": 8,
+      "bom_item": 5499,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3882,
+    "fields": {
+      "build": 8,
+      "bom_item": 5500,
+      "quantity": "360.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3883,
+    "fields": {
+      "build": 8,
+      "bom_item": 5501,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3884,
+    "fields": {
+      "build": 8,
+      "bom_item": 5502,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3885,
+    "fields": {
+      "build": 8,
+      "bom_item": 5503,
+      "quantity": "360.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3886,
+    "fields": {
+      "build": 8,
+      "bom_item": 5504,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3887,
+    "fields": {
+      "build": 8,
+      "bom_item": 5505,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3888,
+    "fields": {
+      "build": 8,
+      "bom_item": 5506,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3889,
+    "fields": {
+      "build": 8,
+      "bom_item": 5507,
+      "quantity": "480.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3890,
+    "fields": {
+      "build": 8,
+      "bom_item": 5508,
+      "quantity": "300.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3891,
+    "fields": {
+      "build": 8,
+      "bom_item": 5509,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3892,
+    "fields": {
+      "build": 8,
+      "bom_item": 5510,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3893,
+    "fields": {
+      "build": 8,
+      "bom_item": 5511,
+      "quantity": "300.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3894,
+    "fields": {
+      "build": 8,
+      "bom_item": 5512,
+      "quantity": "960.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3895,
+    "fields": {
+      "build": 8,
+      "bom_item": 5513,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3896,
+    "fields": {
+      "build": 8,
+      "bom_item": 5514,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3897,
+    "fields": {
+      "build": 8,
+      "bom_item": 5515,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3898,
+    "fields": {
+      "build": 8,
+      "bom_item": 5516,
+      "quantity": "300.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3899,
+    "fields": {
+      "build": 8,
+      "bom_item": 5517,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3900,
+    "fields": {
+      "build": 8,
+      "bom_item": 5518,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3901,
+    "fields": {
+      "build": 8,
+      "bom_item": 5519,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3902,
+    "fields": {
+      "build": 8,
+      "bom_item": 5520,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3903,
+    "fields": {
+      "build": 8,
+      "bom_item": 5521,
+      "quantity": "240.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3904,
+    "fields": {
+      "build": 8,
+      "bom_item": 5522,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3905,
+    "fields": {
+      "build": 8,
+      "bom_item": 5523,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3906,
+    "fields": {
+      "build": 8,
+      "bom_item": 5524,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3907,
+    "fields": {
+      "build": 8,
+      "bom_item": 5525,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3908,
+    "fields": {
+      "build": 8,
+      "bom_item": 5526,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3909,
+    "fields": {
+      "build": 8,
+      "bom_item": 5527,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3910,
+    "fields": {
+      "build": 8,
+      "bom_item": 5528,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3911,
+    "fields": {
+      "build": 8,
+      "bom_item": 5529,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3912,
+    "fields": {
+      "build": 8,
+      "bom_item": 5530,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3913,
+    "fields": {
+      "build": 8,
+      "bom_item": 5531,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3914,
+    "fields": {
+      "build": 8,
+      "bom_item": 5532,
+      "quantity": "360.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3915,
+    "fields": {
+      "build": 8,
+      "bom_item": 5533,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3916,
+    "fields": {
+      "build": 8,
+      "bom_item": 5534,
+      "quantity": "180.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3917,
+    "fields": {
+      "build": 8,
+      "bom_item": 5535,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3918,
+    "fields": {
+      "build": 8,
+      "bom_item": 5536,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3919,
+    "fields": {
+      "build": 8,
+      "bom_item": 5537,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3920,
+    "fields": {
+      "build": 8,
+      "bom_item": 5538,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3921,
+    "fields": {
+      "build": 8,
+      "bom_item": 5539,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3922,
+    "fields": {
+      "build": 8,
+      "bom_item": 5540,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3923,
+    "fields": {
+      "build": 8,
+      "bom_item": 5541,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3924,
+    "fields": {
+      "build": 8,
+      "bom_item": 5542,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3925,
+    "fields": {
+      "build": 8,
+      "bom_item": 5543,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3926,
+    "fields": {
+      "build": 8,
+      "bom_item": 5544,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3927,
+    "fields": {
+      "build": 8,
+      "bom_item": 5545,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3928,
+    "fields": {
+      "build": 8,
+      "bom_item": 5546,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3929,
+    "fields": {
+      "build": 8,
+      "bom_item": 5547,
+      "quantity": "120.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3930,
+    "fields": {
+      "build": 8,
+      "bom_item": 5548,
+      "quantity": "60.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3931,
+    "fields": {
+      "build": 19,
+      "bom_item": 5226,
+      "quantity": "2.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3932,
+    "fields": {
+      "build": 19,
+      "bom_item": 5227,
+      "quantity": "3.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3933,
+    "fields": {
+      "build": 19,
+      "bom_item": 5228,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3934,
+    "fields": {
+      "build": 19,
+      "bom_item": 5229,
+      "quantity": "18.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3935,
+    "fields": {
+      "build": 19,
+      "bom_item": 5230,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3936,
+    "fields": {
+      "build": 19,
+      "bom_item": 5231,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3937,
+    "fields": {
+      "build": 19,
+      "bom_item": 5232,
+      "quantity": "2.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3938,
+    "fields": {
+      "build": 19,
+      "bom_item": 5233,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3939,
+    "fields": {
+      "build": 19,
+      "bom_item": 5234,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3940,
+    "fields": {
+      "build": 19,
+      "bom_item": 5235,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3941,
+    "fields": {
+      "build": 19,
+      "bom_item": 5236,
+      "quantity": "2.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3942,
+    "fields": {
+      "build": 19,
+      "bom_item": 5237,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3943,
+    "fields": {
+      "build": 19,
+      "bom_item": 5238,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3944,
+    "fields": {
+      "build": 19,
+      "bom_item": 5239,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3945,
+    "fields": {
+      "build": 19,
+      "bom_item": 5240,
+      "quantity": "2.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3946,
+    "fields": {
+      "build": 19,
+      "bom_item": 5241,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3947,
+    "fields": {
+      "build": 19,
+      "bom_item": 5242,
+      "quantity": "2.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3948,
+    "fields": {
+      "build": 19,
+      "bom_item": 5243,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3949,
+    "fields": {
+      "build": 19,
+      "bom_item": 5244,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3950,
+    "fields": {
+      "build": 19,
+      "bom_item": 5245,
+      "quantity": "2.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3951,
+    "fields": {
+      "build": 19,
+      "bom_item": 5246,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3952,
+    "fields": {
+      "build": 19,
+      "bom_item": 5247,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3953,
+    "fields": {
+      "build": 19,
+      "bom_item": 5248,
+      "quantity": "2.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3954,
+    "fields": {
+      "build": 19,
+      "bom_item": 5249,
+      "quantity": "2.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3955,
+    "fields": {
+      "build": 19,
+      "bom_item": 5250,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3956,
+    "fields": {
+      "build": 19,
+      "bom_item": 5251,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3957,
+    "fields": {
+      "build": 19,
+      "bom_item": 5252,
+      "quantity": "4.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3958,
+    "fields": {
+      "build": 19,
+      "bom_item": 5253,
+      "quantity": "12.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3959,
+    "fields": {
+      "build": 19,
+      "bom_item": 5254,
+      "quantity": "21.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3960,
+    "fields": {
+      "build": 19,
+      "bom_item": 5255,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3961,
+    "fields": {
+      "build": 19,
+      "bom_item": 5256,
+      "quantity": "2.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3962,
+    "fields": {
+      "build": 19,
+      "bom_item": 5257,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3963,
+    "fields": {
+      "build": 19,
+      "bom_item": 5258,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3964,
+    "fields": {
+      "build": 19,
+      "bom_item": 5259,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3965,
+    "fields": {
+      "build": 19,
+      "bom_item": 5260,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3966,
+    "fields": {
+      "build": 19,
+      "bom_item": 5261,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3967,
+    "fields": {
+      "build": 19,
+      "bom_item": 5262,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3968,
+    "fields": {
+      "build": 19,
+      "bom_item": 5263,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3969,
+    "fields": {
+      "build": 19,
+      "bom_item": 5264,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3970,
+    "fields": {
+      "build": 19,
+      "bom_item": 5265,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3971,
+    "fields": {
+      "build": 19,
+      "bom_item": 5266,
+      "quantity": "1.00000"
+    }
+  },
+  {
+    "model": "build.buildline",
+    "pk": 3972,
+    "fields": {
+      "build": 19,
+      "bom_item": 5267,
+      "quantity": "1.00000"
+    }
+  }
+]

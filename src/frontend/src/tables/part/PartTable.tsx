@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
-import { Group, Text } from '@mantine/core';
-import { IconShoppingCart } from '@tabler/icons-react';
+import { Group, Text, Anchor } from '@mantine/core';
+import { IconShoppingCart, IconLink } from '@tabler/icons-react';
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 
 import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
@@ -17,7 +17,7 @@ import { InvenTreeIcon } from '../../functions/icons';
 import {
   useBulkEditApiFormModal,
   useCreateApiFormModal,
-  useEditApiFormModal
+  useEditApiFormModal,
 } from '../../hooks/UseForm';
 import { useTable } from '../../hooks/UseTable';
 import { useUserState } from '../../states/UserState';
@@ -31,6 +31,10 @@ import {
 import { InvenTreeTable, type InvenTreeTableProps } from '../InvenTreeTable';
 import { type RowAction, RowEditAction } from '../RowActions';
 import { TableHoverCard } from '../TableHoverCard';
+import { cancelEvent } from '@lib/functions/Events';
+import { Link } from 'react-router-dom';
+import { partCategoryFields } from '../../forms/PartForms';
+
 
 /**
  * Construct a list of columns for the part table
@@ -70,9 +74,28 @@ function partTableColumns(): TableColumn[] {
     //   sortable: true
     // },
     DescriptionColumn({}),
-    CategoryColumn({
-      accessor: 'category_detail'
-    }),
+    // CategoryColumn({
+    //   accessor: 'category_detail'
+    // }),
+      {
+      accessor: 'category',
+      title: t`Category`,
+      sortable: true,
+      render: (record: any) => {
+        const category = record?.category_detail;
+        if (!category) return t`No Category`;
+
+        const url = `/part/category/${category.pk}/details`;
+
+        return (
+          <Anchor component={Link} to={url} title={category.pathstring}>
+            <Text size="sm" c="blue">
+              {category.pathstring}
+            </Text>
+          </Anchor>
+        );
+      },
+    },
     // {
     //   accessor: 'default_location',
     //   sortable: true,
@@ -366,6 +389,9 @@ export function PartListTable({
   props: InvenTreeTableProps;
   defaultPartData?: any;
 }>) {
+  console.log("Rendering PartListTable with props:", props);
+  console.log("Default part data:", defaultPartData);
+  console.log("Params:", props.params);
   const tableColumns = useMemo(() => partTableColumns(), []);
   const tableFilters = useMemo(() => partTableFilters(), []);
 
@@ -376,10 +402,26 @@ export function PartListTable({
     return defaultPartData ?? props.params ?? {};
   }, [defaultPartData, props.params]);
 
+  const newCategoryFields = partCategoryFields({ create: true });
+  var parentId;
+  // console.log("parentId from params:", parentId);
+  const newCategory = useCreateApiFormModal({
+    url: ApiEndpoints.category_list,
+    title: t`New Part Category`,
+    fields: newCategoryFields,
+    focus: 'name',
+    initialData: {
+      parent: parentId
+    },
+    follow: true,
+    modelType: ModelType.partcategory,
+    table: table
+  });
+
   const newPart = useCreateApiFormModal({
     url: ApiEndpoints.part_list,
     title: t`Add Part`,
-    fields: usePartFields({ create: true }),
+    fields: usePartFields({ create: true, modal:newCategory }),
     initialData: initialPartData,
     follow: true,
     modelType: ModelType.part
@@ -457,7 +499,13 @@ export function PartListTable({
         hidden={!user.hasAddRole(UserRoles.part)}
         tooltip={t`Add Part`}
         onClick={() => newPart.open()}
-      />
+      />,
+      // <AddItemButton
+      //   key='add-part-category'
+      //   tooltip={t`Add Part Category`}
+      //   onClick={() => newCategory.open()}
+      //   hidden={!user.hasAddRole(UserRoles.part_category)}
+      // />
     ];
   }, [user, table.hasSelectedRecords]);
   // Add console.log here to inspect the 'record' data.
@@ -541,22 +589,33 @@ export function PartListTable({
           } else if (available < min_stock) {
             color = 'yellow';
           }
+           const url = `/part/${record.pk}/stock`;
 
           return (
-            <TableHoverCard
-              value={
-                <Group gap='xs' justify='left' wrap='nowrap'>
-                  <Text c={color}>{text}</Text>
-                  {record.units && (
-                    <Text size='xs' c={color}>
-                      [{record.units}]
-                    </Text>
-                  )}
-                </Group>
-              }
-              title={t`Stock Information`}
-              extra={extra}
-            />
+            <Anchor component={Link} to={url}>
+              <Group gap="xs" justify="left" wrap="nowrap">
+                <Text c={color}>{text}</Text>
+                {record.units && (
+                  <Text size="xs" c={color}>
+                    [{record.units}]
+                  </Text>
+                )}
+              </Group>
+            </Anchor>
+            // <TableHoverCard
+            //   value={
+            //     <Group gap='xs' justify='left' wrap='nowrap'>
+            //       <Text c={color}>{text}</Text>
+            //       {record.units && (
+            //         <Text size='xs' c={color}>
+            //           [{record.units}]
+            //         </Text>
+            //       )}
+            //     </Group>
+            //   }
+            //   title={t`Stock Information`}
+            //   extra={extra}
+            // />
           );
         };
       }
@@ -566,6 +625,7 @@ export function PartListTable({
   return (
     <>
       {newPart.modal}
+      {newCategory.modal}
       {editPart.modal}
       {setCategory.modal}
       {orderPartsWizard.wizard}

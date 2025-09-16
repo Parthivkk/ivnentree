@@ -449,7 +449,7 @@ class BuildLineFilter(rest_filters.FilterSet):
         """Meta information for the BuildLineFilter class."""
 
         model = BuildLine
-        fields = ['build', 'bom_item']
+        fields = ['build', 'part']  # ✅ use part instead of bom_item
 
     # Fields on related models
     consumable = rest_filters.BooleanFilter(
@@ -499,24 +499,27 @@ class BuildLineFilter(rest_filters.FilterSet):
     )
 
     def filter_available(self, queryset, name, value):
-        """Filter by whether there is sufficient stock available for each BuildLine.
+        """Filter BuildLines based on availability."""
+        results = []
 
-        To determine this, we need to know:
+        for line in queryset:
+            required = line.quantity
+            allocated = line.allocated or 0
+            available = (
+                (getattr(line, 'available_stock', 0) or 0)
+                + (getattr(line, 'available_substitute_stock', 0) or 0)
+                + (getattr(line, 'available_variant_stock', 0) or 0)
+            )
 
-        - The quantity required for each BuildLine
-        - The quantity available for each BuildLine (including variants and substitutes)
-        - The quantity allocated for each BuildLine
-        """
-        flt = Q(
-            quantity__lte=F('allocated')
-            + F('available_stock')
-            + F('available_substitute_stock')
-            + F('available_variant_stock')
-        )
+            if str2bool(value):
+                if required <= allocated + available:
+                    results.append(line.pk)
+            else:
+                if required > allocated + available:
+                    results.append(line.pk)
 
-        if str2bool(value):
-            return queryset.filter(flt)
-        return queryset.exclude(flt)
+        return queryset.filter(pk__in=results)
+
 
 
 class BuildLineEndpoint:

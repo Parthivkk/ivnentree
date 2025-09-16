@@ -112,6 +112,7 @@ export function useManufacturerPartParameterFields() {
 export function companyFields(): ApiFormFieldSet {
   return {
     name: {},
+    individual_name: {},
     description: {},
     website: {
       icon: <IconGlobe />

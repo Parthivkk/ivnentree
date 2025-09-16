@@ -7,7 +7,8 @@ import {
   IconBell,
   IconExclamationCircle,
   IconLink,
-  IconLock
+  IconLock,
+  IconFileDownload
 } from '@tabler/icons-react';
 
 import type { ModelType } from '@lib/enums/ModelType';
@@ -60,41 +61,67 @@ export function PartColumn({
     <Skeleton />
   );
 }
+
 export function ShippingLabelColumn(props: TableColumnProps): TableColumn {
   return {
-    accessor: 'shipping_label_url', // The field in your data containing the label URL
-    title: t`Shipping Label`, // Column title
-    sortable: false, // You can make it sortable if necessary
-    switchable: true, // To allow the user to toggle the visibility of the column
+    accessor: 'shipping_label_url', 
+    title: t`Shipping Label`,
+    sortable: false,
+    switchable: true,
     render: (record: any) => {
+      const url = `/api/order/so/${record.pk}/shipping-label/`;
 
-      // Get the shipping label URL from the record
-      const labelUrl = record.shipping_label_url ? `${record.shipping_label_url}?v=${new Date().getTime()}` : '';
-      console.log('Shipping label URL:', labelUrl);
-      // If no label URL is available, show a placeholder message
-      if (!labelUrl) {
-        return <Text>{t`No label available`}</Text>;
-      }
-
-      // Otherwise, render the "Download" button
       return (
-        <a
-          href={labelUrl}
-          className="btn btn-sm btn-outline-secondary"
+        <Anchor
+          href={url}
+          // target="_blank"
+          rel="noopener noreferrer"
           title={t`Download shipping label`}
-          download={`SO_${record.reference}_label.pdf`}
-          onClick={(e) => {
-            e.preventDefault(); // Prevent default link behavior
-            downloadLabel(labelUrl, `SO_${record.reference}_label.pdf`); // Trigger the download
-          }}
         >
-          <i className="fas fa-file-pdf"></i> {t`Download`}
-        </a>
+          <IconFileDownload size={26} />
+        </Anchor>
       );
     },
-    ...props // Spread additional props if needed
+    ...props,
   };
 }
+
+// export function ShippingLabelColumn(props: TableColumnProps): TableColumn { 
+//   return {
+//     accessor: 'shipping_label_url', // The field in your data containing the label URL
+//     title: t`Shipping Label`, // Column title
+//     sortable: false, // You can make it sortable if necessary
+//     switchable: true, // To allow the user to toggle the visibility of the column
+//     render: (record: any) => {
+
+//       // Get the shipping label URL from the record
+//       const labelUrl = record.shipping_label_url ? `${record.shipping_label_url}?v=${new Date().getTime()}` : '';
+//       console.log('Shipping label URL:', labelUrl);
+//       // If no label URL is available, show a placeholder message
+//       if (!labelUrl) {
+//         return <Text>{t`No label available`}</Text>;
+//       }
+
+//       // Otherwise, render the "Download" button
+//       return (
+//         <a
+//           href={labelUrl}
+//           className="btn btn-sm btn-outline-secondary"
+//           title={t`Download shipping label`}
+//           download={`SO_${record.reference}_label.pdf`}
+//           onClick={(e) => {
+//             e.preventDefault(); // Prevent default link behavior
+//             downloadLabel(labelUrl, `SO_${record.reference}_label.pdf`); // Trigger the download
+//           }}
+//         >
+//           <IconFileDownload size={26} />
+//           {/* <i className="fas fa-file-pdf"></i> {t`Download`} */}
+//         </a>
+//       );
+//     },
+//     ...props // Spread additional props if needed
+//   };
+// }
 export const downloadLabel = (url: string, filename: string): void => {
   const link = document.createElement('a');
   link.href = url;

@@ -1221,6 +1221,7 @@ class SalesOrderSerializer(
     InvenTreeModelSerializer,
 ):
     """Serializer for the SalesOrder model class."""
+
     country = serializers.ChoiceField(
         choices=[('India', 'India'), ('International', 'International')],
         required=False,
@@ -1232,11 +1233,21 @@ class SalesOrderSerializer(
         allow_blank=True,
         help_text=_('GST number (required if the country is India)')
     )
-       # -------- NEW: link returned by SalesOrder.get_shipping_label_url() -----
+
+    # -------- NEW: link returned by SalesOrder.get_shipping_label_url() -----
     shipping_label_url = serializers.SerializerMethodField()
+
+    # -------- NEW: expose send_shipment from latest shipment -----
+    send_shipment = serializers.SerializerMethodField()
 
     def get_shipping_label_url(self, obj):
         return obj.get_shipping_label_url(self.context.get("request"))
+
+    def get_send_shipment(self, obj):
+        """Return send_shipment flag from the latest shipment."""
+        latest_shipment = obj.shipments.order_by('-shipment_date').first()
+        return latest_shipment.send_shipment if latest_shipment else None
+
     class Meta:
         """Metaclass options."""
 
@@ -1251,13 +1262,20 @@ class SalesOrderSerializer(
             'order_currency',
             'shipments_count',
             'completed_shipments_count',
-            'country',      # Include country field
-            'gst_number',   # Include GST number field
+            'country',
+            'gst_number',
             'shipping_label_url',
             'wordpress_order_id',
+            'send_shipment',   # 👈 Add the new field
         ])
 
-        read_only_fields = ['status', 'creation_date', 'shipment_date','shipping_label_url']
+        read_only_fields = [
+            'status',
+            'creation_date',
+            'shipment_date',
+            'shipping_label_url',
+            'send_shipment',   # 👈 mark as read-only
+        ]
 
         extra_kwargs = {'order_currency': {'required': False}}
 
@@ -1646,7 +1664,8 @@ class SalesOrderShipmentSerializer(NotesFieldMixin, InvenTreeModelSerializer):
             'link',
             'notes',
             'courier_company',          # Write-only field for setting the courier company by ID
-            'courier_company_detail'  # Read-only detailed view of the courier company
+            'courier_company_detail',
+            'send_shipment'  # Read-only detailed view of the courier company
         ]
 
     def __init__(self, *args, **kwargs):

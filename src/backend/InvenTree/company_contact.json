@@ -1,0 +1,866 @@
+[
+  {
+    "model": "company.contact",
+    "pk": 1,
+    "fields": {
+      "metadata": {},
+      "company": 342,
+      "name": "Dr S.K Singh",
+      "phone": "9971851949",
+      "email": "sk.singh.sspl@gov.in",
+      "role": "Researcher"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 2,
+    "fields": {
+      "metadata": {},
+      "company": 349,
+      "name": "YK Singh",
+      "phone": "9438879723",
+      "email": "",
+      "role": "CEO"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 3,
+    "fields": {
+      "metadata": {},
+      "company": 352,
+      "name": "Inder Nair",
+      "phone": "9810588876",
+      "email": "inder.nath@vnl.in",
+      "role": "procurement team"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 4,
+    "fields": {
+      "metadata": {},
+      "company": 353,
+      "name": "Shrutika Teli",
+      "phone": "7715039087",
+      "email": "shrutika.teli@bulkmro.com",
+      "role": "procurement team"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 5,
+    "fields": {
+      "metadata": {},
+      "company": 354,
+      "name": "Niel Dhami",
+      "phone": "+917600007475",
+      "email": "neil.dhami@kapidhwaj.ai",
+      "role": "CEO"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 6,
+    "fields": {
+      "metadata": {},
+      "company": 356,
+      "name": "Ajil",
+      "phone": "9495478000",
+      "email": "ajil@learneon.com",
+      "role": "CEO"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 7,
+    "fields": {
+      "metadata": {},
+      "company": 357,
+      "name": "Abhilash Mishra",
+      "phone": "+919090285313",
+      "email": "abhilash.mishra@sanas.ai",
+      "role": "Administration"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 8,
+    "fields": {
+      "metadata": {},
+      "company": 361,
+      "name": "Soumya kanti deb",
+      "phone": "+917387705588",
+      "email": "login@debs.io",
+      "role": "CEO"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 9,
+    "fields": {
+      "metadata": {},
+      "company": 362,
+      "name": "Shashank Pandhare",
+      "phone": "+91-9823023781",
+      "email": "spandhare@provenant-systems.net",
+      "role": "Ceo"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 10,
+    "fields": {
+      "metadata": {},
+      "company": 363,
+      "name": "Sriram Ravichandran",
+      "phone": "+91-9016335162",
+      "email": "sriramravichandran07@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 11,
+    "fields": {
+      "metadata": {},
+      "company": 364,
+      "name": "Maunik",
+      "phone": "9824098922",
+      "email": "maunik@booleanworld.in",
+      "role": "co-founder"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 12,
+    "fields": {
+      "metadata": {},
+      "company": 368,
+      "name": "Dheeraj Kakkar",
+      "phone": "+919468054236",
+      "email": "dheeraj.kakkar6@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 13,
+    "fields": {
+      "metadata": {},
+      "company": 369,
+      "name": "Yashodhan Sawardekar",
+      "phone": "+91-8080206095",
+      "email": "yashodhansawardekar@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 14,
+    "fields": {
+      "metadata": {},
+      "company": 370,
+      "name": "Rohan Verma",
+      "phone": "+91-9589634303",
+      "email": "rohan40594@gmail.com",
+      "role": "First Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 15,
+    "fields": {
+      "metadata": {},
+      "company": 371,
+      "name": "Newton Mallick",
+      "phone": "+91-8384903691",
+      "email": "new99mal@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 16,
+    "fields": {
+      "metadata": {},
+      "company": 372,
+      "name": "Anuj Dube",
+      "phone": "+91-7776075969",
+      "email": "anujdube0123@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 17,
+    "fields": {
+      "metadata": {},
+      "company": 373,
+      "name": "Gagan Sharma",
+      "phone": "+91-7896476335",
+      "email": "gagsh1812@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 18,
+    "fields": {
+      "metadata": {},
+      "company": 374,
+      "name": "Abhishek Dubey",
+      "phone": "+91-9685740507",
+      "email": "avid1511@yahoo.co.in",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 19,
+    "fields": {
+      "metadata": {},
+      "company": 375,
+      "name": "Shivangouda Patil",
+      "phone": "7975113388",
+      "email": "shivpatil@pm.me",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 20,
+    "fields": {
+      "metadata": {},
+      "company": 376,
+      "name": "Rakesh",
+      "phone": "+91-9986397183",
+      "email": "rakeshghiremath@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 21,
+    "fields": {
+      "metadata": {},
+      "company": 377,
+      "name": "Kabilan Sakthivelu",
+      "phone": "+91-9942894769",
+      "email": "sibi.kabil@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 22,
+    "fields": {
+      "metadata": {},
+      "company": 416,
+      "name": "Dr. V. V. Ravi Kishore",
+      "phone": "+91-8277050182",
+      "email": "kishtyle@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 23,
+    "fields": {
+      "metadata": {},
+      "company": 417,
+      "name": "MILANKUMAR HIMMATBHAI SAVALIYA",
+      "phone": "+91-7405299163",
+      "email": "",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 24,
+    "fields": {
+      "metadata": {},
+      "company": 418,
+      "name": "Shantanu Dharaskar",
+      "phone": "+91-8796117675",
+      "email": "shaan2401@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 25,
+    "fields": {
+      "metadata": {},
+      "company": 419,
+      "name": "Abhishek Sharma",
+      "phone": "+91-8130912282",
+      "email": "abhisheksharma.12125@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 26,
+    "fields": {
+      "metadata": {},
+      "company": 420,
+      "name": "Aryaman Singh Rana",
+      "phone": "+91-9691620001",
+      "email": "ar387@snu.edu.in",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 27,
+    "fields": {
+      "metadata": {},
+      "company": 423,
+      "name": "Kiran Kadekoppa",
+      "phone": "+91-9901188104",
+      "email": "kiran@huex.ai",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 28,
+    "fields": {
+      "metadata": {},
+      "company": 424,
+      "name": "Srikar Maturi",
+      "phone": "+91-8374062417",
+      "email": "srikarmaturi97@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 29,
+    "fields": {
+      "metadata": {},
+      "company": 425,
+      "name": "Vedang Manerikar",
+      "phone": "+91-9011535236",
+      "email": "ved.manerikar@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 30,
+    "fields": {
+      "metadata": {},
+      "company": 427,
+      "name": "Hrishikesh Barman",
+      "phone": "+91-8486294864",
+      "email": "hrishikeshbman@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 31,
+    "fields": {
+      "metadata": {},
+      "company": 428,
+      "name": "Sai Sampath",
+      "phone": "+91-8008062695",
+      "email": "sampathsait02@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 32,
+    "fields": {
+      "metadata": {},
+      "company": 429,
+      "name": "Dhruva Sagare",
+      "phone": "+91-9980809208",
+      "email": "dhruva.sagar@protonmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 33,
+    "fields": {
+      "metadata": {},
+      "company": 430,
+      "name": "Raj Kumar",
+      "phone": "+91-8511871577",
+      "email": "rajkumar@enercomp.in",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 34,
+    "fields": {
+      "metadata": {},
+      "company": 433,
+      "name": "Karthika Joshi",
+      "phone": "+91-9845309101",
+      "email": "karthik.joshi@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 35,
+    "fields": {
+      "metadata": {},
+      "company": 434,
+      "name": "Sushil Kumar",
+      "phone": "+91-9990121901",
+      "email": "sushilkumar41111@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 36,
+    "fields": {
+      "metadata": {},
+      "company": 435,
+      "name": "Tapan Chaudhary",
+      "phone": "+91-9019054837",
+      "email": "tapan@aakriti.tech",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 37,
+    "fields": {
+      "metadata": {},
+      "company": 436,
+      "name": "Salvi Prasad Vinayak",
+      "phone": "+91-9028758013",
+      "email": "prasad24473@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 38,
+    "fields": {
+      "metadata": {},
+      "company": 437,
+      "name": "Mahal Parida",
+      "phone": "+91-8917341921",
+      "email": "mahal.kumar04@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 39,
+    "fields": {
+      "metadata": {},
+      "company": 438,
+      "name": "Sanjay Upadhyay",
+      "phone": "+91-9902065845",
+      "email": "saneax@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 40,
+    "fields": {
+      "metadata": {},
+      "company": 439,
+      "name": "Mr. Abhijit Kulkarni",
+      "phone": "+91-9820431670",
+      "email": "abhijit.canopusinstruments@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 41,
+    "fields": {
+      "metadata": {},
+      "company": 440,
+      "name": "Abhishek",
+      "phone": "+91-9925111385",
+      "email": "abhishek.abhishekdixit.dixit@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 42,
+    "fields": {
+      "metadata": {},
+      "company": 443,
+      "name": "Shashnak Pandhare",
+      "phone": "+91-9823023781",
+      "email": "shashank.pandhare@masstrans.in",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 43,
+    "fields": {
+      "metadata": {},
+      "company": 446,
+      "name": "Kumar Mayank",
+      "phone": "+91-9555768504",
+      "email": "accounts@dilaton.ai",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 44,
+    "fields": {
+      "metadata": {},
+      "company": 447,
+      "name": "Alpesh Patel",
+      "phone": "+91-8160618426",
+      "email": "alpesh.p.science@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 45,
+    "fields": {
+      "metadata": {},
+      "company": 448,
+      "name": "Krishna D R",
+      "phone": "+91-7760766644",
+      "email": "krishnadevanur@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 46,
+    "fields": {
+      "metadata": {},
+      "company": 449,
+      "name": "Shreyas Nikte",
+      "phone": "+91-7715977133",
+      "email": "shreyas.nikte@outlook.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 47,
+    "fields": {
+      "metadata": {},
+      "company": 451,
+      "name": "Raghu Sesha Iyengar",
+      "phone": "+91-9972003626",
+      "email": "raghu.sesha@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 48,
+    "fields": {
+      "metadata": {},
+      "company": 452,
+      "name": "Mr. Kali Prasad",
+      "phone": "+91-9452565143",
+      "email": "",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 49,
+    "fields": {
+      "metadata": {},
+      "company": 455,
+      "name": "Arunava Das",
+      "phone": "+91-8906612215",
+      "email": "arunavadas511000@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 50,
+    "fields": {
+      "metadata": {},
+      "company": 456,
+      "name": "Mahesh Lohar",
+      "phone": "+91-8956154071",
+      "email": "mahesh@robu.in",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 51,
+    "fields": {
+      "metadata": {},
+      "company": 457,
+      "name": "Sunayan Pradhan",
+      "phone": "+91-9749003528",
+      "email": "stupidtechyofficial@gmail.com",
+      "role": "Youtuber"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 52,
+    "fields": {
+      "metadata": {},
+      "company": 459,
+      "name": "Ramesh Gohil",
+      "phone": "+91-9004169841",
+      "email": "rajesh.gohil@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 54,
+    "fields": {
+      "metadata": {},
+      "company": 464,
+      "name": "Vikas Kumar",
+      "phone": "+91-9572305803",
+      "email": "vikas.vk711@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 55,
+    "fields": {
+      "metadata": {},
+      "company": 479,
+      "name": "Sardar Dinesh Singh",
+      "phone": "+91-9811777282",
+      "email": "dsinghmail@yahoo.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 56,
+    "fields": {
+      "metadata": {},
+      "company": 480,
+      "name": "Arunkumar A S",
+      "phone": "+91-9003385619",
+      "email": "arunpalliyara@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 57,
+    "fields": {
+      "metadata": {},
+      "company": 482,
+      "name": "Chandra Shekar Bestha",
+      "phone": "+91-9490511583",
+      "email": "schandra@nitc.ac.in",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 58,
+    "fields": {
+      "metadata": {},
+      "company": 483,
+      "name": "Dhaval Patel",
+      "phone": "+91-7874039294",
+      "email": "donzaystone@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 59,
+    "fields": {
+      "metadata": {},
+      "company": 485,
+      "name": "Rohit Sarpotda",
+      "phone": "+91-9834847362",
+      "email": "rohit.n.sarpotdar@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 60,
+    "fields": {
+      "metadata": {},
+      "company": 493,
+      "name": "CHUNDURU SRUTHI",
+      "phone": "+91-9390000930",
+      "email": "Abhijit.Dalavi1@tatamotors.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 61,
+    "fields": {
+      "metadata": {},
+      "company": 494,
+      "name": "Balraj Cheema",
+      "phone": "+91-9167445919",
+      "email": "angadcheema@outlook.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 62,
+    "fields": {
+      "metadata": {},
+      "company": 495,
+      "name": "Amandeep Singh",
+      "phone": "+919582004733",
+      "email": "amandeep.singh@staqu.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 63,
+    "fields": {
+      "metadata": {},
+      "company": 510,
+      "name": "Binish Parangodath",
+      "phone": "+91-7738771044",
+      "email": "binishjio@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 64,
+    "fields": {
+      "metadata": {},
+      "company": 517,
+      "name": "Kashyap Guruprasad",
+      "phone": "+919632544918",
+      "email": "krishnagkashyap@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 65,
+    "fields": {
+      "metadata": {},
+      "company": 523,
+      "name": "MIYANI DHAVAL",
+      "phone": "+91-9904150024",
+      "email": "dhvlmiyani@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 66,
+    "fields": {
+      "metadata": {},
+      "company": 534,
+      "name": "Vikas Kumar",
+      "phone": "+91 7061700170",
+      "email": "vikash.kumar@iitjammu.ac.in",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 67,
+    "fields": {
+      "metadata": {},
+      "company": 535,
+      "name": "Suchit Sharma",
+      "phone": "+91 9634377728",
+      "email": "suchitsha@yahoo.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 68,
+    "fields": {
+      "metadata": {},
+      "company": 536,
+      "name": "Akshay Gautam",
+      "phone": "8825220314",
+      "email": "akshaygautam010@gmail.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 69,
+    "fields": {
+      "metadata": {},
+      "company": 537,
+      "name": "Aswin Paranji",
+      "phone": "+919840079647",
+      "email": "aswin.paranji@vidhvatthamah.com",
+      "role": ""
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 70,
+    "fields": {
+      "metadata": {},
+      "company": 551,
+      "name": "Luke Ditria",
+      "phone": "61 412312724",
+      "email": "erilcontact@gmail.com",
+      "role": "Youtuber"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 71,
+    "fields": {
+      "metadata": {},
+      "company": 553,
+      "name": "Roman koshchei",
+      "phone": "+380667274905",
+      "email": "romankoshchei@gmail.com",
+      "role": "Customer"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 72,
+    "fields": {
+      "metadata": {},
+      "company": 569,
+      "name": "Dr. Sanjay Ahuja",
+      "phone": "+91 98116 86399",
+      "email": "Sanjay.ahuja@cionlabs.com",
+      "role": "CEO"
+    }
+  },
+  {
+    "model": "company.contact",
+    "pk": 73,
+    "fields": {
+      "metadata": {},
+      "company": 574,
+      "name": "Jose",
+      "phone": "+34680659941",
+      "email": "",
+      "role": ""
+    }
+  }
+]

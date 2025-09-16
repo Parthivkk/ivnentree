@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { Group, Text } from '@mantine/core';
+import { Group, Text, Anchor } from '@mantine/core';
 import { type ReactNode, useMemo, useState } from 'react';
 
 import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
@@ -40,6 +40,10 @@ import {
 } from '../Filter';
 import { InvenTreeTable } from '../InvenTreeTable';
 import { TableHoverCard } from '../TableHoverCard';
+import { cancelEvent } from '@lib/functions/Events';
+import { IconLink } from '@tabler/icons-react';
+import { Link } from 'react-router-dom';
+import { stockLocationFields } from '../../forms/StockForms';
 
 /**
  * Construct a list of columns for the stock item table
@@ -200,21 +204,37 @@ function stockItemTableColumns({
           color = 'red';
         }
 
+        const url = `/stock/item/${record.pk}/tracking`;
+
         return (
-          <TableHoverCard
-            value={
-              <Group gap='xs' justify='left' wrap='nowrap'>
-                <Text c={color}>{text}</Text>
-                {part.units && (
-                  <Text size='xs' c={color}>
-                    [{part.units}]
-                  </Text>
-                )}
-              </Group>
-            }
-            title={t`Stock Information`}
-            extra={extra}
-          />
+                <Anchor
+                  component={Link}
+                  to={url} // navigate within the SPA
+                >
+                  <Group gap='xs' justify='left' wrap='nowrap'>
+                    <Text c={color}>{text}</Text>
+                    {record.units && (
+                      <Text size='xs' c={color}>
+                        [{record.units}]
+                      </Text>
+                    )}
+                  </Group>
+                </Anchor>
+
+          // <TableHoverCard
+          //   value={
+          //     <Group gap='xs' justify='left' wrap='nowrap'>
+          //       <Text c={color}>{text}</Text>
+          //       {part.units && (
+          //         <Text size='xs' c={color}>
+          //           [{part.units}]
+          //         </Text>
+          //       )}
+          //     </Group>
+          //   }
+          //   title={t`Stock Information`}
+          //   extra={extra}
+          // />
         );
       }
     },
@@ -223,11 +243,34 @@ function stockItemTableColumns({
       accessor: 'batch',
       sortable: true
     },
-    PathColumn({
+    // PathColumn({
+    //   accessor: 'location_detail',
+    //   title: t`Location`,
+    //   hidden: !showLocation
+    // }),
+    {
       accessor: 'location_detail',
       title: t`Location`,
-      hidden: !showLocation
-    }),
+      hidden: !showLocation,
+      render: (record: any) => {
+        const location = record?.location_detail;
+        if (!location) return t`No Location`;
+
+        const url = `/web/stock/location/${location.pk}/stock-items`;
+
+        return (
+          <Anchor
+            component={Link}
+            to={`/location/${location.pk}/details`} // or your correct route
+            title={location.name}
+          >
+            <Text size="sm" c="blue">
+              {location.name}
+            </Text>
+          </Anchor>
+        );
+      }
+    },
     {
       accessor: 'purchase_order',
       title: t`Purchase Order`,
@@ -504,11 +547,26 @@ export function StockItemTable({
       }
     };
   }, [table.selectedRecords, table.refreshTable]);
+  
+    var parentId = null;
+    const newLocation = useCreateApiFormModal({
+      url: ApiEndpoints.stock_location_list,
+      title: t`Add Stock Location`,
+      fields: stockLocationFields(),
+      focus: 'name',
+      initialData: {
+        parent: parentId
+      },
+      follow: true,
+      modelType: ModelType.stocklocation,
+      table: table
+    });
 
   const newStockItemFields = useStockFields({
     create: true,
     partId: params.part,
-    modalId: 'add-stock-item'
+    modalId: 'add-stock-item',
+    modal: newLocation
   });
 
   const newStockItem = useCreateApiFormModal({
@@ -569,6 +627,7 @@ export function StockItemTable({
   return (
     <>
       {newStockItem.modal}
+      {newLocation.modal}
       {orderPartsWizard.wizard}
       {stockAdjustActions.modals.map((modal) => modal.modal)}
       <InvenTreeTable

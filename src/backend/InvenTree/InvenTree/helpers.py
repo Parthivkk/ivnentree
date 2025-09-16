@@ -1108,3 +1108,7 @@ def plugins_info(*args, **kwargs):
         {'name': plg.name, 'slug': plg.slug, 'version': plg.version}
         for plg in plug_list
     ]
+
+def is_ajax(request):
+    """Check if the current request is an AJAX request."""
+    return request.headers.get('x-requested-with') == 'XMLHttpRequest'

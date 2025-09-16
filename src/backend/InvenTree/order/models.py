@@ -580,7 +580,7 @@ class PurchaseOrder(TotalPriceMixin, Order):
 
         return list(subscribed_users)
 
-    def __str__(self):
+    def __str__(self): 
         """Render a string representation of this PurchaseOrder."""
         return f'{self.reference} - {self.supplier.name if self.supplier else _("deleted")}'
 
@@ -2232,6 +2232,13 @@ class SalesOrderShipment(
         help_text=_('Link to external page'),
         max_length=2000,
     )
+     # New field to track whether shipment email has been sent
+    send_shipment = models.BooleanField(
+        default=False,
+        verbose_name=_('Send Shipment Email'),
+        help_text=_('Indicates if the shipment email has been sent'),
+    )
+
 
     def is_complete(self):
         """Return True if this shipment has already been completed."""

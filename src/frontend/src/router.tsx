@@ -162,6 +162,10 @@ export const ManufacturerIndex = Loadable(
   lazy(() => import('./pages/manufacturer/ManufacturerIndex'))
 );
 
+// export const CustomLabelScanner = Loadable(
+//   lazy(() => import('../src/components/barcodes/LabelTextInput'))
+// );
+
 // Routes
 export const routes = (
   <Routes>
@@ -171,6 +175,9 @@ export const routes = (
       <Route path='home/' element={<Home />} />,
       <Route path='notifications/*' element={<Notifications />} />,
       <Route path='scan/' element={<Scan />} />,
+      {/* <Route path='scanner/'>
+        <Route path='custom' element={<CustomLabelScanner />} />
+      </Route> */}
       <Route path='settings/'>
         <Route index element={<Navigate to='admin/' />} />
         <Route path='admin/*' element={<AdminCenter />} />

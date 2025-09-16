@@ -501,12 +501,12 @@ export function BomTable({
           hidden:
             partLocked ||
             record.validated ||
-            !user.hasChangeRole(UserRoles.part),
+            !user.hasChangeRole(UserRoles.bom_upload),
           icon: <IconCircleCheck />,
           onClick: () => validateBomItem(record)
         },
         RowEditAction({
-          hidden: partLocked || !user.hasChangeRole(UserRoles.part),
+          hidden: partLocked || !user.hasChangeRole(UserRoles.bom_upload),
           onClick: () => {
             setSelectedBomItem(record);
             editBomItem.open();
@@ -515,15 +515,17 @@ export function BomTable({
         {
           title: t`Edit Substitutes`,
           color: 'blue',
-          hidden: partLocked || !user.hasAddRole(UserRoles.part),
+          hidden: partLocked || !user.hasAddRole(UserRoles.bom_upload),
           icon: <IconSwitch3 />,
           onClick: () => {
             setSelectedBomItem(record);
+
+            
             editSubstitues.open();
           }
         },
         RowDeleteAction({
-          hidden: partLocked || !user.hasDeleteRole(UserRoles.part),
+          hidden: partLocked || !user.hasDeleteRole(UserRoles.bom_upload),
           onClick: () => {
             setSelectedBomItem(record);
             deleteBomItem.open();
@@ -595,7 +597,7 @@ export function BomTable({
             modelField: 'sub_part',
             rowActions: rowActions,
             enableSelection: !partLocked,
-            enableBulkDelete: !partLocked && user.hasDeleteRole(UserRoles.part),
+            enableBulkDelete: !partLocked && user.hasDeleteRole(UserRoles.bom_upload),
             enableDownload: true
           }}
         />

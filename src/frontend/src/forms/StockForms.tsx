@@ -58,6 +58,7 @@ import {
 } from '../hooks/UseGenerator';
 import { useGlobalSettingsState } from '../states/SettingsStates';
 import { StatusFilterOptions } from '../tables/Filter';
+import { openModal } from '../states/ModalState';
 
 /**
  * Construct a set of fields for creating / editing a StockItem instance
@@ -66,12 +67,14 @@ export function useStockFields({
   partId,
   stockItem,
   modalId,
-  create = false
+  create = false,
+  modal
 }: {
   partId?: number;
   stockItem?: any;
   modalId: string;
   create: boolean;
+   modal?: any;
 }): ApiFormFieldSet {
   const globalSettings = useGlobalSettingsState();
 
@@ -163,6 +166,9 @@ export function useStockFields({
           structural: false
         }
       },
+      ...(modal && {
+        _addLocationButton: openModal(modal),
+      }),
       quantity: {
         hidden: !create,
         description: t`Enter initial quantity for this stock item`,

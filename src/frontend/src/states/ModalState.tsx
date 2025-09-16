@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { AddItemButton } from '../components/buttons/AddItemButton';// Assuming StandaloneField is 
 
 interface ModalStateProps {
   openModals: Record<string, boolean>;
@@ -26,3 +27,33 @@ export const useModalState = create<ModalStateProps>()((set, get) => ({
     }));
   }
 }));
+
+
+export function openModal(modal: any, getInitialData?: () => any) {
+  return {
+    field_type: 'custom',
+    label: '',
+    description: '',
+    render: () => (
+      <div
+        style={{
+          position: 'relative',
+          marginTop: '-85px',
+          marginBottom: '16px',
+          display: 'flex',
+          justifyContent: 'flex-end',
+          paddingRight: '4px',
+        }}
+      >
+        <AddItemButton
+          tooltip={modal.modal?.props?.title?.props?.children ?? `Add New`}
+          onClick={() =>
+            modal.open({
+              initialData: getInitialData ? getInitialData() : {}
+            })
+          }
+        />
+      </div>
+    ),
+  };
+}
