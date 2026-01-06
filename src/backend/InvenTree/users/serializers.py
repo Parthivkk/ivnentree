@@ -204,7 +204,7 @@ class UserSerializer(InvenTreeModelSerializer):
     )
 
     email = serializers.EmailField(
-        label=_('Email'), help_text=_('Email address of the user'), allow_blank=True
+        label=_('Email'), help_text=_('Email address of the user'), allow_blank=True, required=False
     )
 
 

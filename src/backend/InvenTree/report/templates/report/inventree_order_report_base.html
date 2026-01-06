@@ -11,15 +11,31 @@ margin: 2cm;
 margin-top: 4cm;
 {% endblock page_margin %}
 
+
 {% block bottom_left %}
-content: "v{{ template_revision }} - {% format_date date %}";
+content: "{% format_date date %}";
 {% endblock bottom_left %}
 
 {% block bottom_center %}
-content: "{% inventree_version shortstring=True %}";
+content: "Vicharak Computers Pvt. LTD";
 {% endblock bottom_center %}
 
+
 {% block style %}
+{{ block.super }}
+
+@media print {
+    @page {
+        @bottom-center {
+            content: "Vicharak Computers Pvt. LTD";
+            /* PDF hyperlink */
+            link: url("https://vicharak.in/");
+        }
+    }
+}
+
+/* ================= Your original CSS ================= */
+
 
 .header-right {
     text-align: right;

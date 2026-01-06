@@ -507,6 +507,41 @@ class Order(
         """Return the enumeration class which represents the 'status' field for this model."""
         raise NotImplementedError(f'get_status_class() not implemented for {__class__}')
 
+import requests
+from babel.numbers import get_currency_symbol
+from django.db import models
+from datetime import date
+from django.db.models import Max
+
+def generate_financial_year_po_reference():
+        today = date.today()
+
+        # Determine financial year (April to March)
+        if today.month >= 4:
+            fy_start = today.year
+            fy_end = today.year + 1
+        else:
+            fy_start = today.year - 1
+            fy_end = today.year
+
+        fy_code = f"{fy_start}-{str(fy_end)[-2:]}"  # e.g. "2025-26"
+
+        # Check max existing PO number for current FY
+        prefix = f"PO{fy_code}-"
+        last_po = PurchaseOrder.objects.filter(reference__startswith=prefix).aggregate(Max("reference"))
+
+        if last_po["reference__max"]:
+            try:
+                # Extract the number part after the prefix
+                last_num = int(last_po["reference__max"].replace(prefix, ""))
+            except:
+                last_num = 0
+        else:
+            last_num = 0
+
+        next_num = last_num + 1
+
+        return f"{prefix}{next_num:03d}"   # PO2025-26-001
 
 class PurchaseOrder(TotalPriceMixin, Order):
     """A PurchaseOrder represents goods shipped inwards from an external supplier.
@@ -533,10 +568,120 @@ class PurchaseOrder(TotalPriceMixin, Order):
         super().clean_line_item(line)
         line.received = 0
 
-    def report_context(self) -> PurchaseOrderReportContext:
-        """Return report context data for this PurchaseOrder."""
-        return {**super().report_context(), 'supplier': self.supplier}
+    def report_context(self):
+        ctx = super().report_context()
 
+        # ---- 1) Calculate subtotal ----
+        try:
+            subtotal = sum([
+                float(line.total_line_price.amount)
+                for line in self.lines.all()
+            ])
+        except:
+            subtotal = 0.0
+
+        # ---- 2) Shipping ----
+        shipping = float(self.shipping_charge or 0)
+
+        print("===== SUPPLIER DEBUG START =====")
+        print(f"Supplier: {self.supplier.name if self.supplier else 'None'}")
+
+        address_lines = []
+
+        # ---- 3) PRIORITY: Use PO-selected address if exists ----
+        po_addr = getattr(self, "address", None)
+
+        if po_addr:
+            print("\n--- USING PO SELECTED ADDRESS ---")
+            for f in po_addr._meta.fields:
+                print(f"{f.name} = {getattr(po_addr, f.name)}")
+
+            address_lines = [
+                po_addr.line1 or "",
+                po_addr.line2 or "",
+                f"{po_addr.postal_code or ''} {po_addr.postal_city or ''}".strip(),
+                po_addr.province or "",
+                po_addr.country or "",
+            ]
+            address_lines = [l.strip() for l in address_lines if l.strip()]
+
+        # ---- 4) Else fallback to supplier primary address ----
+        else:
+            print("\n--- USING SUPPLIER PRIMARY ADDRESS ---")
+
+            addr = getattr(self.supplier, "primary_address", None)
+
+            # If no primary address → fallback to first address
+            if not addr and hasattr(self.supplier, "addresses"):
+                addr = self.supplier.addresses.filter(primary=True).first() or self.supplier.addresses.first()
+
+            if addr:
+                for f in addr._meta.fields:
+                    print(f"{f.name} = {getattr(addr, f.name)}")
+
+                address_lines = [
+                    addr.line1 or "",
+                    addr.line2 or "",
+                    f"{addr.postal_code or ''} {addr.postal_city or ''}".strip(),
+                    addr.province or "",
+                    addr.country or "",
+                ]
+                address_lines = [l.strip() for l in address_lines if l.strip()]
+            else:
+                print("⚠ No supplier address found")
+
+        print("\nFormatted Address:", address_lines)
+        print("===== SUPPLIER DEBUG END =====")
+
+        # ---- 5) GST LOGIC ----
+        supplier_country = getattr(self.supplier, "country", None)
+
+        if supplier_country and supplier_country.lower() == "india":
+            # Determine state for GST type
+            supplier_state = next((line for line in address_lines if "Gujarat" in line or "Gujrat" in line), "")
+            if supplier_state:
+                cgst = subtotal * 0.09
+                sgst = subtotal * 0.09
+                igst = 0.0
+            else:
+                cgst = 0.0
+                sgst = 0.0
+                igst = subtotal * 0.18
+        else:
+            cgst = sgst = igst = 0.0
+
+        tax_total = cgst + sgst + igst
+
+        # ---- 6) Grand total ----
+        grand_total = subtotal + tax_total + shipping
+
+        # ---- 7) Currency Symbol ----
+        try:
+            currency_code = str(self.currency)
+        except:
+            currency_code = "USD"
+
+        try:
+            currency_symbol = get_currency_symbol(currency_code)
+        except:
+            currency_symbol = currency_code
+
+        # ---- 8) Update context ----
+        ctx.update({
+            "currency_symbol": currency_symbol,
+            "subtotal": subtotal,
+            "cgst": cgst,
+            "sgst": sgst,
+            "igst": igst,
+            "tax_total": tax_total,
+            "shipping_charge_val": shipping,
+            "grand_total": grand_total,
+            "supplier": self.supplier,
+            "address_lines": address_lines,
+        })
+
+        return ctx
+        
     def get_absolute_url(self):
         """Get the 'web' URL for this order."""
         return pui_url(f'/purchasing/purchase-order/{self.pk}')
@@ -555,7 +700,8 @@ class PurchaseOrder(TotalPriceMixin, Order):
     def api_defaults(cls, request=None):
         """Return default values for this model when issuing an API OPTIONS request."""
         defaults = {
-            'reference': order.validators.generate_next_purchase_order_reference()
+            # 'reference': order.validators.generate_next_purchase_order_reference()
+            'reference': generate_financial_year_po_reference()
         }
 
         return defaults
@@ -590,7 +736,8 @@ class PurchaseOrder(TotalPriceMixin, Order):
         blank=False,
         verbose_name=_('Reference'),
         help_text=_('Order reference'),
-        default=order.validators.generate_next_purchase_order_reference,
+        # default=order.validators.generate_next_purchase_order_reference,
+        default=generate_financial_year_po_reference,
         validators=[order.validators.validate_purchase_order_reference],
     )
 
@@ -653,6 +800,13 @@ class PurchaseOrder(TotalPriceMixin, Order):
         null=True,
         verbose_name=_('Destination'),
         help_text=_('Destination for received items'),
+    )
+
+    received_date = models.DateField(
+        blank=True,
+        null=True,
+        verbose_name=_('Received Date'),
+        help_text=_('Actual date items were received'),
     )
 
     @transaction.atomic
@@ -1101,10 +1255,92 @@ class PurchaseOrder(TotalPriceMixin, Order):
         max_digits=10,
         decimal_places=2,
         blank=True,
-        default=0,
+        null=True,
         verbose_name=_('Shipping Charge'),
-        help_text=_('Shipping charge for this order'),
+        help_text=_('Shipping charge for this order'), 
     )
+ 
+    bank_transfer_inr = models.DecimalField(
+        max_digits=19,
+        decimal_places=2,
+        blank=True,
+        default=0,
+        verbose_name=_('Bank Transfer (INR)'),
+        help_text=_('Total bank transfer value in INR'),
+    )
+
+    total_tax_inr = models.DecimalField(
+        max_digits=19,
+        decimal_places=2,
+        blank=True,
+        default=0,
+        verbose_name=_('Total Tax (INR)'),
+        help_text=_('Total tax for this purchase order in INR'),
+    )
+
+    exchange_rate = models.DecimalField(
+        max_digits=10,
+        decimal_places=4,
+        blank=True,
+        null=True,
+        verbose_name=_('Exchange Rate (USD → INR)'),
+        help_text=_('Exchange rate calculated from bank transfer and total USD cost'),
+    )
+    
+    tracking_number = models.CharField(
+        max_length=128,
+        blank=True,
+        null=True,
+        verbose_name=_('Tracking Number'),
+        help_text=_('Courier tracking / AWB number for this purchase order'),
+    )
+
+    @property
+    def compute_exchange_rate(self):
+        """Compute exchange rate based on bank_transfer_inr and line item total in USD."""
+        line_total_usd = sum([line.purchase_price.amount * line.quantity for line in self.lines.all()])
+        if line_total_usd > 0 and self.bank_transfer_inr > 0:
+            return round(self.bank_transfer_inr / line_total_usd, 4)
+        return None
+
+    def fetch_current_usd_inr_rate(self):
+        """Fetch current USD → INR exchange rate from open.er-api.com."""
+        try:
+            response = requests.get("https://open.er-api.com/v6/latest/USD", timeout=5)
+            data = response.json()
+            if data.get("result") == "success":
+                return Decimal(str(data["rates"]["INR"]))
+        except Exception as e:
+            print("Failed to fetch USD → INR rate:", e)
+        return None
+
+    def save(self, *args, **kwargs):
+        """Override save to auto-update exchange rate."""
+        is_new = self.pk is None  # True if object is not yet saved
+
+        # Only calculate exchange rate if order already exists (has PK)
+        if not is_new:
+            line_total_usd = sum([
+                (line.purchase_price.amount * line.quantity)
+                for line in self.lines.all()
+                if line.purchase_price
+            ])
+            print(f"DEBUG: line_total_usd={line_total_usd}, bank_transfer_inr={self.bank_transfer_inr}")
+
+            if line_total_usd > 0:
+                if self.bank_transfer_inr and self.bank_transfer_inr > 0:
+                    self.exchange_rate = self.compute_exchange_rate
+                    print(f"DEBUG: Using bank_transfer_inr, exchange_rate={self.exchange_rate}")
+                else:
+                    current_rate = self.fetch_current_usd_inr_rate()
+                    if current_rate:
+                        self.exchange_rate = current_rate
+                        print(f"DEBUG: bank_transfer_inr not provided → fetched exchange_rate={self.exchange_rate}")
+                    else:
+                        print("DEBUG: Failed to fetch exchange rate from API")
+
+        # Always call parent save
+        super().save(*args, **kwargs)
 
 
 class CourierCompany(models.Model):
@@ -1117,13 +1353,11 @@ class CourierCompany(models.Model):
     )
 
     website = models.URLField(
-        blank=True,
         verbose_name=_('Website'),
         help_text=_('Courier company website URL'),
     )
 
     tracking_link = models.URLField(
-        blank=True,
         verbose_name=_('Tracking Link'),
         help_text=_('Link to track shipments with this courier company'),
     )
@@ -1283,6 +1517,11 @@ class SalesOrder(TotalPriceMixin, Order):
         null=True,
         blank=True,
         editable=False,
+    )
+    batch = models.IntegerField(
+        default=0,
+        verbose_name=_('Batch'),
+        help_text=_('Batch number for internal tracking'),
     )
     wordpress_order_id = models.IntegerField(unique=True, blank=True, null=True)
 
@@ -1636,6 +1875,53 @@ def after_save_sales_order(sender, instance: SalesOrder, created: bool, **kwargs
             SalesOrderShipment.objects.create(order=instance, reference='1')
 
 
+from django.db import models
+from django.conf import settings
+from django.utils import timezone
+
+class SalesOrderScanHistory(models.Model):
+    """Stores the history of each scanned shipment event."""
+    barcode = models.CharField(max_length=255)
+    order = models.ForeignKey(
+        'order.SalesOrder',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='scan_history'
+    )
+    shipment = models.ForeignKey(
+        'order.SalesOrderShipment',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='scan_history'
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ('success', 'Success'),
+            ('partial_error', 'Partial Error'),
+            ('error', 'Error'),
+            ('warning', 'Warning'),
+        ],
+        default='success'
+    )
+    message = models.TextField(blank=True)
+    log = models.JSONField(blank=True, null=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"[{self.status.upper()}] {self.barcode} ({self.created_at.strftime('%Y-%m-%d %H:%M:%S')})"
+
 class OrderLineItem(InvenTree.models.InvenTreeMetadataModel):
     """Abstract model for an order line item.
 
@@ -1898,6 +2184,14 @@ class PurchaseOrderLineItem(OrderLineItem):
         help_text=_('Destination for received items'),
     )
 
+    case_and_package = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name=_('Case / Package'),
+        help_text=_('Case and package information'),
+    )
+
     def get_destination(self):
         """Show where the line item is or should be placed.
 
@@ -1936,7 +2230,7 @@ class PurchaseOrderLineItem(OrderLineItem):
 
             self.purchase_price = Decimal(price) / Decimal(self.quantity)
             self.save()
-
+ 
 
 class PurchaseOrderExtraLine(OrderExtraLine):
     """Model for a single ExtraLine in a PurchaseOrder.
@@ -2217,6 +2511,13 @@ class SalesOrderShipment(
         verbose_name=_('Tracking Number'),
         help_text=_('Shipment tracking information'),
     )
+    awb_number = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name=_('AWB Number'),
+        help_text=_('Air Waybill Number or reference number from courier'),
+    )
 
     invoice_number = models.CharField(
         max_length=100,
@@ -2224,6 +2525,14 @@ class SalesOrderShipment(
         unique=False,
         verbose_name=_('Invoice Number'),
         help_text=_('Reference number for associated invoice'),
+    )
+    # invoice id
+    invoice_id = models.CharField(
+        max_length=100,
+        blank=True,
+        unique=False,
+        verbose_name=_('Invoice ID'),
+        help_text=_('Unique identifier for associated invoice'),
     )
 
     link = InvenTreeURLField(

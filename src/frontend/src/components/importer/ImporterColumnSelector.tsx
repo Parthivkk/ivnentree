@@ -1,8 +1,253 @@
+// import { t } from '@lingui/core/macro';
+// import {
+//   Alert,
+//   Button,
+//   Group,
+//   Paper,
+//   Select,
+//   Space,
+//   Stack,
+//   Table,
+//   Text
+// } from '@mantine/core';
+// import { IconCheck } from '@tabler/icons-react';
+// import { useCallback, useEffect, useMemo, useState } from 'react';
+
+// import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
+// import { apiUrl } from '@lib/functions/Api';
+// import type { ApiFormFieldType } from '@lib/types/Forms';
+// import { useApi } from '../../contexts/ApiContext';
+// import type { ImportSessionState } from '../../hooks/UseImportSession';
+// import { StandaloneField } from '../forms/StandaloneField';
+
+// function ImporterColumn({
+//   column,
+//   options
+// }: Readonly<{ column: any; options: any[] }>) {
+//   const api = useApi();
+
+//   const [errorMessage, setErrorMessage] = useState<string>('');
+
+//   const [selectedColumn, setSelectedColumn] = useState<string>(
+//     column.column ?? ''
+//   );
+
+//   useEffect(() => {
+//     setSelectedColumn(column.column ?? '');
+//   }, [column.column]);
+
+//   const onChange = useCallback(
+//     (value: any) => {
+//       api
+//         .patch(
+//           apiUrl(ApiEndpoints.import_session_column_mapping_list, column.pk),
+//           {
+//             column: value || ''
+//           }
+//         )
+//         .then((response) => {
+//           setSelectedColumn(response.data?.column ?? value);
+//           setErrorMessage('');
+//         })
+//         .catch((error) => {
+//           const data = error.response.data;
+//           setErrorMessage(
+//             data.column ?? data.non_field_errors ?? t`An error occurred`
+//           );
+//         });
+//     },
+//     [column]
+//   );
+
+//   return (
+//     <Select
+//       error={errorMessage}
+//       clearable
+//       searchable
+//       placeholder={t`Select column, or leave blank to ignore this field.`}
+//       label={undefined}
+//       data={options}
+//       value={selectedColumn}
+//       onChange={onChange}
+//     />
+//   );
+// }
+
+// function ImporterDefaultField({
+//   fieldName,
+//   session
+// }: {
+//   fieldName: string;
+//   session: ImportSessionState;
+// }) {
+//   const api = useApi();
+
+//   const onChange = useCallback(
+//     (value: any) => {
+//       // Update the default value for the field
+//       const defaults = {
+//         ...session.fieldDefaults,
+//         [fieldName]: value
+//       };
+
+//       api
+//         .patch(apiUrl(ApiEndpoints.import_session_list, session.sessionId), {
+//           field_defaults: defaults
+//         })
+//         .then((response: any) => {
+//           session.setSessionData(response.data);
+//         })
+//         .catch(() => {
+//           // TODO: Error message?
+//         });
+//     },
+//     [fieldName, session, session.fieldDefaults]
+//   );
+
+//   const fieldDef: ApiFormFieldType = useMemo(() => {
+//     let def: any = session.availableFields[fieldName];
+
+//     if (def) {
+//       def = {
+//         ...def,
+//         value: session.fieldDefaults[fieldName],
+//         field_type: def.type,
+//         description: def.help_text,
+//         onValueChange: onChange
+//       };
+//     }
+
+//     return def;
+//   }, [fieldName, session.availableFields, session.fieldDefaults]);
+
+//   return (
+//     fieldDef && <StandaloneField fieldDefinition={fieldDef} hideLabels={true} />
+//   );
+// }
+
+// function ImporterColumnTableRow({
+//   session,
+//   column,
+//   options
+// }: Readonly<{
+//   session: ImportSessionState;
+//   column: any;
+//   options: any;
+// }>) {
+//   return (
+//     <Table.Tr key={column.label ?? column.field}>
+//       <Table.Td>
+//         <Group gap='xs'>
+//           <Text fw={column.required ? 700 : undefined}>
+//             {column.label ?? column.field}
+//           </Text>
+//           {column.required && (
+//             <Text c='red' fw={700}>
+//               *
+//             </Text>
+//           )}
+//         </Group>
+//       </Table.Td>
+//       <Table.Td>
+//         <Text size='sm'>{column.description}</Text>
+//       </Table.Td>
+//       <Table.Td>
+//         <ImporterColumn column={column} options={options} />
+//       </Table.Td>
+//       <Table.Td>
+//         <ImporterDefaultField fieldName={column.field} session={session} />
+//       </Table.Td>
+//     </Table.Tr>
+//   );
+// }
+
+// export default function ImporterColumnSelector({
+//   session
+// }: Readonly<{
+//   session: ImportSessionState;
+// }>) {
+//   const api = useApi();
+
+//   const [errorMessage, setErrorMessage] = useState<string>('');
+
+//   const acceptMapping = useCallback(() => {
+//     const url = apiUrl(
+//       ApiEndpoints.import_session_accept_fields,
+//       session.sessionId
+//     );
+
+//     api
+//       .post(url)
+//       .then(() => {
+//         session.refreshSession();
+//       })
+//       .catch((error) => {
+//         setErrorMessage(error.response?.data?.error ?? t`An error occurred`);
+//       });
+//   }, [session.sessionId]);
+
+//   const columnOptions: any[] = useMemo(() => {
+//     return [
+//       { value: '', label: t`Ignore this field` },
+//       ...session.availableColumns.map((column: any) => {
+//         return {
+//           value: column,
+//           label: column
+//         };
+//       })
+//     ];
+//   }, [session.availableColumns]);
+
+//   return (
+//     <Stack gap='xs'>
+//       <Paper shadow='xs' p='xs'>
+//         <Group grow justify='apart'>
+//           <Text size='lg'>{t`Mapping data columns to database fields`}</Text>
+//           <Space />
+//           <Button color='green' variant='filled' onClick={acceptMapping}>
+//             <Group>
+//               <IconCheck />
+//               {t`Accept Column Mapping`}
+//             </Group>
+//           </Button>
+//         </Group>
+//       </Paper>
+//       {errorMessage && (
+//         <Alert color='red' title={t`Error`}>
+//           <Text>{errorMessage}</Text>
+//         </Alert>
+//       )}
+//       <Table>
+//         <Table.Thead>
+//           <Table.Tr>
+//             <Table.Th>{t`Database Field`}</Table.Th>
+//             <Table.Th>{t`Field Description`}</Table.Th>
+//             <Table.Th>{t`Imported Column`}</Table.Th>
+//             <Table.Th>{t`Default Value`}</Table.Th>
+//           </Table.Tr>
+//         </Table.Thead>
+//         <Table.Tbody>
+//           {session.columnMappings.map((column: any) => {
+//             return (
+//               <ImporterColumnTableRow
+//                 key={`import-${column.field}}`}
+//                 session={session}
+//                 column={column}
+//                 options={columnOptions}
+//               />
+//             );
+//           })}
+//         </Table.Tbody>
+//       </Table>
+//     </Stack>
+//   );
+// }
 import { t } from '@lingui/core/macro';
 import {
   Alert,
   Button,
   Group,
+  Loader,
   Paper,
   Select,
   Space,
@@ -14,23 +259,22 @@ import { IconCheck } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
+import { ModelType } from '@lib/enums/ModelType';
 import { apiUrl } from '@lib/functions/Api';
 import type { ApiFormFieldType } from '@lib/types/Forms';
 import { useApi } from '../../contexts/ApiContext';
 import type { ImportSessionState } from '../../hooks/UseImportSession';
+import useStatusCodes from '../../hooks/UseStatusCodes';
 import { StandaloneField } from '../forms/StandaloneField';
 
-function ImporterColumn({
-  column,
-  options
-}: Readonly<{ column: any; options: any[] }>) {
+/* ------------------------------------------------------------------ */
+/* Column selector                                                     */
+/* ------------------------------------------------------------------ */
+
+function ImporterColumn({ column, options }: any) {
   const api = useApi();
-
-  const [errorMessage, setErrorMessage] = useState<string>('');
-
-  const [selectedColumn, setSelectedColumn] = useState<string>(
-    column.column ?? ''
-  );
+  const [errorMessage, setErrorMessage] = useState('');
+  const [selectedColumn, setSelectedColumn] = useState(column.column ?? '');
 
   useEffect(() => {
     setSelectedColumn(column.column ?? '');
@@ -41,22 +285,20 @@ function ImporterColumn({
       api
         .patch(
           apiUrl(ApiEndpoints.import_session_column_mapping_list, column.pk),
-          {
-            column: value || ''
-          }
+          { column: value || '' }
         )
         .then((response) => {
           setSelectedColumn(response.data?.column ?? value);
           setErrorMessage('');
         })
         .catch((error) => {
-          const data = error.response.data;
+          const data = error.response?.data;
           setErrorMessage(
-            data.column ?? data.non_field_errors ?? t`An error occurred`
+            data?.column ?? data?.non_field_errors ?? t`An error occurred`
           );
         });
     },
-    [column]
+    [column.pk]
   );
 
   return (
@@ -65,7 +307,6 @@ function ImporterColumn({
       clearable
       searchable
       placeholder={t`Select column, or leave blank to ignore this field.`}
-      label={undefined}
       data={options}
       value={selectedColumn}
       onChange={onChange}
@@ -73,18 +314,15 @@ function ImporterColumn({
   );
 }
 
-function ImporterDefaultField({
-  fieldName,
-  session
-}: {
-  fieldName: string;
-  session: ImportSessionState;
-}) {
+/* ------------------------------------------------------------------ */
+/* Default field                                                       */
+/* ------------------------------------------------------------------ */
+
+function ImporterDefaultField({ fieldName, session }: any) {
   const api = useApi();
 
   const onChange = useCallback(
     (value: any) => {
-      // Update the default value for the field
       const defaults = {
         ...session.fieldDefaults,
         [fieldName]: value
@@ -96,79 +334,41 @@ function ImporterDefaultField({
         })
         .then((response: any) => {
           session.setSessionData(response.data);
-        })
-        .catch(() => {
-          // TODO: Error message?
         });
     },
-    [fieldName, session, session.fieldDefaults]
+    [fieldName, session]
   );
 
   const fieldDef: ApiFormFieldType = useMemo(() => {
-    let def: any = session.availableFields[fieldName];
+    let def = session.availableFields[fieldName];
+    if (!def) return null;
 
-    if (def) {
-      def = {
-        ...def,
-        value: session.fieldDefaults[fieldName],
-        field_type: def.type,
-        description: def.help_text,
-        onValueChange: onChange
-      };
-    }
+    return {
+      ...def,
+      value: session.fieldDefaults[fieldName],
+      field_type: def.type,
+      description: def.help_text,
+      onValueChange: onChange
+    };
+  }, [fieldName, session]);
 
-    return def;
-  }, [fieldName, session.availableFields, session.fieldDefaults]);
-
-  return (
-    fieldDef && <StandaloneField fieldDefinition={fieldDef} hideLabels={true} />
-  );
+  return fieldDef && <StandaloneField fieldDefinition={fieldDef} hideLabels />;
 }
 
-function ImporterColumnTableRow({
-  session,
-  column,
-  options
-}: Readonly<{
-  session: ImportSessionState;
-  column: any;
-  options: any;
-}>) {
-  return (
-    <Table.Tr key={column.label ?? column.field}>
-      <Table.Td>
-        <Group gap='xs'>
-          <Text fw={column.required ? 700 : undefined}>
-            {column.label ?? column.field}
-          </Text>
-          {column.required && (
-            <Text c='red' fw={700}>
-              *
-            </Text>
-          )}
-        </Group>
-      </Table.Td>
-      <Table.Td>
-        <Text size='sm'>{column.description}</Text>
-      </Table.Td>
-      <Table.Td>
-        <ImporterColumn column={column} options={options} />
-      </Table.Td>
-      <Table.Td>
-        <ImporterDefaultField fieldName={column.field} session={session} />
-      </Table.Td>
-    </Table.Tr>
-  );
-}
+/* ------------------------------------------------------------------ */
+/* Main component                                                      */
+/* ------------------------------------------------------------------ */
 
 export default function ImporterColumnSelector({
   session
-}: Readonly<{
+}: {
   session: ImportSessionState;
-}>) {
+}) {
   const api = useApi();
+  const importStatus = useStatusCodes({ modelType: ModelType.importsession });
 
-  const [errorMessage, setErrorMessage] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const acceptMapping = useCallback(() => {
     const url = apiUrl(
@@ -176,35 +376,62 @@ export default function ImporterColumnSelector({
       session.sessionId
     );
 
+    setSubmitting(true);
+    setErrorMessage('');
+
+    // ✅ OPTIMISTIC STATUS UPDATE (SAFE)
+    if (importStatus.IMPORTING !== undefined) {
+      session.setSessionData({
+        ...session.sessionData,
+        status: importStatus.IMPORTING
+      });
+    }
+
     api
       .post(url)
       .then(() => {
         session.refreshSession();
       })
       .catch((error) => {
-        setErrorMessage(error.response?.data?.error ?? t`An error occurred`);
-      });
-  }, [session.sessionId]);
+        const data = error.response?.data;
 
-  const columnOptions: any[] = useMemo(() => {
-    return [
-      { value: '', label: t`Ignore this field` },
-      ...session.availableColumns.map((column: any) => {
-        return {
-          value: column,
-          label: column
-        };
+        if (data?.fields?.length) {
+          setErrorMessage(`${data.error}: ${data.fields.join(', ')}`);
+        } else {
+          setErrorMessage(data?.error ?? t`An error occurred`);
+        }
+
+        // rollback to real backend state
+        session.refreshSession();
       })
-    ];
-  }, [session.availableColumns]);
+      .finally(() => {
+        setSubmitting(false);
+      });
+  }, [session, importStatus]);
+
+  const columnOptions = useMemo(
+    () => [
+      { value: '', label: t`Ignore this field` },
+      ...session.availableColumns.map((c: string) => ({
+        value: c,
+        label: c
+      }))
+    ],
+    [session.availableColumns]
+  );
 
   return (
-    <Stack gap='xs'>
-      <Paper shadow='xs' p='xs'>
-        <Group grow justify='apart'>
-          <Text size='lg'>{t`Mapping data columns to database fields`}</Text>
+    <Stack gap="xs">
+      <Paper shadow="xs" p="xs">
+        <Group grow justify="apart">
+          <Text size="lg">{t`Mapping data columns to database fields`}</Text>
           <Space />
-          <Button color='green' variant='filled' onClick={acceptMapping}>
+          <Button
+            color="green"
+            variant="filled"
+            onClick={acceptMapping}
+            loading={submitting}
+          >
             <Group>
               <IconCheck />
               {t`Accept Column Mapping`}
@@ -212,11 +439,20 @@ export default function ImporterColumnSelector({
           </Button>
         </Group>
       </Paper>
+
+      {submitting && (
+        <Group justify="center" mt="sm">
+          <Loader size="sm" />
+          <Text size="sm">{t`Starting import...`}</Text>
+        </Group>
+      )}
+
       {errorMessage && (
-        <Alert color='red' title={t`Error`}>
+        <Alert color="red" title={t`Error`}>
           <Text>{errorMessage}</Text>
         </Alert>
       )}
+
       <Table>
         <Table.Thead>
           <Table.Tr>
@@ -227,16 +463,34 @@ export default function ImporterColumnSelector({
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
-          {session.columnMappings.map((column: any) => {
-            return (
-              <ImporterColumnTableRow
-                key={`import-${column.field}}`}
-                session={session}
-                column={column}
-                options={columnOptions}
-              />
-            );
-          })}
+          {session.columnMappings.map((column: any) => (
+            <Table.Tr key={column.field}>
+              <Table.Td>
+                <Group gap="xs">
+                  <Text fw={column.required ? 700 : undefined}>
+                    {column.label ?? column.field}
+                  </Text>
+                  {column.required && (
+                    <Text c="red" fw={700}>
+                      *
+                    </Text>
+                  )}
+                </Group>
+              </Table.Td>
+              <Table.Td>
+                <Text size="sm">{column.description}</Text>
+              </Table.Td>
+              <Table.Td>
+                <ImporterColumn column={column} options={columnOptions} />
+              </Table.Td>
+              <Table.Td>
+                <ImporterDefaultField
+                  fieldName={column.field}
+                  session={session}
+                />
+              </Table.Td>
+            </Table.Tr>
+          ))}
         </Table.Tbody>
       </Table>
     </Stack>

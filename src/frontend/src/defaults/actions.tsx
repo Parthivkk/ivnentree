@@ -74,13 +74,13 @@ export function getActions(navigate: NavigateFunction) {
       onClick: () => openQrModal(navigate),
       leftSection: <IconBarcode size='1.2rem' />
     },
-    // {
-    //   id: 'custom-scanner',
-    //   label: t`Custom Scanner`,
-    //   description: t`Open the custom scanner tool`,
-    //   onClick: () => navigate('/scanner/custom'),
-    //   leftSection: <IconBarcode size='1.2rem' />
-    // }
+    {
+      id: 'custom-scanner',
+      label: t`Sales Order Scanner`,
+      description: t`Open the Sales Order Scanner tool`,
+      onClick: () => navigate('/sales-order/scan/'),
+      leftSection: <IconBarcode size='1.2rem' />
+    }
   ];
 
   // Staff actions

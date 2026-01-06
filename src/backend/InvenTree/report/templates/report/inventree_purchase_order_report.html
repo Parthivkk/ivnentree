@@ -5,83 +5,299 @@
 {% load barcode %}
 {% load inventree_extras %}
 {% load markdownify %}
+{% load static %}
+
+{% block page_margin %}
+margin: 1cm;
+{% endblock page_margin %}
+
+{# =============================================== #}
+{# FIX: Override Inventree fixed header behavior #}
+{# =============================================== #}
+{% block header_style %}
+position: static !important;
+top: 0 !important;
+height: auto !important;
+{% endblock header_style %}
+
+{% block content_style %}
+margin-top: 0.5cm; # perfect spacing
+position: relative;
+page-break-inside: auto;
+{% endblock content_style %}
 
 {% block header_content %}
 
-    <img class='logo' src='{% company_image supplier %}' alt="{{ supplier }}" width='150'>
+<style>
+    /* inline blocks */
+    .left-side,
+    .right-side {
+        display: inline-block;
+        vertical-align: top;
+        width: 48%;
+    }
 
-    <div class='header-right'>
-        <h3>{% trans "Purchase Order" %} {{ prefix }}{{ reference }}</h3>
-        {% if supplier %}{{ supplier.name }}{% else %}{% trans "Supplier was deleted" %}{% endif %}
+    .logo-box img {
+        margin-bottom: 12px;
+    }
+
+    .common-text {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .section-title {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .section-row {
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .section-left,
+    .section-right {
+        display: inline-block;
+        vertical-align: top;
+        width: 48%;
+    }
+
+    table {
+        page-break-inside: auto;
+    }
+
+    tr {
+        page-break-inside: avoid;
+    }
+
+    .totals-box {
+        width: 40%;
+        margin-left: auto;
+        margin-top: 20px;
+        page-break-inside: avoid;
+    }
+
+    .totals-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+    }
+</style>
+
+{# ========================================================= #}
+{# HEADER — shown only on first page using CSS below #}
+{# ========================================================= #}
+
+<div class="first-page-header">
+
+    <div class="header-container">
+
+        <div class="left-side">
+            <div class="logo-box">
+                <img src="file:///home/inventree/data/static/img/vicharak-logo.png" width="140">
+            </div>
+
+            <div style="font-size:20px; font-weight:bold;">
+                Vicharak Computers Pvt. LTD
+            </div>
+
+            <div class="common-text">
+                T-18, Third Floor, Shree Nilkanth Business Hub, <br>
+                Causeway Road, Katargam,<br>
+                Surat, <br>
+                Gujarat <br>
+                395004 <br>
+                Phone: +91 97278 13180 <br>
+                GSTIN: 24AAJCV8134E1ZB <br>
+                Email: contact@vicharak.in <br>
+                Website: https://vicharak.in/
+            </div>
+        </div>
+
+        <div class="right-side">
+            <div style="font-size:22px; font-weight:bold; text-align:right;">
+                PURCHASE ORDER
+            </div>
+
+            <div class="common-text" style="text-align:right;">
+                <strong>PO Number:</strong> {{ order.reference }}<br>
+                <strong>PO Date:</strong> {% render_date order.issue_date %}<br>
+                <strong>Shipping Date:</strong> {% render_date order.target_date %}
+            </div>
+        </div>
+
     </div>
+
+</div>
 
 {% endblock header_content %}
 
+
 {% block page_content %}
 
-<h4>{% trans "Order Details" %}</h4>
+<!-- ====================================================== -->
+<!-- VENDOR + SHIP TO BLOCK                                 -->
+<!-- ====================================================== -->
 
-<ul>
-    <li>Issue Date: {% render_date order.issue_date %}</li>
-    <li>Target Date: {% render_date order.target_date %}</li>
-</ul>
+<div class="section-row">
 
-<h4>{% trans "Line Items" %}</h4>
+    <div class="section-left">
+        <div class="section-title">Vendor</div>
 
-<table class='table table-striped table-condensed'>
+        {% if supplier %}
+        <strong>{{ supplier.name }}</strong><br>
+        <div class="common-text">
+            {% for line in address_lines %}
+            {{ line }}<br>
+            {% endfor %}
+            {% if supplier.postal_code %}Pincode: {{ supplier.postal_code }}<br>{% endif %}
+            {% if supplier.phone %}Phone: {{ supplier.phone }}<br>{% endif %}
+            {% if supplier.gst_number %}GSTIN: {{ supplier.gst_number }}<br>{% endif %}
+            {% if supplier.email %}Email: {{ supplier.email }}<br>{% endif %}
+        </div>
+        {% else %}
+        <em>Vendor deleted</em>
+        {% endif %}
+    </div>
+
+    <div class="section-right">
+        <div class="section-title">Ship To</div>
+
+        <strong>Vicharak Computers Pvt. LTD</strong><br>
+        <div class="common-text">
+            Pratik Dhanhdukiya<br>
+            T-18, Third Floor, Shree Nilkanth Business Hub,<br>
+            Causeway Road, Katargam,<br>
+            Surat <br>
+            395004<br>
+            Phone: +91 9687610706<br>
+            GSTIN: 24AAJCV8134E1ZB<br>
+            Email: Pratik.dhandhukhiya@vicharak.in
+        </div>
+    </div>
+
+</div>
+
+<!-- ====================================================== -->
+<!-- ITEMS TABLE                                             -->
+<!-- ====================================================== -->
+
+<h3 style="margin-top: 35px;">Items</h3>
+
+<table class="table table-striped table-condensed">
     <thead>
         <tr>
-            <th>{% trans "Part" %}</th>
-            <th>{% trans "Reference" %}</th>
-            <th>{% trans "Quantity" %}</th>
-            <th>{% trans "Unit Price" %}</th>
-            <th>{% trans "Total Price" %}</th>
-            <th>{% trans "Note" %}</th>
+            <th>#</th>
+            <th>Part</th>
+            <th>MPN</th>
+            <th>Manufacturer</th>
+            <th>Case & Package</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Sub Total</th>
         </tr>
     </thead>
+
     <tbody>
         {% for line in lines.all %}
         <tr>
+            <td>{{ forloop.counter }}</td>
+
+            <td>{{ line.part.part.name|default:"-" }}</td>
+
+            <td>{{ line.part.part.MPN|default:"-" }}</td>
+
             <td>
-                <div class='thumb-container'>
-                    <img src='{% part_image line.part.part height=240 %}' class='part-thumb' alt="{% trans 'Part image' %}">
-                </div>
-                <div class='part-text'>
-                    {{ line.part.part.full_name }}
-                </div>
+                {% if line.part.manufacturer_part and line.part.manufacturer_part.manufacturer %}
+                {{ line.part.manufacturer_part.manufacturer.name }}
+                {% else %}
+                -
+                {% endif %}
             </td>
-            <td>{{ line.reference }}</td>
+
+            <td>{{ line.case_and_package|default:"-" }}</td>
+
             <td>{% decimal line.quantity %}</td>
+
             <td>{% render_currency line.price decimal_places=2 %}</td>
+
             <td>{% render_currency line.total_line_price decimal_places=2 %}</td>
-            <td>{{ line.notes }}</td>
         </tr>
         {% endfor %}
-
-        {% if extra_lines %}
-        <tr><th colspan='6'>{% trans "Extra Line Items" %}</th></tr>
-        {% for line in extra_lines.all %}
-        <tr>
-            <td><!-- No part --></td>
-            <td>{{ line.reference }}</td>
-            <td>{% decimal line.quantity %}</td>
-            <td>{% render_currency line.price decimal_places=2 %}</td>
-            <td>{% render_currency line.total_line_price decimal_places=2 %}</td>
-            <td>{{ line.notes }}</td>
-        </tr>
-        {% endfor %}
-        {% endif %}
-
-        <tr>
-            <td></td>
-            <td></td>
-            <td></td>
-            <th>{% trans "Total" %}</th>
-            <td>{% render_currency order.total_price decimal_places=2 currency=order.currency %}</td>
-            <td></td>
-        </tr>
-
     </tbody>
 </table>
 
+<!-- ====================================================== -->
+<!-- TOTALS BLOCK — ALWAYS ON SAME PAGE                     -->
+<!-- ====================================================== -->
+
+<div class="totals-box">
+    <div class="totals-row">
+        <span><strong>Sub Total:</strong></span>
+        <span>{{ currency_symbol }} {{ subtotal|floatformat:2 }}</span>
+    </div>
+
+    {% if cgst or sgst or igst %}
+    {% if cgst %}
+    <div class="totals-row">
+        <span><strong>CGST (9%):</strong></span>
+        <span>{{ currency_symbol }} {{ cgst|floatformat:2 }}</span>
+    </div>
+    <div class="totals-row">
+        <span><strong>SGST (9%):</strong></span>
+        <span>{{ currency_symbol }} {{ sgst|floatformat:2 }}</span>
+    </div>
+    {% endif %}
+
+    {% if igst %}
+    <div class="totals-row">
+        <span><strong>IGST (18%):</strong></span>
+        <span>{{ currency_symbol }} {{ igst|floatformat:2 }}</span>
+    </div>
+    {% endif %}
+    {% endif %}
+
+
+    <div class="totals-row">
+        <span><strong>Shipping Charge:</strong></span>
+        <span>{{ currency_symbol }} {{ shipping_charge_val|floatformat:2 }}</span>
+    </div>
+
+    <hr style="border:0; border-top:1px solid #000; margin:10px 0;">
+
+    <div class="totals-row" style="font-size:15px;">
+        <span><strong>Grand Total:</strong></span>
+        <span><strong>{{ currency_symbol }} {{ grand_total|floatformat:2 }}</strong></span>
+    </div>
+</div>
+
+
+<!-- ====================================================== -->
+<!-- TERMS & CONDITIONS                                     -->
+<!-- ====================================================== -->
+
+{% if order.notes %}
+<div style="margin-top: 30px; font-size: 13px; page-break-inside: avoid;">
+    <h3 style="margin-bottom: 10px;"><strong>Terms & Conditions</strong></h3>
+    <div style="line-height: 1.5;">
+        {{ order.notes|linebreaks }}
+    </div>
+</div>
+{% endif %}
+
 {% endblock page_content %}
+
+{# ========================================================= #}
+{# CSS: Hide header for all pages except first #}
+{# ========================================================= #}
+{% block style %}
+{{ block.super }}
+
+@page:not(:first) {
+.first-page-header {
+display: none !important;
+}
+}
+
+{% endblock style %}

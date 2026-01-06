@@ -661,6 +661,20 @@ class PartValidateBOM(RetrieveUpdateAPI):
         return Response({'checksum': part.bom_checksum})
 
 
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+
+class PartNextNumber(APIView):
+    """Return the next available auto-generated part number."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        # Use your existing logic in the Part model
+        tmp = Part()
+        next_number = tmp._get_next_available_part_number()
+
+        return Response({"next_part_number": next_number})
 class PartFilter(rest_filters.FilterSet):
     """Custom filters for the PartList endpoint.
 
@@ -1028,70 +1042,121 @@ class PartList(PartMixin, BulkUpdateMixin, DataExportViewMixin, ListCreateAPI):
     filterset_class = PartFilter
     is_create = True
 
+    # def list(self, request, *args, **kwargs):
+    #         """Override the 'list' method to repeat parts with multiple locations."""
+    #         queryset = self.filter_queryset(self.get_queryset())
+    #         print(f"[DEBUG] Initial queryset count: {queryset.count()}")  # 👈 debug
+
+    #         page = self.paginate_queryset(queryset)
+
+    #         if page is not None:
+    #             serializer = self.get_serializer(page, many=True)
+    #         else:
+    #             serializer = self.get_serializer(queryset, many=True)
+
+    #         data = serializer.data
+    #         print(f"[DEBUG] Serialized parts count: {len(data)}")  # 👈 debug
+
+    #         expanded_data = []
+
+    #         user = request.user
+    #         user_is_stock_viewer = user.groups.filter(name="Stock Viewers").exists()
+    #         print(f"[DEBUG] User: {user.username}, StockViewer={user_is_stock_viewer}")  # 👈 debug
+
+    #         for part in data:
+    #             stock_locations = part.get('stock_location_detail', [])
+    #             part_copy = part.copy()
+
+    #             if stock_locations:
+    #                 for location in stock_locations:
+    #                     loc = location.get('location')
+    #                     location_id = loc.get('pk') if loc else None
+
+    #                     try:
+    #                         loc_obj = StockLocation.objects.get(pk=location_id)
+    #                     except StockLocation.DoesNotExist:
+    #                         loc_obj = None
+
+    #                     part_copy = part.copy()
+
+    #                     print(f"[DEBUG] Before check → Part {part.get('pk')} Location={loc}")  # 👈 before
+
+    #                     # 🚫 If location (or any parent) is "Stock" and user is NOT a Stock Viewer → hide
+    #                     if loc_obj and is_under_stock_location(loc_obj) and not user_is_stock_viewer:
+    #                         part_copy.pop('stock_location_detail', None)
+    #                         part_copy['stock_location'] = None
+    #                         part_copy['quantity'] = None
+    #                         part_copy['stock_ids'] = []
+
+    #                         print(f"[DEBUG] After change → Part {part.get('pk')} Location HIDDEN")  # 👈 after
+    #                     else:
+    #                         part_copy['stock_location'] = loc
+    #                         part_copy['quantity'] = location.get('quantity')
+    #                         part_copy['stock_ids'] = location.get('stock_ids')
+
+    #                         print(f"[DEBUG] After change → Part {part.get('pk')} Location SHOWN: {loc}")  # 👈 after
+
+    #                     expanded_data.append(part_copy)
+    #             else:
+    #                 expanded_data.append(part_copy)
+
+    #         if page is not None:
+    #             return self.get_paginated_response(expanded_data)
+    #         elif is_ajax(request):
+    #             return JsonResponse(expanded_data, safe=False)
+
+    #         return Response(expanded_data)
+
+
     def list(self, request, *args, **kwargs):
-            """Override the 'list' method to repeat parts with multiple locations."""
-            queryset = self.filter_queryset(self.get_queryset())
-            print(f"[DEBUG] Initial queryset count: {queryset.count()}")  # 👈 debug
+        """Override the 'list' method."""
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
 
-            page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+        else:
+            serializer = self.get_serializer(queryset, many=True)
 
-            if page is not None:
-                serializer = self.get_serializer(page, many=True)
-            else:
-                serializer = self.get_serializer(queryset, many=True)
+        data = serializer.data
+        expanded_data = []
 
-            data = serializer.data
-            print(f"[DEBUG] Serialized parts count: {len(data)}")  # 👈 debug
+        user = request.user
+        user_is_stock_viewer = user.groups.filter(name="Stock Viewers").exists()
 
-            expanded_data = []
+        for part in data:
+            stock_locations = part.get('stock_location_detail', [])
+            
+            # Only process the first location (or the part itself if no locations)
+            if stock_locations:
+                location = stock_locations[0]  # Take only the first location
+                loc = location.get('location')
+                location_id = loc.get('pk') if loc else None
 
-            user = request.user
-            user_is_stock_viewer = user.groups.filter(name="Stock Viewers").exists()
-            print(f"[DEBUG] User: {user.username}, StockViewer={user_is_stock_viewer}")  # 👈 debug
+                try:
+                    loc_obj = StockLocation.objects.get(pk=location_id)
+                except StockLocation.DoesNotExist:
+                    loc_obj = None
 
-            for part in data:
-                stock_locations = part.get('stock_location_detail', [])
-                part_copy = part.copy()
-
-                if stock_locations:
-                    for location in stock_locations:
-                        loc = location.get('location')
-                        location_id = loc.get('pk') if loc else None
-
-                        try:
-                            loc_obj = StockLocation.objects.get(pk=location_id)
-                        except StockLocation.DoesNotExist:
-                            loc_obj = None
-
-                        part_copy = part.copy()
-
-                        print(f"[DEBUG] Before check → Part {part.get('pk')} Location={loc}")  # 👈 before
-
-                        # 🚫 If location (or any parent) is "Stock" and user is NOT a Stock Viewer → hide
-                        if loc_obj and is_under_stock_location(loc_obj) and not user_is_stock_viewer:
-                            part_copy.pop('stock_location_detail', None)
-                            part_copy['stock_location'] = None
-                            part_copy['quantity'] = None
-                            part_copy['stock_ids'] = []
-
-                            print(f"[DEBUG] After change → Part {part.get('pk')} Location HIDDEN")  # 👈 after
-                        else:
-                            part_copy['stock_location'] = loc
-                            part_copy['quantity'] = location.get('quantity')
-                            part_copy['stock_ids'] = location.get('stock_ids')
-
-                            print(f"[DEBUG] After change → Part {part.get('pk')} Location SHOWN: {loc}")  # 👈 after
-
-                        expanded_data.append(part_copy)
+                if loc_obj and is_under_stock_location(loc_obj) and not user_is_stock_viewer:
+                    if loc:
+                        loc = loc.copy()
+                        loc.pop('name', None)  # Hide only the name
+                    part['stock_location'] = loc
                 else:
-                    expanded_data.append(part_copy)
+                    part['stock_location'] = loc
+                    part['quantity'] = location.get('quantity')
+                    part['stock_ids'] = location.get('stock_ids')
+            
+            expanded_data.append(part)
 
-            if page is not None:
-                return self.get_paginated_response(expanded_data)
-            elif is_ajax(request):
-                return JsonResponse(expanded_data, safe=False)
+        if page is not None:
+            return self.get_paginated_response(expanded_data)
+        elif is_ajax(request):
+            return JsonResponse(expanded_data, safe=False)
 
-            return Response(expanded_data)
+        return Response(expanded_data)
+        
     def filter_queryset(self, queryset):
         """Perform custom filtering of the queryset."""
         params = self.request.query_params
@@ -1862,6 +1927,92 @@ class BomItemSubstituteDetail(RetrieveUpdateDestroyAPI):
 
     queryset = BomItemSubstitute.objects.all()
     serializer_class = part_serializers.BomItemSubstituteSerializer
+# InvenTree/bom/api.py
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from django.shortcuts import get_object_or_404
+from part.models import Part, BomItem
+from part.models import BomEditSession, BomItemEdit
+from part.serializers import BomEditSessionSerializer
+from rest_framework import status
+
+
+class GetBomEditSession(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, part_id):
+        part = get_object_or_404(Part, pk=part_id)
+
+        session, created = BomEditSession.objects.get_or_create(
+            part=part, user=request.user
+        )
+
+        for item in BomItem.objects.filter(part=part):
+
+            # FIX: pricing_max is a Money value → use .amount
+            max_price = 0
+            if hasattr(item.sub_part, "pricing_data") and item.sub_part.pricing_data:
+                if item.sub_part.pricing_data.overall_max:
+                    max_price = float(item.sub_part.pricing_data.overall_max.amount)
+
+            BomItemEdit.objects.get_or_create(
+                session=session,
+                bom_item=item,
+                defaults={
+                    "editable_qty": float(item.quantity),
+                    "editable_unit_price": max_price,
+                    "editable_total_price": float(item.quantity) * max_price,
+                },
+            )
+
+        serializer = BomEditSessionSerializer(session)
+        return Response(serializer.data)
+
+class SaveBomEditSession(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, part_id):
+        part = get_object_or_404(Part, pk=part_id)
+
+        session, _ = BomEditSession.objects.get_or_create(
+            part=part, user=request.user
+        )
+
+        # Update assembly-level fields
+        session.assembly_quantity = request.data.get("assembly_quantity", session.assembly_quantity)
+        session.assembly_cost = request.data.get("assembly_cost", session.assembly_cost)
+        session.additional_cost = request.data.get("additional_cost", session.additional_cost)
+        session.exchange_rate = request.data.get("exchange_rate", session.exchange_rate)
+        session.save()
+
+        # Update editable BOM item rows
+        items = request.data.get("items", [])
+
+        for item_data in items:
+            bom_pk = item_data.get("bom_item")
+            if not bom_pk:
+                continue
+
+            try:
+                bom_item = BomItem.objects.get(pk=bom_pk)
+            except BomItem.DoesNotExist:
+                continue
+
+            item_edit, _ = BomItemEdit.objects.get_or_create(
+                session=session, bom_item=bom_item
+            )
+
+            qty = item_data.get("editable_qty", item_edit.editable_qty)
+            price = item_data.get("editable_unit_price", item_edit.editable_unit_price)
+
+            item_edit.editable_qty = qty
+            item_edit.editable_unit_price = price
+            item_edit.editable_total_price = float(qty) * float(price)
+            item_edit.save()
+
+        return Response({"message": "Saved Successfully"}, status=status.HTTP_200_OK)
 
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
@@ -2101,6 +2252,518 @@ def download_checklist_files(request):
     response['Content-Disposition'] = 'attachment; filename="checklist_files.zip"'
     return response
 
+
+import requests
+from decimal import Decimal, ROUND_HALF_UP
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+
+from part.models import Part, BomItem
+from .serializers import BomItemSerializer
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def calculate_total_bom_cost(request):
+    """
+    Calculate the BOM cost for an assembly part.
+    - BOM cost per unit in USD and INR
+    - BOM cost total (multiplied by quantity) in INR
+    - Adds assembly_cost and additional_cost (already INR)
+    """
+    try:
+        part_id = request.data.get("part_id")
+        qty = Decimal(request.data.get("quantity", 1))
+        assembly_cost = Decimal(request.data.get("assembly_cost", 0))   # already INR
+        additional_cost = Decimal(request.data.get("additional_cost", 0))  # already INR
+
+        print("🔹 Incoming request data:", request.data)
+
+        # Validate assembly part
+        assembly_part = Part.objects.get(pk=part_id, assembly=True)
+        print(f"✅ Found assembly part: {assembly_part.name} (id={assembly_part.id})")
+
+        # Get BOM items for this assembly with pricing annotations
+        bom_qs = BomItem.objects.filter(part=assembly_part)
+        bom_qs = BomItemSerializer.annotate_queryset(bom_qs)
+
+        # ---- BOM Cost per unit (USD) ----
+        total_bom_cost_usd = Decimal(0)
+        for item in bom_qs:
+            cost = item.pricing_max_total or 0
+            total_bom_cost_usd += Decimal(cost)
+            print(f"   ➡️ Sub-part: {item.sub_part} | cost used (USD)={cost}")
+
+        print("💲 Total BOM cost in USD (per unit):", total_bom_cost_usd)
+
+        # ---- Convert USD → INR (per unit) ----
+        exchange_rate = Decimal(1)
+        try:
+            resp = requests.get("https://open.er-api.com/v6/latest/USD", timeout=10)
+            data = resp.json()
+            exchange_rate = Decimal(data["rates"]["INR"])
+            print("📈 Current USD→INR rate:", exchange_rate)
+        except Exception as e:
+            print("⚠️ Could not fetch exchange rate, defaulting to 1:", e)
+
+        bom_cost_inr_per_unit = total_bom_cost_usd * exchange_rate
+        bom_cost_inr_total = bom_cost_inr_per_unit * qty
+        total_assembly_cost = assembly_cost * qty
+        grand_total = bom_cost_inr_total + total_assembly_cost + additional_cost
+
+        # ✅ Round to 4 decimal places
+        def round4(val: Decimal) -> Decimal:
+            return val.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+
+        exchange_rate = round4(exchange_rate)
+        total_bom_cost_usd = round4(total_bom_cost_usd)
+        bom_cost_inr_per_unit = round4(bom_cost_inr_per_unit)
+        bom_cost_inr_total = round4(bom_cost_inr_total)
+        total_assembly_cost = round4(total_assembly_cost)
+        additional_cost = round4(additional_cost)
+        grand_total = round4(grand_total)
+
+        print("💲 BOM Cost (INR per unit):", bom_cost_inr_per_unit)
+        print("💲 BOM Cost (INR total):", bom_cost_inr_total)
+        print("💲 Assembly Cost (INR):", total_assembly_cost)
+        print("💲 Additional Cost (INR):", additional_cost)
+        print("✅ Grand Total (INR):", grand_total)
+
+        return Response({
+            "part_id": part_id,
+            "quantity": float(qty),
+            "exchange_rate": float(exchange_rate),
+
+            # BOM costs
+            "bom_cost_usd_per_unit": float(total_bom_cost_usd),
+            "bom_cost_inr_per_unit": float(bom_cost_inr_per_unit),
+            "bom_cost_inr_total": float(bom_cost_inr_total),
+
+            # Other costs
+            "assembly_cost_inr": float(total_assembly_cost),
+            "additional_cost_inr": float(additional_cost),
+
+            # Final total
+            "grand_total_inr": float(grand_total)
+        }, status=status.HTTP_200_OK)
+
+    except Part.DoesNotExist:
+        return Response({"error": "Assembly part not found"}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as e:
+        return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+from django.core.cache import cache
+from django.db.models import Sum, F
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from part.models import Part
+from order.models import (
+    SalesOrderLineItem,
+    ReturnOrderLineItem,
+    PurchaseOrderLineItem,
+    ReturnOrder
+)
+from order.status_codes import (
+    SalesOrderStatus,
+    PurchaseOrderStatus,
+    ReturnOrderStatus,
+)
+from django.db.models import Q
+from django.db.models import Subquery
+from stock.models import StockItem
+from django.db.models import Sum, F, Case, When, Value, DecimalField
+from company.models import Company
+
+
+class PartOrderSummaryAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+    CACHE_TIMEOUT = 300  # 5 minutes
+
+    # --------------------------------------------------
+    # Convert address Q → SalesOrderLineItem-safe Q
+    # --------------------------------------------------
+    def for_sales(self, address_q):
+        return Q(order__customer__in=Company.objects.filter(address_q))
+
+    # --------------------------------------------------
+    # Return summary (qty + orders), scoped by address
+    # --------------------------------------------------
+    def return_summary_for_condition(self, part, condition=None):
+        ro_qs = ReturnOrder.objects.exclude(
+            status=ReturnOrderStatus.CANCELLED.value
+        )
+
+        if condition is not None:
+            ro_qs = ro_qs.filter(condition)
+
+        qty_returned = ReturnOrderLineItem.objects.filter(
+            order__in=ro_qs,
+            item__part=part,
+            received_date__isnull=False,
+        ).aggregate(
+            total=Sum("quantity")
+        )["total"] or 0
+
+        orders_returned = ro_qs.filter(
+            lines__item__part=part,
+            lines__received_date__isnull=False,
+        ).distinct().count()
+
+        return qty_returned, orders_returned
+
+    # --------------------------------------------------
+    # Sales summary helper
+    # --------------------------------------------------
+    def sales_summary_for_queryset(self, qs, part, return_condition=None):
+
+        qty_total = qs.aggregate(
+            total=Sum("quantity")
+        )["total"] or 0
+
+        qty_shipped = qs.aggregate(
+            total=Sum(
+                Case(
+                    When(shipped__gt=F("quantity"), then=F("quantity")),
+                    default=F("shipped"),
+                    output_field=DecimalField(),
+                )
+            )
+        )["total"] or 0
+
+        qty_not_shipped = qs.aggregate(
+            total=Sum(
+                Case(
+                    When(shipped__gte=F("quantity"), then=Value(0)),
+                    default=F("quantity") - F("shipped"),
+                    output_field=DecimalField(),
+                )
+            )
+        )["total"] or 0
+
+        qty_returned, orders_returned = self.return_summary_for_condition(
+            part,
+            condition=return_condition
+        )
+
+        orders_total = qs.values("order").distinct().count()
+
+        orders_pending = qs.filter(
+            order__status=SalesOrderStatus.PENDING.value
+        ).values("order").distinct().count()
+
+        orders_in_progress = qs.filter(
+            order__status=SalesOrderStatus.IN_PROGRESS.value
+        ).values("order").distinct().count()
+
+        orders_completed = qs.filter(
+            order__status__in=[
+                SalesOrderStatus.SHIPPED.value,
+                SalesOrderStatus.COMPLETE.value,
+            ]
+        ).values("order").distinct().count()
+
+        return {
+            "quantity": {
+                "total": qty_total,
+                "shipped": qty_shipped,
+                "not_shipped": qty_not_shipped,
+                "returned": qty_returned,
+            },
+            "orders": {
+                "total": orders_total,
+                "pending": orders_pending,
+                "in_progress": orders_in_progress,
+                "completed": orders_completed,
+                "returned": orders_returned,
+            },
+        }
+
+    # --------------------------------------------------
+    # GET
+    # --------------------------------------------------
+    def get(self, request, pk):
+        cache_key = f"part:{pk}:order_summary"
+        cached = cache.get(cache_key)
+        if cached:
+            return Response(cached)
+
+        part = Part.objects.get(pk=pk)
+
+        response = {
+            "capabilities": {
+                "saleable": part.salable,
+                "purchaseable": part.purchaseable,
+            }
+        }
+
+        # --------------------
+        # Address conditions
+        # --------------------
+        ADDRESS_INDIA_COMPANY = (
+            Q(addresses__country__iexact="India") |
+            Q(addresses__country__iexact="IN")
+        )
+
+        ADDRESS_GUJARAT_COMPANY = (
+            Q(addresses__country__icontains="India") &
+            Q(addresses__province__icontains="Gujarat")
+        )
+
+        ADDRESS_USA_COMPANY = (
+            Q(addresses__country__iexact="United States") |
+            Q(addresses__country__iexact="US") |
+            Q(addresses__country__iexact="USA") |
+            Q(addresses__country__iexact="United States (US)")
+        )
+
+        RETURN_INDIA = (
+            Q(address__country__iexact="India") |
+            Q(address__country__iexact="IN")
+        )
+
+        RETURN_GUJARAT = (
+            Q(address__country__icontains="India") &
+            Q(address__province__icontains="Gujarat")
+        )
+
+        RETURN_USA = (
+            Q(address__country__iexact="United States") |
+            Q(address__country__iexact="US") |
+            Q(address__country__iexact="USA") |
+            Q(address__country__iexact="United States (US)")
+        )
+
+        RETURN_INTERNATIONAL = ~RETURN_INDIA
+        ADDRESS_INTERNATIONAL_COMPANY = ~ADDRESS_INDIA_COMPANY
+
+        # --------------------
+        # SALES BLOCK
+        # --------------------
+        if part.salable:
+            base_qs = SalesOrderLineItem.objects.filter(
+                part=part
+            ).exclude(
+                order__status=SalesOrderStatus.CANCELLED.value
+            ).distinct()
+
+            response["sales"] = {
+                "overall": self.sales_summary_for_queryset(
+                    base_qs,
+                    part,
+                    return_condition=None
+                ),
+
+                "by_country": {
+                    "india": self.sales_summary_for_queryset(
+                        base_qs.filter(self.for_sales(ADDRESS_INDIA_COMPANY)),
+                        part,
+                        return_condition=RETURN_INDIA
+                    ),
+
+                    "india_gujarat": self.sales_summary_for_queryset(
+                        base_qs.filter(self.for_sales(ADDRESS_GUJARAT_COMPANY)),
+                        part,
+                        return_condition=RETURN_GUJARAT
+                    ),
+
+                    "usa": self.sales_summary_for_queryset(
+                        base_qs.filter(self.for_sales(ADDRESS_USA_COMPANY)),
+                        part,
+                        return_condition=RETURN_USA
+                    ),
+
+                    # ✅ ADD THIS
+                    "international": self.sales_summary_for_queryset(
+                        base_qs.filter(self.for_sales(ADDRESS_INTERNATIONAL_COMPANY)),
+                        part,
+                        return_condition=RETURN_INTERNATIONAL
+                    ),
+                }
+            }
+
+        # --------------------
+        # PURCHASE BLOCK
+        # --------------------
+        if part.purchaseable:
+            po_qs = PurchaseOrderLineItem.objects.filter(
+                part__part=part
+            ).exclude(
+                order__status=PurchaseOrderStatus.CANCELLED.value
+            )
+
+            ordered = po_qs.aggregate(total=Sum("quantity"))["total"] or 0
+            received = po_qs.aggregate(total=Sum("received"))["total"] or 0
+
+            response["purchase"] = {
+                "ordered": ordered,
+                "received": received,
+                "pending": ordered - received,
+                "orders": {
+                    "total": po_qs.values("order").distinct().count(),
+                    "open": po_qs.filter(
+                        order__status__in=[
+                            PurchaseOrderStatus.PENDING.value,
+                            PurchaseOrderStatus.PLACED.value,
+                        ]
+                    ).values("order").distinct().count(),
+                    "completed": po_qs.filter(
+                        order__status=PurchaseOrderStatus.COMPLETE.value
+                    ).values("order").distinct().count(),
+                },
+            }
+
+        cache.set(cache_key, response, self.CACHE_TIMEOUT)
+        return Response(response)
+
+from django.http import HttpResponse
+from openpyxl import Workbook
+
+class PartOrderExportAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+
+        part = Part.objects.get(pk=pk)
+
+        region = request.GET.get("region") 
+        status = request.GET.get("status")
+        batch = request.GET.get("batch")
+        date_from = request.GET.get("from")
+        date_to = request.GET.get("to")
+
+        qs = SalesOrderLineItem.objects.filter(
+            part=part
+        ).exclude(
+            order__status=SalesOrderStatus.CANCELLED.value
+        )
+
+        INDIA_COUNTRIES = ["India", "IN"]
+        USA_COUNTRIES = ["United States", "United States (US)", "USA", "US"]
+
+        # ----------------------------
+        # REGION FILTER
+        # ----------------------------
+        if region == "india":
+            qs = qs.filter(order__address__country__in=INDIA_COUNTRIES)
+
+        elif region == "gujarat":
+            qs = qs.filter(
+                order__address__country__in=INDIA_COUNTRIES,
+                order__address__province__icontains="Gujarat"
+            )
+
+        elif region == "usa":
+            qs = qs.filter(order__address__country__in=USA_COUNTRIES)
+
+        elif region == "international":
+            # India + USA excluded
+            qs = qs.exclude(order__address__country__in=INDIA_COUNTRIES + USA_COUNTRIES)
+
+        elif region == "international_non_usa":
+            # ✅ SAME AS ABOVE (explicit)
+            qs = qs.exclude(order__address__country__in=INDIA_COUNTRIES + USA_COUNTRIES)
+
+        # ----------------------------
+        # EXTRA FILTERS
+        # ----------------------------
+        if status:
+            qs = qs.filter(order__status=int(status))
+
+        if batch not in (None, ""):
+            qs = qs.filter(order__batch=int(batch))
+
+        if date_from:
+            qs = qs.filter(order__creation_date__gte=date_from)
+
+        if date_to:
+            qs = qs.filter(order__creation_date__lte=date_to)
+ 
+        # ----------------------------
+        # GROUPING (like your SQL)
+        # ----------------------------
+        qs = qs.values(
+            "order__id",
+            "order__reference",
+            "order__creation_date",
+            "order__status",
+            "order__order_currency",
+            "order__country",
+            "order__batch",
+
+            "order__customer__id",
+            "order__customer__name",
+            "order__customer__email",
+            "order__customer__phone",
+
+            "order__address__title",
+            "order__address__line1",
+            "order__address__line2",
+            "order__address__postal_city",
+            "order__address__postal_code",
+            "order__address__province",
+            "order__address__country",
+        ).annotate(
+            total_qty=Sum("quantity")
+        ).order_by("order__creation_date")
+
+        # ----------------------------
+        # CREATE EXCEL
+        # ----------------------------
+        wb = Workbook()
+        ws = wb.active
+        ws.title = "Orders"
+
+        headers = [
+            "Order ID", "Order Reference", "Creation Date", "Status",
+            "Currency", "Order Country", "Batch",
+            "Company ID", "Company Name", "Email", "Phone",
+            "Address Title", "Line1", "Line2", "City",
+            "Postal Code", "Province", "Address Country",
+            "Total Qty"
+        ]
+
+        ws.append(headers)
+
+        for row in qs:
+            ws.append([
+                row["order__id"],
+                row["order__reference"],
+                row["order__creation_date"],
+                row["order__status"],
+                row["order__order_currency"],
+                row["order__country"],
+                row["order__batch"],
+
+                row["order__customer__id"],
+                row["order__customer__name"],
+                row["order__customer__email"],
+                row["order__customer__phone"],
+
+                row["order__address__title"],
+                row["order__address__line1"],
+                row["order__address__line2"],
+                row["order__address__postal_city"],
+                row["order__address__postal_code"],
+                row["order__address__province"],
+                row["order__address__country"],
+
+                row["total_qty"]
+            ])
+
+        response = HttpResponse(
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        response["Content-Disposition"] = (
+            f'attachment; filename="part_{pk}_orders.xlsx"'
+        )
+
+        wb.save(response)
+        return response
+    
 part_api_urls = [
     # Base URL for PartCategory API endpoints
     path(
@@ -2313,6 +2976,16 @@ part_api_urls = [
         include([
             # Endpoint for extra serial number information
             path(
+                'order-summary/',
+                PartOrderSummaryAPIView.as_view(),
+                name='api-part-order-summary',
+            ),
+            path(
+                "order-export/",
+                PartOrderExportAPIView.as_view(),
+                name="part-order-export",
+            ),
+            path(
                 'serial-numbers/',
                 PartSerialNumberDetail.as_view(),
                 name='api-part-serial-number-detail',
@@ -2400,7 +3073,7 @@ part_api_urls = [
         name='api-component-checklist-download-zip'
     ),
 
-
+   path('next-number/', PartNextNumber.as_view(), name='api-part-next-number'),
 ]
 
 bom_api_urls = [
@@ -2440,6 +3113,10 @@ bom_api_urls = [
             path('', BomDetail.as_view(), name='api-bom-item-detail'),
         ]),
     ),
+    path('calculate_total/', calculate_total_bom_cost, name='api-bom-calculate-total'),
     # Catch-all
     path('', BomList.as_view(), name='api-bom-list'),
+    path("edit-session/<int:part_id>/", GetBomEditSession.as_view(), name="api-bom-edit-session"),
+    path("edit-session/<int:part_id>/save/", SaveBomEditSession.as_view(), name="api-bom-edit-session-save"),
+
 ]

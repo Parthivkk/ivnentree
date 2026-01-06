@@ -44,6 +44,7 @@ import { cancelEvent } from '@lib/functions/Events';
 import { IconLink } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { stockLocationFields } from '../../forms/StockForms';
+import { isUserAllowedToSeePrice } from '../../config/allowedUsers';
 
 /**
  * Construct a list of columns for the stock item table
@@ -207,19 +208,19 @@ function stockItemTableColumns({
         const url = `/stock/item/${record.pk}/tracking`;
 
         return (
-                <Anchor
-                  component={Link}
-                  to={url} // navigate within the SPA
-                >
-                  <Group gap='xs' justify='left' wrap='nowrap'>
-                    <Text c={color}>{text}</Text>
-                    {record.units && (
-                      <Text size='xs' c={color}>
-                        [{record.units}]
-                      </Text>
-                    )}
-                  </Group>
-                </Anchor>
+          <Anchor
+            component={Link}
+            to={url} // navigate within the SPA
+          >
+            <Group gap='xs' justify='left' wrap='nowrap'>
+              <Text c={color}>{text}</Text>
+              {record.units && (
+                <Text size='xs' c={color}>
+                  [{record.units}]
+                </Text>
+              )}
+            </Group>
+          </Anchor>
 
           // <TableHoverCard
           //   value={
@@ -254,6 +255,11 @@ function stockItemTableColumns({
       hidden: !showLocation,
       render: (record: any) => {
         const location = record?.location_detail;
+
+        // ✅ Add console log for debugging
+        console.log('Location render called with record:', record);
+        console.log('Extracted location:', location);
+
         if (!location) return t`No Location`;
 
         const url = `/web/stock/location/${location.pk}/stock-items`;
@@ -264,13 +270,12 @@ function stockItemTableColumns({
             to={`/location/${location.pk}/details`} // or your correct route
             title={location.name}
           >
-            <Text size="sm" c="blue">
-              {location.name}
-            </Text>
+            {location.name}
           </Anchor>
         );
       }
     },
+
     {
       accessor: 'purchase_order',
       title: t`Purchase Order`,
@@ -512,7 +517,10 @@ export function StockItemTable({
 }>) {
   const table = useTable(tableName);
   const user = useUserState();
-
+  // username usually exists as user.username
+  const canSeePricing = useMemo(() => {
+    return isUserAllowedToSeePrice(user.username());
+  }, [user.username]);
   const settings = useGlobalSettingsState();
 
   const stockExpiryEnabled = useMemo(
@@ -520,14 +528,15 @@ export function StockItemTable({
     [settings]
   );
 
-  const tableColumns = useMemo(
-    () =>
-      stockItemTableColumns({
-        showLocation: showLocation ?? true,
-        showPricing: showPricing ?? true
-      }),
-    [showLocation, showPricing]
-  );
+const tableColumns = useMemo(
+  () =>
+    stockItemTableColumns({
+      showLocation: showLocation ?? true,
+      showPricing: (showPricing ?? true) && canSeePricing
+    }),
+  [showLocation, showPricing, canSeePricing]
+);
+
 
   const tableFilters: TableFilter[] = useMemo(
     () =>
@@ -547,20 +556,20 @@ export function StockItemTable({
       }
     };
   }, [table.selectedRecords, table.refreshTable]);
-  
-    var parentId = null;
-    const newLocation = useCreateApiFormModal({
-      url: ApiEndpoints.stock_location_list,
-      title: t`Add Stock Location`,
-      fields: stockLocationFields(),
-      focus: 'name',
-      initialData: {
-        parent: parentId
-      },
-      follow: true,
-      modelType: ModelType.stocklocation,
-      table: table
-    });
+
+  var parentId = null;
+  const newLocation = useCreateApiFormModal({
+    url: ApiEndpoints.stock_location_list,
+    title: t`Add Stock Location`,
+    fields: stockLocationFields(),
+    focus: 'name',
+    initialData: {
+      parent: parentId
+    },
+    follow: true,
+    modelType: ModelType.stocklocation,
+    table: table
+  });
 
   const newStockItemFields = useStockFields({
     create: true,

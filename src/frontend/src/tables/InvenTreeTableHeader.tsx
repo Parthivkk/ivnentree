@@ -32,7 +32,7 @@ import { TableColumnSelect } from './ColumnSelect';
 import { FilterSelectDrawer } from './FilterSelectDrawer';
 import type { InvenTreeTableProps } from './InvenTreeTable';
 import { TableSearchInput } from './Search';
-
+import { AdvancedTableSearch } from './AdvancedTableSearch';
 /**
  * Render a composite header for an InvenTree table
  */
@@ -207,10 +207,26 @@ export default function InvenTreeTableHeader({
         <Space />
         <Group justify='right' gap={5} wrap='nowrap'>
           {tableProps.enableSearch && (
-            <TableSearchInput
-              disabled={hasCustomSearch}
-              searchCallback={(term: string) => tableState.setSearchTerm(term)}
-            />
+            tableProps.enableAdvancedSearch ? (
+              <AdvancedTableSearch
+                disabled={hasCustomSearch}
+                searchCallback={(term: string, field: string) => {
+                  tableState.setSearchTerm(term);
+                  tableState.setSearchField(field);
+                }}
+                searchFields={tableProps.searchFields}
+                defaultField={tableState.searchField || 'all'}
+                setPage={tableState.setPage}  // Pass setPage here
+              />
+
+            
+
+            ) : (
+              <TableSearchInput
+                disabled={hasCustomSearch}
+                searchCallback={(term: string) => tableState.setSearchTerm(term)}
+              />
+            )
           )}
           {tableProps.enableRefresh && (
             <ActionIcon variant='transparent' aria-label='table-refresh'>

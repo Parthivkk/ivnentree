@@ -224,6 +224,9 @@ class LabelPrint(GenericAPIView):
             'include_description': request.data.get('include_description', False),
             'include_stock_location': request.data.get('include_stock_location', False),
             'include_quantity': request.data.get('include_quantity', False),
+            # ✅ ADD THIS LINE
+            'include_substitute_parts': request.data.get('include_substitute_parts', False),
+
         }
         
         plugin_options = plugin_serializer.data if plugin_serializer else {}

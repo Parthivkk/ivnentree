@@ -216,7 +216,15 @@ export function RenderInlineModel({
         ) : (
           <Text size='sm'>{primaryText}</Text>
         )}
-        {showSecondary && secondary && <Text size='xs'>{secondaryText}</Text>}
+        {/* {showSecondary && secondary && <Text size='xs'>{secondaryText}</Text>} */}
+        {showSecondary && secondary && (
+            <Text
+              size='xs'
+              style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}
+            >
+              {secondary}
+            </Text>
+          )}
       </Group>
       {suffix && (
         <>

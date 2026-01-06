@@ -361,3 +361,18 @@ export function StockLocationFilter(): TableFilter {
     modelRenderer: (instance: any) => instance.name
   };
 }
+
+export function PartFilter(): TableFilter {
+  return {
+    name: 'part',
+    label: t`Part`,
+    description: t`Filter sales orders by part`,
+    type: 'api',
+    apiUrl: apiUrl(ApiEndpoints.part_list),
+    model: ModelType.part,
+
+    // ✅ THIS IS THE FIX
+    modelRenderer: (instance: any) =>
+      instance.name
+    };
+}

@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { Accordion, Grid, Skeleton, Stack, Tooltip } from '@mantine/core';
+import { Accordion, Grid, Skeleton, Stack, Tooltip , Text} from '@mantine/core';
 import { IconInfoCircle, IconList, IconPackages } from '@tabler/icons-react';
 import { type ReactNode, useMemo, useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
@@ -34,6 +34,7 @@ import NotesPanel from '../../components/panels/NotesPanel';
 import type { PanelType } from '../../components/panels/Panel';
 import { PanelGroup } from '../../components/panels/PanelGroup';
 import { StatusRenderer } from '../../components/render/StatusRenderer';
+import { RenderAddress } from '../../components/render/Company'
 import { formatCurrency } from '../../defaults/formatters';
 import { usePurchaseOrderFields } from '../../forms/PurchaseOrderForms';
 import {
@@ -86,12 +87,14 @@ const useExchangeRates = (baseCurrency: string | undefined) => {
 };
 
 // Component to display the tooltip with INR conversion
-const CurrencyWithTooltip = ({ 
+export const CurrencyWithTooltip = ({ 
   value, 
-  currency 
+  currency,
+  exchangeRate,   // 👈 add this
 }: { 
   value: number | undefined; 
   currency: string | undefined;
+  exchangeRate?: number; // 👈 optional
 }) => {
   // Use the base currency for the API call
   const { rates, loading, error } = useExchangeRates(currency);
@@ -104,6 +107,9 @@ const CurrencyWithTooltip = ({
     // If already INR, no conversion needed
     if (currency === 'INR') return value;
     
+    if (exchangeRate) {
+      return value * exchangeRate; // 👈 now safe to use
+    }
     // If we have rates and the target currency (INR) is available
     if (rates && rates.INR) {
       return value * rates.INR;
@@ -287,25 +293,40 @@ export default function PurchaseOrderDetail() {
           return (
             <CurrencyWithTooltip 
               value={order?.total_price} 
-              currency={currency} 
+              currency={currency}
+              exchangeRate={order?.exchange_rate} // 👈 here 
             />
           );
         }
       },
       {
         type: 'text',
-        name: 'shipment',
+        name: 'shipping_charge',
+        icon: 'currency',
         label: t`Shipping Charge`,
+        hidden: !order?.shipping_charge || order?.shipping_charge === 0,
         value_formatter: () => {
+          const currency = order?.order_currency || order?.supplier_detail?.currency;
+
           return (
             <CurrencyWithTooltip 
               value={order?.shipping_charge} 
-              currency={orderCurrency} 
+              currency={currency}
+              exchangeRate={order?.exchange_rate}
             />
           );
         }
+      },
+      {
+        type: 'text',
+        name: 'tracking_number',
+        icon: 'allocated_to_sales_orders',
+        label: t`Tracking Number`,
+        hidden: !order.tracking_number,
+        copy: true
       }
     ];
+
 
     const bl: DetailsField[] = [
       {
@@ -315,6 +336,18 @@ export default function PurchaseOrderDetail() {
         label: t`Link`,
         copy: true,
         hidden: !order.link
+      },
+      {
+        type: 'text',
+        name: 'address',
+        label: t`Shipping Address`,
+        icon: 'address',
+        value_formatter: () =>
+          order.address_detail ? (
+            <RenderAddress instance={order.address_detail} />
+          ) : (
+            <Text size='sm' c='red'>{t`Not specified`}</Text>
+          )
       },
       {
         type: 'text',

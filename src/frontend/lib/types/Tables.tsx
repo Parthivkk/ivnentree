@@ -55,6 +55,8 @@ export type TableState = {
   searchTerm: string;
   setSearchTerm: (term: string) => void;
   recordCount: number;
+  searchField: string; // ← ADD THIS LINE
+  setSearchField: (field: string) => void; // ← ADD THIS LINE
   setRecordCount: (count: number) => void;
   page: number;
   setPage: (page: number) => void;

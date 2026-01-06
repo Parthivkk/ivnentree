@@ -99,6 +99,10 @@ class BuildSerializer(
             'responsible_detail',
             'priority',
             'level',
+            'consumed_cost',
+            'allocated_cost',
+            'total_cost',
+
         ]
 
         read_only_fields = [
@@ -147,6 +151,10 @@ class BuildSerializer(
         source='project_code', many=False, read_only=True, allow_null=True
     )
 
+    consumed_cost = serializers.SerializerMethodField(read_only=True)
+    allocated_cost = serializers.SerializerMethodField(read_only=True)
+    total_cost = serializers.SerializerMethodField(read_only=True)
+
     @staticmethod
     def annotate_queryset(queryset):
         """Add custom annotations to the BuildSerializer queryset, performing database queries as efficiently as possible.
@@ -188,6 +196,126 @@ class BuildSerializer(
 
         return reference
 
+    from decimal import Decimal, ROUND_HALF_UP
+    from django.apps import apps
+    from common.settings import get_global_setting
+
+
+    def _get_rates(self):
+        from django.apps import apps
+        from decimal import Decimal
+
+        Rate = apps.get_model('exchange', 'Rate')
+        return {
+            r.currency: Decimal(str(r.value))
+            for r in Rate.objects.all()
+        }
+
+    def _get_base_currency(self):
+        from common.settings import get_global_setting
+
+        return get_global_setting(
+            'INVENTREE_DEFAULT_CURRENCY',
+            backup_value='USD'
+        )
+        
+    def get_consumed_cost(self, obj):
+        from stock.models import StockItemTracking
+        from decimal import Decimal, ROUND_HALF_UP
+
+        rates = self._get_rates()
+        base = self._get_base_currency()
+
+        total = Decimal('0')
+
+        records = (
+            StockItemTracking.objects
+            .filter(
+                deltas__buildorder=obj.pk,           # version-safe
+                item__purchase_price__isnull=False
+            )
+            .select_related('item')
+        )
+
+        for r in records:
+            price = r.item.purchase_price
+
+            # ✅ Quantity is stored in deltas
+            qty = Decimal(str(r.deltas.get('quantity', 0)))
+            qty = abs(qty)
+
+            if qty == 0:
+                continue
+
+            line_total = price.amount * qty
+
+            total += self._convert_to_base(
+                line_total,
+                price.currency.code,
+                rates,
+                base
+            )
+
+        return {
+            'value': total.quantize(Decimal('0.01'), ROUND_HALF_UP),
+            'currency': base
+        }
+
+    def get_allocated_cost(self, obj):
+        from build.models import BuildItem
+        from decimal import Decimal, ROUND_HALF_UP
+
+        rates = self._get_rates()
+        base = self._get_base_currency()
+
+        total = Decimal('0')
+
+        allocations = (
+            BuildItem.objects
+            .filter(
+                build_line__build=obj,
+                stock_item__purchase_price__isnull=False
+            )
+            .select_related('stock_item')
+        )
+
+        for alloc in allocations:
+            price = alloc.stock_item.purchase_price
+            line_total = price.amount * alloc.quantity
+
+            total += self._convert_to_base(
+                line_total,
+                price.currency.code,
+                rates,
+                base
+            )
+
+        return {
+            'value': total.quantize(Decimal('0.01'), ROUND_HALF_UP),
+            'currency': base
+        }
+
+    def get_total_cost(self, obj):
+        from decimal import Decimal, ROUND_HALF_UP
+
+        consumed = self.get_consumed_cost(obj)['value']
+        allocated = self.get_allocated_cost(obj)['value']
+
+        return {
+            'value': (consumed + allocated).quantize(Decimal('0.01'), ROUND_HALF_UP),
+            'currency': self._get_base_currency()
+        }
+
+    def _convert_to_base(self, amount, currency, rates, base):
+        if currency == base:
+            return amount
+
+        rate = rates.get(currency)
+        if not rate:
+            return amount  # safer than zero
+
+        # InvenTree exchange rate = currency per USD
+        return amount / rate
 
 class BuildOutputSerializer(serializers.Serializer):
     """Serializer for a "BuildOutput".

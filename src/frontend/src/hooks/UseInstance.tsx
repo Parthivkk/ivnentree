@@ -83,7 +83,7 @@ export function useInstance<T = any>({
 
       return api
         .get(url, {
-          timeout: 10000,
+          timeout: 100000,
           params: params
         })
         .then((response) => {

@@ -737,12 +737,45 @@ class LabelTemplate(TemplateUploadMixin, ReportTemplateBase):
             'include_description': options.get('include_description', False),
             'include_stock_location': options.get('include_stock_location', False),
             'include_quantity': options.get('include_quantity', False),
+            # ✅ ADD THIS
+            'include_substitute_parts': options.get('include_substitute_parts', False),
+
         }
         
         print(f"Final label context: {label_context}")
         
         context = {**base_context, **label_context}
+        
+        from part.models import BomItemSubstitute
 
+        if context.get('include_substitute_parts'):
+            substitutes_qs = (
+                BomItemSubstitute.objects
+                .filter(bom_item__sub_part=instance)
+                .select_related('part')
+            )
+
+            # ✅ Deduplicate by substitute part ID
+            seen = set()
+            unique_substitutes = []
+
+            for s in substitutes_qs:
+                if s.part_id not in seen:
+                    seen.add(s.part_id)
+                    unique_substitutes.append(s.part)
+
+            context['substitute_parts'] = [
+                {
+                    'name': part.name,
+                    'ipn': part.IPN,
+                }
+                for part in unique_substitutes
+            ]
+        else:
+            context['substitute_parts'] = []
+
+        from django.templatetags.static import static
+        context["logo_url"] = f"{context['base_url']}{static('img/Vicharak_logo.png')}"
         if kwargs.pop('insert_page_style', True):
             context['page_style'] = self.generate_page_style()
 
@@ -754,6 +787,52 @@ class LabelTemplate(TemplateUploadMixin, ReportTemplateBase):
                 plugin.add_label_context(self, instance, request, context)
             except Exception:
                 InvenTree.exceptions.log_error('add_label_context', plugin=plugin.slug)
+        print("=" * 80)
+        print("DEBUG: FINAL LABEL CONTEXT")
+        print("Context keys:", context.keys())
+        print("Has 'part':", 'part' in context)
+        if 'part' in context:
+            part = context['part']
+            print("Part PK:", part.pk)
+            print("Part name:", part.name)
+            print("Part default_location:", part.default_location)
+            print("Part default_location.name:",
+                getattr(part.default_location, 'name', None))
+            print("Stock items count:", part.stock_items.count())
+            if part.stock_items.exists():
+                si = part.stock_items.first()
+                print("First stock item location:", si.location)
+                print("First stock item location name:",
+                    getattr(si.location, 'name', None))
+        print("=" * 80)
+        print("=" * 80)
+        print("DEBUG: STOCK QUANTITY PER LOCATION")
+        total_qty = sum(si.quantity for si in part.stock_items.all())
+
+        # Remove trailing zeros and decimal point if not needed
+        if total_qty == int(total_qty):
+            total_qty = int(total_qty)
+        else:
+            total_qty = float(total_qty)
+
+        context["total_quantity"] = total_qty
+
+
+        from collections import defaultdict
+
+        location_qty = defaultdict(int)
+
+        for si in part.stock_items.all():
+            if si.location:
+                location_qty[si.location.name] += si.quantity
+
+        if not location_qty:
+            print("No stock items with location")
+        else:
+            for loc_name, qty in location_qty.items():
+                print(f"Location: {loc_name} | Quantity: {qty}")
+
+        print("=" * 80)
 
         return context
 

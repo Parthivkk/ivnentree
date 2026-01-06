@@ -29,7 +29,8 @@ import {
   IconVersions,
   IconFileText,
   IconFolder,
-  IconChecklist
+  IconChecklist,
+  IconFileInvoice
 } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useMemo, useState } from 'react';
@@ -107,6 +108,8 @@ import PartSupplierDetail from './PartSupplierDetail';
 import HtmlViewerPanel from '../../tables/part/HtmlViewerPanel';
 import PartProjectsTable from '../../tables/part/PartProjectsTable';
 import ComponentVerificationChecklist from '../../tables/part/ComponentVerificationChecklist';
+import PartOrderSummary from "./PartSalesSummary";
+
 /**
  * Detail view for a single Part instance
  */
@@ -626,6 +629,18 @@ export default function PartDetail() {
           <PartSupplierDetail partId={part.pk} />
         ) : (
           <Skeleton />
+        )
+      },
+      {
+        name: 'order_summary',
+        label: t`Order Summary`,
+        icon: <IconFileInvoice />,
+        content: (
+          <PartOrderSummary
+            partId={part.pk}
+            saleable={part.salable}
+            purchaseable={part.purchaseable}
+          />
         )
       },
       {

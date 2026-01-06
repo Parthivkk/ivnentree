@@ -595,6 +595,31 @@ class DataImportRow(models.Model):
             field_type = field_def.get('type', None)
 
             value = self.row_data.get(col, None)
+            print(f"[IMPORT] Raw value for field '{field}': {value}")
+        # --- Custom BOM Component Resolver ---
+            if field == "sub_part" and value:
+                print(f"[IMPORT] Resolving sub_part: '{value}'")
+
+                try:
+                    int(value)
+                    print("[IMPORT] sub_part is numeric, assuming PK")
+                except Exception:
+                    from part.models import Part
+
+                    part = (
+                        Part.objects.filter(name=value).first()
+                        or Part.objects.filter(IPN=value).first()
+                        or Part.objects.filter(MPN=value).first()
+                        or Part.objects.filter(name__iexact=value).first()
+                    )
+
+                    if part:
+                        print(f"[IMPORT] Matched sub_part '{value}' → ID {part.pk}")
+                        value = part.pk
+                    else:
+                        print(f"[IMPORT][ERROR] Component '{value}' NOT FOUND")
+                        value = None   # <-- IMPORTANT (see fix below)
+
 
             if field_type == 'boolean':
                 value = InvenTree.helpers.str2bool(value)
@@ -608,6 +633,7 @@ class DataImportRow(models.Model):
             data[field] = value
 
         self.data = data
+        print(f"[IMPORT] Final extracted data: {data}")
 
         if commit:
             self.save()
@@ -667,6 +693,7 @@ class DataImportRow(models.Model):
         try:
             result = serializer.is_valid(raise_exception=True)
         except (DjangoValidationError, DRFValidationError) as e:
+            print(f"[IMPORT][VALIDATION ERROR] Row {self.row_index}: {e.detail}")
             self.errors = e.detail
 
         if result:

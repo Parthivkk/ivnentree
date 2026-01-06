@@ -11,7 +11,7 @@ import re
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Optional, cast
-
+from django.db.models import Max
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
@@ -511,7 +511,22 @@ class Project(InvenTreeTree):
         # Delete this project
         super(InvenTreeTree, self).delete(*args, **kwargs)  # call direct base to skip ITEM_PARENT_KEY update
         print(f"Project {self.pk} deleted successfully!")
-        
+  
+def get_next_part_number():
+    max_part = (
+    Part.objects
+    .select_for_update()   # locks rows and prevents race conditions
+    .filter(name__regex=r'^V\d{6}$')
+    .aggregate(Max('name'))
+)['name__max']
+
+    if max_part:
+        current_number = int(max_part[1:])
+        next_number = current_number + 1
+    else:
+        next_number = 1
+    return f'V{next_number:06}'
+      
 @cleanup.ignore
 class Part(
     InvenTree.models.InvenTreeAttachmentMixin,
@@ -633,44 +648,198 @@ class Part(
 
         super().delete()
 
-    def save(self, *args, **kwargs):
-        """Overrides the save function for the Part model.
+    import re
+    from django.db import transaction
+    from django.core.exceptions import ValidationError
+    from django.db.models import Max
 
-        If the part image has been updated, then check if the "old" (previous) image is still used by another part.
-        If not, it is considered "orphaned" and will be deleted.
+    # Add these helper methods to the Part class
+
+    def _get_next_available_part_number(self, base_name=None):
         """
-        _new = False
-        if self.pk:
-            try:
-                previous = Part.objects.get(pk=self.pk)
-
-                # Image has been changed
-                if previous.image is not None and self.image != previous.image:
-                    # Are there any (other) parts which reference the image?
-                    n_refs = (
-                        Part.objects.filter(image=previous.image)
-                        .exclude(pk=self.pk)
-                        .count()
-                    )
-
-                    if n_refs == 0:
-                        logger.info("Deleting unused image file '%s'", previous.image)
-                        previous.image.delete(save=False)
-            except Part.DoesNotExist:
-                pass
+        Get the next available part number.
+        If base_name is provided, finds next number after that.
+        Otherwise, finds the highest existing number and increments.
+        """
+        if base_name and re.match(r'^V\d{6}$', base_name):
+            # Start from the provided base name
+            current_number = int(base_name[1:])
         else:
-            _new = True
+            # Find the highest existing part number
+            max_part = Part.objects.filter(
+                name__regex=r'^V\d{6}$'
+            ).aggregate(Max('name'))['name__max']
+            
+            if max_part:
+                current_number = int(max_part[1:])
+            else:
+                # No existing parts, start from 0
+                current_number = 0
+        
+        # Find the next available number
+        next_number = current_number + 1
+        max_attempts = 1000  # Prevent infinite loop
+        
+        for _ in range(max_attempts):
+            candidate = f'V{next_number:06}'
+            
+            # Check if this combination is unique
+            if not self._is_duplicate(candidate):
+                print(f"Auto-assigned part number: {candidate}")
+                return candidate
+            
+            next_number += 1
+        
+        # Fallback: should rarely happen
+        raise ValidationError(
+            "Unable to generate unique part number after 1000 attempts"
+        )
 
-        self.full_clean()
 
-        try:
-            super().save(*args, **kwargs)
-        except InvalidMove:
-            raise ValidationError({'variant_of': _('Invalid choice for parent part')})
+    def _ensure_unique_part_number(self, requested_name):
+        """
+        Ensure the part number is unique. If duplicate, find next available.
+        """
+        # Check if the requested name would create a duplicate
+        if not self._is_duplicate(requested_name):
+            return requested_name
+        
+        # Duplicate detected - find next available
+        print(f"Duplicate detected for {requested_name} (IPN='{self.IPN}', revision='{self.revision}')")
+        next_name = self._get_next_available_part_number(requested_name)
+        print(f"Auto-incremented to: {next_name}")
+        return next_name
 
-        if _new:
-            # Only run if the check was not run previously (due to not existing in the database)
+
+    def _is_duplicate(self, part_name):
+        """
+        Check if the given part_name would create a duplicate based on
+        the unique constraint: (name, IPN, revision)
+        """
+        # Normalize None to empty string to match Django's behavior
+        ipn_value = self.IPN if self.IPN else ''
+        revision_value = self.revision if self.revision else ''
+        
+        duplicate_query = Part.objects.filter(
+            name=part_name,
+            IPN=ipn_value,
+            revision=revision_value
+        )
+        
+        if self.pk:
+            duplicate_query = duplicate_query.exclude(pk=self.pk)
+        
+        return duplicate_query.exists()
+
+
+    # STEP 3: REPLACE your save() method with this:
+    from django.db import transaction, IntegrityError
+
+    def save(self, *args, **kwargs):
+        if not self.pk:
+            for attempt in range(10):
+                try:
+                    with transaction.atomic():
+                        # Determine unique part number inside locked transaction
+                        if not self.name or self.name.strip() == "":
+                            self.name = self._get_next_available_part_number()
+                        else:
+                            self.name = self._ensure_unique_part_number(self.name)
+
+                        self.full_clean()
+                        return super().save(*args, **kwargs)
+
+                except IntegrityError:
+                    # Collision detected — retry with next available part number
+                    self.name = self._get_next_available_part_number()
+
+            raise ValidationError("Failed to generate unique part number after retries")
+
+        # Existing object — normal save
+        return super().save(*args, **kwargs)
+
+
+    # REPLACE the clean() method with this:
+    def clean(self):
+        """
+        Perform cleaning operations for the Part model.
+        
+        Handle auto-incrementing part numbers BEFORE validation.
+        """
+        # AUTO-INCREMENT LOGIC - Must happen BEFORE other validations
+        if not self.pk:  # Only for new parts
+            if not self.name:
+                # No name provided - get next available
+                self.name = self._get_next_available_part_number()
+            else:
+                # Name provided - ensure it's unique, auto-increment if needed
+                original_name = self.name
+                self.name = self._ensure_unique_part_number(self.name)
+                if self.name != original_name:
+                    print(f"Part name changed from {original_name} to {self.name} to avoid duplicate")
+        
+        # Now continue with normal validation
+        if self.category is not None and self.category.structural:
+            raise ValidationError({
+                'category': _('Parts cannot be assigned to structural part categories!')
+            })
+
+        # Check the 'revision' and 'revision_of' fields
+        self.validate_revision()
+
+        super().clean()
+
+        # Strip IPN field
+        if type(self.IPN) is str:
+            self.IPN = self.IPN.strip()
+
+        # Run custom validation for the IPN field
+        self.validate_ipn()
+
+        # Run custom validation for the name field
+        self.validate_name()
+
+        if self.pk:
+            # Only run if the part already exists in the database
             self.ensure_trackable()
+
+
+    # REPLACE the validate_unique() method with this:
+    def validate_unique(self, exclude=None):
+        """
+        Validate that this Part instance is 'unique'.
+        
+        NOTE: Auto-incrementing is now handled in save() before this is called.
+        """
+        super().validate_unique(exclude)
+        
+        # User can decide whether duplicate IPN (Internal Part Number) values are allowed
+        allow_duplicate_ipn = get_global_setting('PART_ALLOW_DUPLICATE_IPN')
+
+        # Raise an error if an IPN is set, and it is a duplicate
+        if self.IPN and not allow_duplicate_ipn:
+            parts = Part.objects.filter(IPN__iexact=self.IPN)
+            parts = parts.exclude(pk=self.pk)
+
+            if parts.exists():
+                raise ValidationError({
+                    'IPN': _('Duplicate IPN not allowed in part settings')
+                })
+
+        if (
+            self.revision_of
+            and self.revision
+            and (
+                Part.objects.exclude(pk=self.pk)
+                .filter(revision_of=self.revision_of, revision=self.revision)
+                .exists()
+            )
+        ):
+            raise ValidationError(_('Duplicate part revision already exists.'))
+
+    # CRITICAL: Do NOT check for (name, IPN, revision) duplicates here!
+    # The clean() method already handled auto-incrementing to avoid duplicates.
+    # If we check here, we'll throw an error before clean() has a chance to fix it.
 
     def __str__(self):
         """Return a string representation of the Part (for use in the admin interface)."""
@@ -773,33 +942,38 @@ class Part(
                 log_error('validate_part_name', plugin=plugin.slug)
 
     def validate_ipn(self, raise_error=True):
-        """Ensure that the IPN (internal part number) is valid for this Part".
+        """Ensure that the IPN (internal part number) is valid for this Part.
 
-        - Validation is handled by custom plugins
-        - By default, no validation checks are performed
+        - Validation checks if the IPN is uppercase and follows a defined pattern (if any).
         """
-        from plugin import PluginMixinEnum, registry
-
-        for plugin in registry.with_mixin(PluginMixinEnum.VALIDATION):
+        from plugin.registry import registry
+        from django.core.exceptions import ValidationError
+        # Skip validation if the IPN is empty
+        if not self.IPN:
+            return
+        # Check for custom plugin validation first
+        for plugin in registry.with_mixin('validation'):
             try:
                 result = plugin.validate_part_ipn(self.IPN, self)
-
                 if result:
-                    # A "true" result force skips any subsequent checks
+                    # Skip further checks if a plugin validation passed
                     break
             except ValidationError as exc:
                 if raise_error:
                     raise ValidationError({'IPN': exc.message})
-            except Exception:
-                log_error('validate_part_ipn', plugin=plugin.slug)
 
-        # If we get to here, none of the plugins have raised an error
-        pattern = get_global_setting('PART_IPN_REGEX', '', create=False).strip()
+        # Ensure that the IPN is in uppercase
+        # if self.IPN and any(char.islower() for char in self.IPN):
+        #     raise ValidationError({'IPN': _('IPN must be in uppercase.')})
+
+        # Check if a pattern is defined and match it
+        pattern = common.models.InvenTreeSetting.get_setting(
+            'PART_IPN_REGEX', '', create=False
+        ).strip()
 
         if pattern:
             match = re.search(pattern, self.IPN)
-
-            if match is None:
+            if not match:
                 raise ValidationError(_(f'IPN must match regex pattern {pattern}'))
 
     def validate_revision(self):
@@ -1058,86 +1232,7 @@ class Part(
             return helpers.getMediaUrl(self.image.thumbnail.url)
         return helpers.getBlankThumbnail()
 
-    def validate_unique(self, exclude=None):
-        """Validate that this Part instance is 'unique'.
-
-        Uniqueness is checked across the following (case insensitive) fields:
-        - Name
-        - IPN
-        - Revision
-
-        e.g. there can exist multiple parts with the same name, but only if
-        they have a different revision or internal part number.
-        """
-        super().validate_unique(exclude)
-
-        # User can decide whether duplicate IPN (Internal Part Number) values are allowed
-        allow_duplicate_ipn = get_global_setting('PART_ALLOW_DUPLICATE_IPN')
-
-        # Raise an error if an IPN is set, and it is a duplicate
-        if self.IPN and not allow_duplicate_ipn:
-            parts = Part.objects.filter(IPN__iexact=self.IPN)
-            parts = parts.exclude(pk=self.pk)
-
-            if parts.exists():
-                raise ValidationError({
-                    'IPN': _('Duplicate IPN not allowed in part settings')
-                })
-
-        if (
-            self.revision_of
-            and self.revision
-            and (
-                Part.objects.exclude(pk=self.pk)
-                .filter(revision_of=self.revision_of, revision=self.revision)
-                .exists()
-            )
-        ):
-            raise ValidationError(_('Duplicate part revision already exists.'))
-
-        # Ensure unique across (Name, revision, IPN) (as specified)
-        if (self.revision or self.IPN) and (
-            Part.objects.exclude(pk=self.pk)
-            .filter(name=self.name, revision=self.revision, IPN=self.IPN)
-            .exists()
-        ):
-            raise ValidationError(
-                _('Part with this Name, IPN and Revision already exists.')
-            )
-
-    def clean(self):
-        """Perform cleaning operations for the Part model.
-
-        - Check if the PartCategory is not structural
-
-        - Update trackable status:
-            If this part is trackable, and it is used in the BOM
-            for a parent part which is *not* trackable,
-            then we will force the parent part to be trackable.
-        """
-        if self.category is not None and self.category.structural:
-            raise ValidationError({
-                'category': _('Parts cannot be assigned to structural part categories!')
-            })
-
-        # Check the 'revision' and 'revision_of' fields
-        self.validate_revision()
-
-        super().clean()
-
-        # Strip IPN field
-        if type(self.IPN) is str:
-            self.IPN = self.IPN.strip()
-
-        # Run custom validation for the IPN field
-        self.validate_ipn()
-
-        # Run custom validation for the name field
-        self.validate_name()
-
-        if self.pk:
-            # Only run if the part already exists in the database
-            self.ensure_trackable()
+    
 
     def ensure_trackable(self):
         """Ensure that trackable is set correctly downline."""
@@ -1149,8 +1244,11 @@ class Part(
                     part.save()
 
     name = models.CharField(
-        max_length=100, blank=False, help_text=_('Part name'), verbose_name=_('Name')
-    )
+       max_length=100, 
+       blank=True,  # Changed from default=get_next_part_number
+       help_text=_('Part number'), 
+       verbose_name=_('Number'),
+   )
 
     is_template = models.BooleanField(
         default=part_settings.part_template_default,
@@ -4813,7 +4911,6 @@ def update_pricing_after_delete(sender, instance, **kwargs):
         if instance.part:
             instance.part.schedule_pricing_update(create=False)
 
-
 class BomItemSubstitute(InvenTree.models.InvenTreeMetadataModel):
     """A BomItemSubstitute provides a specification for alternative parts, which can be used in a bill of materials.
 
@@ -4871,6 +4968,50 @@ class BomItemSubstitute(InvenTree.models.InvenTreeMetadataModel):
         limit_choices_to={'component': True},
     )
 
+from django.db import models
+from django.contrib.auth import get_user_model
+from part.models import Part, BomItem
+
+User = get_user_model()
+
+
+class BomEditSession(models.Model):
+    """
+    Stores user-specific editable BOM session values.
+    Does NOT affect the real BOM.
+    """
+
+    part = models.ForeignKey(Part, on_delete=models.CASCADE, related_name="edit_sessions")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="bom_edit_sessions")
+
+    assembly_quantity = models.FloatField(default=1)
+    assembly_cost = models.FloatField(default=0)
+    additional_cost = models.FloatField(default=0)
+    exchange_rate = models.FloatField(default=83.0)
+
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("part", "user")
+
+    def __str__(self):
+        return f"Edit Session for {self.part.name} by {self.user.username}"
+
+
+class BomItemEdit(models.Model):
+    """
+    Stores edited values per BOM item (quantity, unit cost, etc.)
+    """
+
+    session = models.ForeignKey(BomEditSession, on_delete=models.CASCADE, related_name="items")
+    bom_item = models.ForeignKey(BomItem, on_delete=models.CASCADE)
+
+    editable_qty = models.FloatField(default=0)
+    editable_unit_price = models.FloatField(default=0)
+    editable_total_price = models.FloatField(default=0)
+
+    class Meta:
+        unique_together = ("session", "bom_item")
 
 class PartRelated(InvenTree.models.InvenTreeMetadataModel):
     """Store and handle related parts (eg. mating connector, crimps, etc.)."""

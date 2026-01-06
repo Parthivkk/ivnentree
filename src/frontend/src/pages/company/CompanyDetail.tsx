@@ -320,16 +320,19 @@ export default function CompanyDetail(props: Readonly<CompanyDetailProps>) {
         tooltip={t`Company Actions`}
         actions={[
           EditItemAction({
-            hidden: !user.hasChangeRole(UserRoles.purchase_order),
+            hidden:
+              !user.hasChangeRole(UserRoles.purchase_order) &&
+              !user.hasChangeRole(UserRoles.sales_order),
+
             onClick: () => editCompany.open()
           }),
           DeleteItemAction({
-            hidden: !user.hasDeleteRole(UserRoles.purchase_order),
+            hidden: !user.hasDeleteRole(UserRoles.purchase_order) &&
+              !user.hasDeleteRole(UserRoles.sales_order),
             onClick: () => deleteCompany.open()
           })
         ]}
-      />
-    ];
+      />    ];
   }, [id, company, user]);
 
   const badges: ReactNode[] = useMemo(() => {

@@ -1642,6 +1642,56 @@ class StockTrackingList(DataExportViewMixin, ListAPI):
     search_fields = ['notes']
 
 
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from .models import StockItem
+from part.models import PartPricing, BomItem, PartCategory
+from part.serializers import PartPricingSerializer
+
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def update_parent_bom_cost(part):
+    """Recalculate cost rollup for all parent parts that use this part."""
+    parent_bom_items = BomItem.objects.filter(sub_part=part)
+
+    for item in parent_bom_items:
+        parent = item.part
+
+        # Update BOM item cost
+        if hasattr(item, "update_pricing"):
+            item.update_pricing()
+
+        # Update parent's pricing
+        if hasattr(parent.pricing, "update_pricing"):
+            parent.pricing.update_pricing()
+
+        # Log
+        logger.info(f"Updated parent BOM cost for Part {parent.id}")
+
+        # Recursively update further parents
+        update_parent_bom_cost(parent)
+
+
+@receiver(post_save, sender=StockItem)
+def refresh_part_pricing(sender, instance, created, **kwargs):
+    if created:
+        return
+
+    try:
+        part = instance.part
+
+        # Update this part's pricing
+        part.pricing.update_pricing()
+
+        # Update all parent BOMs recursively
+        update_parent_bom_cost(part)
+
+    except Exception as e:
+        logger.error(f"Error while updating pricing for StockItem {instance.id}: {e}")
+            
 stock_api_urls = [
     path(
         'location/',

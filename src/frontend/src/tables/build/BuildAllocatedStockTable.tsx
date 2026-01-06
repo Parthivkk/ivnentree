@@ -24,6 +24,7 @@ import {
 import { StockLocationFilter } from '../Filter';
 import { InvenTreeTable } from '../InvenTreeTable';
 import { type RowAction, RowDeleteAction, RowEditAction } from '../RowActions';
+import { formatCurrency, formatPriceRange } from '../../defaults/formatters';
 
 /**
  * Render a table of allocated stock for a build.
@@ -142,6 +143,34 @@ export default function BuildAllocatedStockTable({
         sortable: true,
         switchable: false
       },
+      {
+        accessor: 'stock_item_detail.purchase_price',
+        title: t`Unit Price`,
+        sortable: true,
+        render: (record: any) =>
+          formatPriceRange(
+            record?.stock_item_detail?.purchase_price,
+            record?.stock_item_detail?.purchase_price_min,
+            record?.stock_item_detail?.purchase_price_max
+          )
+      },
+      {
+      accessor: 'total_price',
+      title: t`Total Price`,
+      sortable: false,
+      render: (record: any) => {
+        const min_price =
+          record.stock_item_detail.purchase_price || record.part_detail?.pricing_min;
+        const max_price =
+          record.stock_item_detail.purchase_price || record.part_detail?.pricing_max;
+        const currency = record.stock_item_detail.purchase_price_currency || undefined;
+
+        return formatPriceRange(min_price, max_price, {
+          currency: currency,
+          multiplier: record.quantity
+        });
+      }
+    },
       LocationColumn({
         accessor: 'location_detail',
         switchable: true,

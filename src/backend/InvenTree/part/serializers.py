@@ -363,6 +363,7 @@ class PartBriefSerializer(InvenTree.serializers.InvenTreeModelSerializer):
             'units',
             'pricing_min',
             'pricing_max',
+            'MPN',  # ✅ Add this line
         ]
 
         read_only_fields = ['barcode_hash']
@@ -1114,21 +1115,47 @@ class PartSerializer(
         return img
 
     @transaction.atomic
+  
     def create(self, validated_data):
         """Custom method for creating a new Part instance using this serializer."""
+
+        # ----------------------------------------
+        # 1. Remove serializer-only fields FIRST
+        # ----------------------------------------
         duplicate = validated_data.pop('duplicate', None)
         initial_stock = validated_data.pop('initial_stock', None)
         initial_supplier = validated_data.pop('initial_supplier', None)
         copy_category_parameters = validated_data.pop('copy_category_parameters', False)
 
+        # ----------------------------------------
+        # 2. Generate unique part name BEFORE DB insert
+        # ----------------------------------------
+        requested_name = validated_data.get("name", "")
+        requested_name = requested_name.strip() if requested_name else ""
+
+        # temporary unsaved part for name/validation logic
+        tmp_part = Part(**validated_data)
+
+        if not requested_name:
+            validated_data["name"] = tmp_part._get_next_available_part_number()
+        else:
+            validated_data["name"] = tmp_part._ensure_unique_part_number(requested_name)
+
+        # ----------------------------------------
+        # 3. Safe to insert into DB now
+        # ----------------------------------------
         instance = super().create(validated_data)
 
-        # Save user information
+        # ----------------------------------------
+        # 4. Store user creation info
+        # ----------------------------------------
         if request := self.context.get('request'):
             instance.creation_user = request.user
             instance.save()
 
-        # Copy data from original Part
+        # ----------------------------------------
+        # 5. Clone data from duplicate part
+        # ----------------------------------------
         if duplicate:
             original = duplicate['part']
 
@@ -1149,21 +1176,20 @@ class PartSerializer(
             if duplicate.get('copy_tests', False):
                 instance.copy_tests_from(original)
 
-        # Duplicate parameter data from part category (and parents)
+        # ----------------------------------------
+        # 6. Copy category parameter templates
+        # ----------------------------------------
         if copy_category_parameters and instance.category is not None:
-            # Get flattened list of parent categories
             categories = instance.category.get_ancestors(include_self=True)
-
-            # All parameter templates within these categories
-            templates = PartCategoryParameterTemplate.objects.filter(
-                category__in=categories
-            )
+            templates = PartCategoryParameterTemplate.objects.filter(category__in=categories)
 
             for template in templates:
-                # First ensure that the part doesn't have that parameter
-                if PartParameter.objects.filter(
-                    part=instance, template=template.parameter_template
-                ).exists():
+                exists = PartParameter.objects.filter(
+                    part=instance,
+                    template=template.parameter_template
+                ).exists()
+
+                if exists:
                     continue
 
                 try:
@@ -1174,11 +1200,11 @@ class PartSerializer(
                         save=True,
                     )
                 except IntegrityError:
-                    logger.exception(
-                        'Could not create new PartParameter for part %s', instance
-                    )
+                    logger.exception('Could not create new PartParameter for part %s', instance)
 
-        # Create initial stock entry
+        # ----------------------------------------
+        # 7. Create initial stock item
+        # ----------------------------------------
         if initial_stock:
             quantity = initial_stock['quantity']
             location = initial_stock.get('location', None) or instance.default_location
@@ -1192,7 +1218,9 @@ class PartSerializer(
                 user = request.user if request else None
                 stockitem.save(user=user)
 
-        # Create initial supplier information
+        # ----------------------------------------
+        # 8. Create initial supplier data
+        # ----------------------------------------
         if initial_supplier:
             manufacturer = initial_supplier.get('manufacturer', None)
             mpn = initial_supplier.get('mpn', '')
@@ -2054,6 +2082,38 @@ class BomItemSerializer(
         )
 
         return queryset
+
+from rest_framework import serializers
+from part.models import BomEditSession, BomItemEdit
+from part.serializers import BomItemSerializer
+
+
+class BomItemEditSerializer(serializers.ModelSerializer):
+    bom_item_detail = BomItemSerializer(source="bom_item", read_only=True)
+
+    class Meta:
+        model = BomItemEdit
+        fields = [
+            "bom_item",
+            "editable_qty",
+            "editable_unit_price",
+            "editable_total_price",
+            "bom_item_detail",
+        ]
+
+
+class BomEditSessionSerializer(serializers.ModelSerializer):
+    items = BomItemEditSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = BomEditSession
+        fields = [
+            "assembly_quantity",
+            "assembly_cost",
+            "additional_cost",
+            "exchange_rate",
+            "items",
+        ]
 
 
 @register_importer()

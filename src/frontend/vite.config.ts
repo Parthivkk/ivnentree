@@ -72,23 +72,38 @@ export default defineConfig(({ command, mode }) => {
         '@lib': '/lib'
       }
     },
-    server: {
-      proxy: {
-        '/api': {
-          target: 'http://192.168.1.122:8000',  // your Django backend 
+        server: {
+          host: '0.0.0.0',
+          port: 5173,
+          proxy: {
+            '/api': {
+              target: 'http://localhost:8000',  // ✅ Change from 192.168.1.80
+              changeOrigin: true,
+              secure: false,
+              ws: true,
+            },
+            '/media': {
+              target: 'http://localhost:8000',  // ✅ Change here too
+              changeOrigin: true,
+              secure: false,
+            },
+            '/static': {
+              target: 'http://localhost:8000',  // ✅ And here
+              changeOrigin: true,
+              secure: false,
+            },
+        
+        
+        // ✅ ADD THESE NEW PROXY RULES
+        '/auth': {
+          target: 'http://192.168.1.80:8000',
           changeOrigin: true,
-          secure: false,  // make this false for HTTP or self-signed HTTPS
+          secure: false,
         },
-
-        '/media': {
-          target: 'http://192.168.1.122:8000',
+        '/o': {  // OAuth endpoints
+          target: 'http://192.168.1.80:8000',
           changeOrigin: true,
-          secure: true
-        },
-        '/static': {
-          target: 'http://192.168.1.122:8000',
-          changeOrigin: true,
-          secure: true
+          secure: false,
         }
       },
       watch: {
@@ -96,6 +111,7 @@ export default defineConfig(({ command, mode }) => {
         // Ref: https://github.com/vitejs/vite/issues/1153#issuecomment-785467271
         usePolling: IS_IN_WSL
       },
+      cors: true,  // ✅ ADD THIS - enable CORS
     },
     define: {
       ...__INVENTREE_VERSION_INFO__

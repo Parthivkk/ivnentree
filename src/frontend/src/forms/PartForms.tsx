@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { IconPackages } from '@tabler/icons-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 
 import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
 import { apiUrl } from '@lib/functions/Api';
@@ -12,26 +12,34 @@ import { openModal } from '../states/ModalState';
 /**
  * Construct a set of fields for creating / editing a Part instance
  */
-export function usePartFields({
-  create = false,
-  modal
-}: {
-  create?: boolean;
-  modal?: any;
-}): ApiFormFieldSet {
+export function usePartFields({ create = false, modal }: { create?: boolean; modal?: any; }): ApiFormFieldSet {
   const settings = useGlobalSettingsState();
+  const api = useApi();
+
+  const [nextNumber, setNextNumber] = useState<string>('');
+
+  useEffect(() => {
+    if (create) {
+      api.get(apiUrl(ApiEndpoints.part_next_number))
+        .then(res => setNextNumber(res.data?.next_part_number ?? ''))
+        .catch(() => setNextNumber(''));
+    }
+  }, [create]);
 
   return useMemo(() => {
     const fields: ApiFormFieldSet = {
-      category: {
-        filters: {
-          structural: false
-        }
+      category: { filters: { structural: false } },
+
+      ...(modal && { _addCategoryButton: openModal(modal) }),
+
+      name: {
+        placeholder: create ? nextNumber : t`Part number`,
+        disabled: true,
+        readOnly: true,
+        value: '',        // ensure backend generates the final name
+        required: false,
       },
-      ...(modal && {
-        _addCategoryButton: openModal(modal),
-      }),
-      name: {},
+
       // IPN: {},
       MPN: {},
       description: {},
@@ -133,7 +141,7 @@ export function usePartFields({
     }
 
     return fields;
-  }, [create, settings]);
+  }, [create, settings, nextNumber]);
 }
 
 /**

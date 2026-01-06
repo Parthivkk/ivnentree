@@ -76,6 +76,89 @@ def get_zoho_customers():
 
     return customers
 
+
+def get_zoho_customer_by_email(email):
+    """Search Zoho customer by email."""
+    token = get_zoho_access_token()
+    url = "https://www.zohoapis.in/books/v3/contacts"
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+    params = {
+        "organization_id": settings.ZOHO_BOOKS["organization_id"],
+        "email": email
+    }
+
+    response = requests.get(url, headers=headers, params=params)
+    data = response.json()
+    contacts = data.get("contacts", [])
+    return contacts[0] if contacts else None
+
+
+def get_zoho_customer_by_name(name):
+    """
+    Search Zoho customer directly from Zoho Books API using contact_name.
+    
+    Args:
+        name (str): The name to search for (contact_name)
+    
+    Returns:
+        dict: Zoho contact if found, else None
+    """
+    if not name:
+        return None
+
+    token = get_zoho_access_token()
+    url = "https://www.zohoapis.in/books/v3/contacts"
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+
+    params = {
+        "organization_id": settings.ZOHO_BOOKS["organization_id"],
+        "contact_name": name.strip()
+    }
+
+    response = requests.get(url, headers=headers, params=params)
+    data = response.json()
+
+    # Debug logging (optional)
+    print(f"[DEBUG] Zoho name search response: {data}")
+
+    # Return the first matching contact if any
+    contacts = data.get("contacts", [])
+    if contacts:
+        return contacts[0]
+
+    return None
+
+def get_zoho_customer_by_phone(phone):
+    """Search Zoho customer strictly by phone number."""
+    if not phone:
+        return None
+
+    token = get_zoho_access_token()
+    url = "https://www.zohoapis.in/books/v3/contacts"
+    headers = {"Authorization": f"Zoho-oauthtoken {token}", "Content-Type": "application/json"}
+
+    # Only search by phone, ignore mobile
+    params = {
+        "organization_id": settings.ZOHO_BOOKS["organization_id"],
+        "phone": phone
+    }
+
+    response = requests.get(url, headers=headers, params=params)
+    data = response.json()
+    contacts = data.get("contacts", [])
+
+    # Return the first contact if any, otherwise None
+    if contacts:
+        return contacts[0]
+
+    return None 
+
 import re
 
 def format_phone(phone):
@@ -128,7 +211,7 @@ def create_zoho_customer(customer):
     }
 
     # Define main contact email and name
-    contact_name = customer.contact or customer.individual_name or customer.name or "Unnamed Contact"
+    contact_name = customer.name or customer.individual_name or customer.contact or "Unnamed Contact" 
     primary_email = customer.email or ""
     
     # Example additional emails (you can get these from your model or metadata)
@@ -226,6 +309,73 @@ def create_zoho_customer(customer):
         print(f"[ERROR] Zoho API Error: {error_message}")
         return error_message
 
+def update_zoho_customer(contact_id, customer):
+    """
+    Update an existing Zoho customer with the latest details.
+    """
+    token = get_zoho_access_token()
+    url = f"https://www.zohoapis.in/books/v3/contacts/{contact_id}"
+    headers = {
+        "Authorization": f"Zoho-oauthtoken {token}",
+        "Content-Type": "application/json"
+    }
+
+    # Prepare the updated data (similar to create_zoho_customer)
+    contact_name = customer.name or customer.individual_name or customer.contact or "Unnamed Contact"
+    primary_email = customer.email or ""
+
+    addr = getattr(customer, 'primary_address', None)
+    if addr:
+        billing_address = {
+            "attention": contact_name,
+            "address": getattr(addr, 'line1', '') or '',
+            "street2": getattr(addr, 'line2', '') or '',
+            "city": getattr(addr, 'postal_city', '') or '',
+            "state": getattr(addr, 'province', '') or '',
+            "zip": getattr(addr, 'postal_code', '') or '',
+            "country": getattr(addr, 'country', '') or '',
+            "phone": customer.phone or ''
+        }
+    else:
+        billing_address = {
+            "address": customer.address or '',
+            "phone": customer.phone or ''
+        }
+
+    payload = {
+        "company_name": customer.name or "Unnamed Company",
+        "contact_name": contact_name,
+        "email": primary_email,
+        "phone": customer.phone or "",
+        "billing_address": billing_address,
+        "shipping_address": billing_address,
+    }
+
+    # Add GST info if available
+    if customer.gst_number and customer.gst_number.lower() != "nil":
+        payload["gst_treatment"] = "business_gst"
+        payload["gst_no"] = customer.gst_number
+
+    params = {"organization_id": settings.ZOHO_BOOKS["organization_id"]}
+
+    print(f"[DEBUG] Updating Zoho customer {contact_id} with payload: {json.dumps(payload, indent=2)}")
+
+    try:
+        res = requests.put(url, headers=headers, params=params, json=payload)
+        print("[DEBUG] Zoho update customer response:", json.dumps(res.json(), indent=2))
+        res.raise_for_status()
+
+        data = res.json()
+        message = data.get("message", "Customer updated.")
+        return {"success": True, "message": message}
+
+    except requests.exceptions.HTTPError as e:
+        try:
+            error_message = res.json().get("message", str(e))
+        except Exception:
+            error_message = str(e)
+        print(f"[ERROR] Failed to update Zoho customer: {error_message}")
+        return {"success": False, "message": error_message}
 
 
 def get_zoho_items():
@@ -241,23 +391,21 @@ def get_zoho_items():
     return res.json().get("items", [])
 
 def create_zoho_item(line):
-    
     part = line.part
-    rate = float(line.sale_price.amount)
     
-    # print(f"[DEBUG] Creating Zoho item for part: {part.full_name}")
-    # for key, value in part.__dict__.items():
-    #     print(f"[DEBUG] {key}: {value}")
-    
-    if part:
-        category = getattr(part, 'category', None)
-        if category:
-            print(f"part_category: {category.name}")
-        else:
-            print("part_category: None")
-    
+    rate = 0.0
 
-    
+    if line.sale_price:
+        rate = float(line.sale_price.amount)
+    else:
+        print(f"[WARNING] No sale_price found for part {part.full_name}, setting rate=0.0")
+
+    category = getattr(part, 'category', None)
+    if category:
+        print(f"[DEBUG] part_category: {category.name}")
+    else:
+        print("[DEBUG] part_category: None")
+
     url = "https://www.zohoapis.in/books/v3/items"
     token = get_zoho_access_token()
     headers = {
@@ -270,15 +418,13 @@ def create_zoho_item(line):
         "description": part.description or part.full_name,
         "unit": part.units or "nos",
     }
-    
-    # debug item playload
+
     print(f"[DEBUG] Zoho item payload: {json.dumps(payload, indent=2)}")
-    
+
     params = {"organization_id": settings.ZOHO_BOOKS["organization_id"]}
     res = requests.post(url, headers=headers, params=params, json=payload)
     res.raise_for_status()
     return res.json()["item"]["item_id"]
-
 
 # ==================== INVOICE FUNCTIONS ====================
 
@@ -366,7 +512,7 @@ def get_zoho_invoice_details(invoice_id):
         return {}
 
 
-def create_zoho_invoice(customer_id, line_items, invoice_data=None):
+def create_zoho_invoice(customer_id, line_items, invoice_data=None, shipping_charge=100.0):
     """
     Create a new invoice in Zoho Books
     
@@ -400,8 +546,9 @@ def create_zoho_invoice(customer_id, line_items, invoice_data=None):
     default_data = {
         "customer_id": customer_id,
         "line_items": line_items,
+        "shipping_charge": shipping_charge
     }
-    
+
     # Merge with additional data if provided
     if invoice_data:
         default_data.update(invoice_data)
@@ -440,16 +587,17 @@ def create_zoho_invoice(customer_id, line_items, invoice_data=None):
         }
 
 
-def update_zoho_invoice(invoice_id, update_data):
+def update_zoho_invoice(invoice_id, customer_id, line_items, shipping_charge=None, invoice_data=None, reason=None):
     """
-    Update an existing invoice in Zoho Books
-    
+    Update an existing Zoho Invoice.
+
     Args:
-        invoice_id (str): The Zoho invoice ID to update
-        update_data (dict): Data to update
-        
-    Returns:
-        dict: Updated invoice response
+        invoice_id (str): The Zoho Invoice ID to update
+        customer_id (str): Zoho Customer ID
+        line_items (list): List of line items to update
+        shipping_charge (float or None): Optional shipping charge. If None, existing charge remains unchanged.
+        invoice_data (dict): Optional extra fields for invoice update
+        reason (str or None): Optional reason for updating a sent invoice (required by Zoho)
     """
     url = f"https://www.zohoapis.in/books/v3/invoices/{invoice_id}"
     token = get_zoho_access_token()
@@ -457,33 +605,53 @@ def update_zoho_invoice(invoice_id, update_data):
         "Authorization": f"Zoho-oauthtoken {token}",
         "Content-Type": "application/json"
     }
-    
+
+    payload = {
+        "customer_id": customer_id,
+        "line_items": line_items
+    }
+
+    # ✅ Only include shipping charge if explicitly passed
+    if shipping_charge is not None:
+        payload["shipping_charge"] = shipping_charge
+
+    # ✅ Add a default reason if required
+    if reason:
+        payload["reason"] = reason
+    else:
+        payload["reason"] = "Invoice item or shipping charge updated automatically via system"
+
+    # ✅ Merge extra data if provided
+    if invoice_data:
+        payload.update(invoice_data)
+
     params = {"organization_id": settings.ZOHO_BOOKS["organization_id"]}
-    
-    print(f"[DEBUG] Updating Zoho invoice {invoice_id} with data: {json.dumps(update_data, indent=2)}")
-    
+
+    print(f"[DEBUG] Updating Zoho invoice {invoice_id} with payload: {json.dumps(payload, indent=2)}")
+
     try:
-        response = requests.put(url, headers=headers, params=params, json=update_data)
+        response = requests.put(url, headers=headers, params=params, json=payload)
         response.raise_for_status()
-        
+
         response_data = response.json()
         invoice = response_data.get("invoice", {})
-        
+
         print(f"[DEBUG] Successfully updated Zoho invoice ID: {invoice_id}")
         return {
             "success": True,
+            "invoice_id": invoice_id,
             "invoice": invoice,
             "message": response_data.get("message", "Invoice updated successfully")
         }
-        
+
     except requests.exceptions.HTTPError as e:
         try:
             error_response = response.json()
             error_message = error_response.get("message", "Unknown error occurred.")
         except Exception:
             error_message = str(e)
-        
-        print(f"[ERROR] Failed to update Zoho invoice {invoice_id}: {error_message}")
+
+        print(f"[ERROR] Failed to update Zoho invoice: {error_message}")
         return {
             "success": False,
             "error": error_message
@@ -664,3 +832,64 @@ def search_invoices_by_number(invoice_number):
     except requests.exceptions.HTTPError as e:
         print(f"[ERROR] Failed to search invoices by number {invoice_number}: {e}")
         return []
+
+from io import BytesIO
+    
+def download_zoho_invoice_pdf(invoice_number):
+    """
+    Download invoice PDF from Zoho Books by invoice number.
+    Returns BytesIO object of PDF or None if not found.
+    """
+    access_token = get_zoho_access_token()
+    organization_id = settings.ZOHO_BOOKS["organization_id"]
+    base_url = "https://www.zohoapis.in/books/v3/invoices"
+
+    # Step 1: Find the invoice ID using invoice number
+    search_url = f"{base_url}?organization_id={organization_id}&invoice_number={invoice_number}"
+    headers = {"Authorization": f"Zoho-oauthtoken {access_token}"}
+    search_response = requests.get(search_url, headers=headers)
+    data = search_response.json()
+
+    if search_response.status_code != 200 or not data.get("invoices"):
+        print(f"[ZOHO] Invoice not found for number: {invoice_number}")
+        return None
+
+    invoice_id = data["invoices"][0]["invoice_id"]
+
+    # Step 2: Download the invoice PDF
+    pdf_url = f"{base_url}/{invoice_id}?organization_id={organization_id}&accept=pdf"
+    pdf_response = requests.get(pdf_url, headers=headers)
+
+    if pdf_response.status_code != 200:
+        print(f"[ZOHO] Failed to download invoice PDF for number: {invoice_number}")
+        return None
+
+    return BytesIO(pdf_response.content)
+
+def get_zoho_invoice_by_number(invoice_number):
+    """Fetch Zoho invoice by its invoice_number"""
+    try:
+        token = get_zoho_access_token()
+        url = f"https://www.zohoapis.in/books/v3/invoices"
+        params = {
+            "organization_id": settings.ZOHO_BOOKS["organization_id"],
+            "invoice_number": invoice_number
+        }
+        headers = {"Authorization": f"Zoho-oauthtoken {token}"}
+
+        response = requests.get(url, headers=headers, params=params)
+        data = response.json()
+
+        if response.status_code == 200 and data.get("code") == 0:
+            invoices = data.get("invoices", [])
+            if invoices:
+                return invoices[0]  # Return the first match
+            else:
+                print(f"[INFO] No Zoho invoice found for number: {invoice_number}")
+                return None
+        else:
+            print(f"[ERROR] Failed to fetch Zoho invoice by number {invoice_number}: {data}")
+            return None
+    except Exception as e:
+        print(f"[ERROR] Exception while fetching invoice by number {invoice_number}: {e}")
+        return None

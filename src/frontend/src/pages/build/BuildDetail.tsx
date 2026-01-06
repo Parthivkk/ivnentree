@@ -60,6 +60,7 @@ import BuildOrderTestTable from '../../tables/build/BuildOrderTestTable';
 import BuildOutputTable from '../../tables/build/BuildOutputTable';
 import { PurchaseOrderTable } from '../../tables/purchasing/PurchaseOrderTable';
 import { StockItemTable } from '../../tables/stock/StockItemTable';
+import { formatCurrency } from '../../defaults/formatters';
 
 function NoItems() {
   return (
@@ -279,7 +280,18 @@ export default function BuildDetail() {
         model: ModelType.salesorder,
         model_field: 'reference',
         hidden: !build.sales_order
+      },
+      {
+        type: 'string',
+        name: 'total_cost.value',
+        label: t`Total Cost`,
+        icon: 'currency',
+        value_formatter: () =>
+          formatCurrency(build.total_cost?.value, {
+            currency: build.total_cost?.currency
+          })
       }
+
     ];
 
     const bl: DetailsField[] = [

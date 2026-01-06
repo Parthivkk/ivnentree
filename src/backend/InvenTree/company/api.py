@@ -67,7 +67,7 @@ class CompanyList(DataExportViewMixin, ListCreateAPI):
         'active',
     ]
 
-    search_fields = ['name', 'individual_name', 'description', 'website']
+    search_fields = ['name', 'individual_name', 'description', 'website','email']
 
     ordering_fields = ['active', 'name', 'parts_supplied', 'parts_manufactured']
 

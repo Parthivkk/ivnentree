@@ -481,22 +481,24 @@ class StockItemSerializer(
             raise ValidationError(_('Stock item cannot be created for virtual parts'))
 
         return part
-
     def update(self, instance, validated_data):
-        """Custom update method to pass the user information through to the instance."""
-        instance._user = self.context['user']
+            """Custom update method to pass the user information through to the instance."""
+            instance._user = self.context['user']
 
-        status_custom_key = validated_data.pop('status_custom_key', None)
-        status = validated_data.pop('status', None)
+            status_custom_key = validated_data.pop('status_custom_key', None)
+            status = validated_data.pop('status', None)
 
-        instance = super().update(instance, validated_data=validated_data)
+            instance = super().update(instance, validated_data=validated_data)
 
-        if status_code := status_custom_key or status:
-            if not instance.compare_status(status_code):
-                instance.set_status(status_code)
-                instance.save()
+            if status_code := status_custom_key or status:
+                if not instance.compare_status(status_code):
+                    instance.set_status(status_code)
+                    instance.save()
 
-        return instance
+            
+
+            return instance
+
 
     @staticmethod
     def annotate_queryset(queryset):

@@ -41,6 +41,7 @@ export function PrintingActions({
   const [includeDescription, setIncludeDescription] = useState<boolean>(true);
   const [includeStockLocation, setIncludeStockLocation] = useState<boolean>(true);
   const [includeQuantity, setIncludeQuantity] = useState<boolean>(true);
+  const [includeSubstituteParts, setIncludeSubstituteParts] = useState<boolean>(false);
 
   const labelPrintingEnabled = useMemo(() => {
     return enableLabels && globalSettings.isSet('LABEL_ENABLE');
@@ -153,15 +154,22 @@ export function PrintingActions({
       value: includeQuantity,
       onValueChange: (value: boolean) => setIncludeQuantity(value)
     };
+    fields.include_substitute_parts = {
+      field_type: 'boolean',
+      label: t`Include Substitute Parts`,
+
+      value: includeSubstituteParts,
+      onValueChange: (value: boolean) => setIncludeSubstituteParts(value)
+    };
 
     return fields;
-  }, [printingFields.data, items, includeMPN, includeCategory, includeDescription, includeStockLocation, includeQuantity]);
+  }, [printingFields.data, items, includeMPN, includeCategory, includeDescription, includeStockLocation, includeQuantity, includeSubstituteParts]);
 
   const labelModal = useCreateApiFormModal({
     url: apiUrl(ApiEndpoints.label_print),
     title: t`Print Label`,
     fields: labelFields, // This already contains the toggle values
-    timeout: 5000,
+    timeout: 50000,
     onClose: () => {
       setPluginKey('');
     },

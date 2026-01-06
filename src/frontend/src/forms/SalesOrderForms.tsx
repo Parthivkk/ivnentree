@@ -352,76 +352,86 @@ export function useSalesOrderAllocateSerialsFields({
 }
 
 export function useSalesOrderShipmentFields({
-  pending
+  pending,
+  modals,
+  refreshKey,
+  newCourierCompany  // ⭐ ADD: Accept the newly created company
 }: {
   pending?: boolean;
+  modals?: any;
+  refreshKey?: number;
+  newCourierCompany?: any;  // ⭐ ADD: New company from modal
 }): ApiFormFieldSet {
+
   const [courierCompanies, setCourierCompanies] = useState<any[]>([]);
 
-
-  // Fetch courier companies from the API
-  const {
-    instance: courierCompanyList,
-    instanceQuery: courierCompanyQuery
-  } = useInstance({
+  // ⭐ FIX: Use the custom hook with refresh capability
+  const { instance: courierCompanyList, refreshInstance } = useInstance({
     endpoint: ApiEndpoints.courier_company_list_add_shipment
   });
 
-
-  // When the list of courier companies is available, store it in the state
+  // ⭐ FIX: Re-fetch when refreshKey changes
   useEffect(() => {
-    if (courierCompanyList) {
-     
-      console.log('Courier companies fetched:', courierCompanyList);
-      // Ensure courierCompanyList is an array
-      if (Array.isArray(courierCompanyList)) {
-        setCourierCompanies(courierCompanyList);
-      } else {
-        console.error('Courier company list is not an array');
-      }
+    if (refreshKey !== undefined && refreshKey > 0) {
+      refreshInstance();
+    }
+  }, [refreshKey, refreshInstance]);
+
+  useEffect(() => {
+    if (Array.isArray(courierCompanyList)) {
+      // ⭐ Sort by most recent first (highest pk = newest)
+      const sorted = [...courierCompanyList].sort((a, b) => b.pk - a.pk);
+      setCourierCompanies(sorted);
     }
   }, [courierCompanyList]);
 
+  // ⭐ ADD: Immediately add new courier company when created
+  useEffect(() => {
+    if (newCourierCompany) {
+      setCourierCompanies(prev => {
+        // Check if already exists
+        const exists = prev.find(c => c.pk === newCourierCompany.pk);
+        if (exists) return prev;
+
+        // Add at the beginning
+        return [newCourierCompany, ...prev];
+      });
+    }
+  }, [newCourierCompany]);
 
   return useMemo(() => {
-    return {
-      order: {
-        disabled: true
-      },
+    const fields: ApiFormFieldSet = {
+      order: { disabled: true },
       reference: {},
-      shipment_date: {
-        hidden: pending ?? true
-      },
-      delivery_date: {
-        hidden: pending ?? true
-      },
+      shipment_date: { hidden: pending ?? true },
+      delivery_date: { hidden: pending ?? true },
       tracking_number: {},
       invoice_number: {},
       link: {},
-      // Add the dropdown field for Courier Company
+
       courier_company: {
-        field_type: 'choice', // Change from 'related field' to 'choice'
+        field_type: 'choice',
         label: t`Courier Company`,
         placeholder: t`Select Courier Company`,
-        choices: courierCompanies.map((company) => ({
-          value: company.pk,
-          display_name: company.company_name
-        })),
-        // Alternative: use 'options' format if your form system expects it
-        // options: courierCompanies.map((company) => ({
-        //   value: company.pk,
-        //   label: company.company_name
-        // })),
+        choices: courierCompanies.map((c) => ({
+          value: c.pk,
+          display_name: c.company_name
+        }))
       },
-      // send_email: {
-      //   field_type: 'boolean',
-      //   label: t`Send Shipment Email`,
-      //   help_text: t`Send confirmation email to customer`,
-      //   default: false
-      // },
-      send_shipment:{},
+
+      ...(modals?.courierCompany && {
+        _addCourierCompanyButton: openModal(modals.courierCompany),
+      }),
+
+      send_email: {
+        field_type: 'boolean',
+        label: t`Send Shipment Email`,
+        default: false
+      }
     };
-  }, [courierCompanies, pending]);
+
+    return fields;
+  }, [courierCompanies, pending, modals]);
 }
 
 export function useSalesOrderShipmentCompleteFields({
@@ -466,12 +476,18 @@ export function useSalesOrderAllocationFields({
     };
   }, [orderId, shipment]);
 }
-function useInstance({ endpoint }: { endpoint: ApiEndpoints }): { instance: any; instanceQuery: any } {
+// ⭐ FIX: Updated custom hook to include refreshInstance
+function useInstance({ endpoint }: { endpoint: ApiEndpoints }): {
+  instance: any;
+  instanceQuery: any;
+  refreshInstance: () => void;  // ⭐ ADD: Return refresh function
+} {
   const [instance, setInstance] = useState<any>(null);
   const [instanceQuery, setInstanceQuery] = useState<{ loading: boolean; error: any }>({
     loading: false,
     error: null
   });
+  const [refreshTrigger, setRefreshTrigger] = useState(0);  // ⭐ ADD: Trigger state
 
   useEffect(() => {
     let cancelled = false;
@@ -495,8 +511,13 @@ function useInstance({ endpoint }: { endpoint: ApiEndpoints }): { instance: any;
     return () => {
       cancelled = true;
     };
-  }, [endpoint]);
+  }, [endpoint, refreshTrigger]);  // ⭐ ADD: Depend on refreshTrigger
 
-  return { instance, instanceQuery };
+  // ⭐ ADD: Refresh function
+  const refreshInstance = () => {
+    setRefreshTrigger(prev => prev + 1);
+  };
+
+  return { instance, instanceQuery, refreshInstance };
 }
 

@@ -47,6 +47,8 @@ import {
   RowViewAction
 } from '../RowActions';
 import { TableHoverCard } from '../TableHoverCard';
+import { CurrencyWithTooltip } from '../../pages/purchasing/PurchaseOrderDetail'; // adjust relative path if different
+import { PrintingActions } from '../../components/buttons/PrintingActions';
 
 /*
  * Display a table of purchase order line items, for a specific order
@@ -140,13 +142,26 @@ export function PurchaseOrderLineItemTable({
         render: (record: any) => PartColumn({ part: record.part_detail })
       },
       {
-        accessor: 'part_detail.IPN',
+        accessor: 'supplier_part_detail.MPN',
+        ordering: 'MPN',
+        title: t`Manufacturer Code`,
         sortable: true,
-        ordering: 'IPN'
+        defaultVisible: false
       },
       DescriptionColumn({
         accessor: 'part_detail.description'
       }),
+      {
+        accessor: 'case_and_package',
+        title: t`Case / Package`,
+        sortable: false,
+        defaultVisible: false
+      },
+      {
+        accessor: 'part_detail.IPN',
+        sortable: true,
+        ordering: 'IPN'
+      },
       ReferenceColumn({}),
       {
         accessor: 'build_order',
@@ -231,7 +246,7 @@ export function PurchaseOrderLineItemTable({
       {
         accessor: 'sku',
         title: t`Supplier Code`,
-        switchable: false,
+        // switchable: false,
         sortable: true,
         ordering: 'SKU'
       },
@@ -241,22 +256,41 @@ export function PurchaseOrderLineItemTable({
         sortable: false,
         defaultVisible: false
       }),
+      // CurrencyColumn({
+      //   accessor: 'purchase_price',
+      //   title: t`Unit Price`
+      // }),
+
+      // CurrencyColumn({
+      //   accessor: 'total_price',
+      //   currency_accessor: 'purchase_price_currency',
+      //   title: t`Total Price`
+      // }),
       {
-        accessor: 'mpn',
-        ordering: 'MPN',
-        title: t`Manufacturer Code`,
-        sortable: true,
-        defaultVisible: false
-      },
-      CurrencyColumn({
         accessor: 'purchase_price',
-        title: t`Unit Price`
-      }),
-      CurrencyColumn({
+        title: t`Unit Price`,
+        sortable: true,
+        render: (record: any) => (
+          <CurrencyWithTooltip
+            value={record.purchase_price}
+            currency={record.purchase_price_currency || currency}
+            exchangeRate={order?.exchange_rate}
+          />
+        )
+      },
+      {
         accessor: 'total_price',
-        currency_accessor: 'purchase_price_currency',
-        title: t`Total Price`
-      }),
+        title: t`Total Price`,
+        sortable: true,
+        render: (record: any) => (
+          <CurrencyWithTooltip
+            value={record.total_price}
+            currency={record.purchase_price_currency || currency}
+            exchangeRate={order?.exchange_rate}
+          />
+        )
+      },
+
       TargetDateColumn({}),
       {
         accessor: 'destination',
@@ -318,7 +352,7 @@ export function PurchaseOrderLineItemTable({
     onFormSuccess: orderDetailRefresh,
     table: table
   });
-
+ 
   const deleteLine = useDeleteApiFormModal({
     url: ApiEndpoints.purchase_order_line_list,
     pk: selectedLine,
@@ -392,6 +426,20 @@ export function PurchaseOrderLineItemTable({
   // Custom table actions
   const tableActions = useMemo(() => {
     return [
+        <PrintingActions
+        key="print-po-parts"
+        modelType={ModelType.part}
+        items={table.selectedRecords
+          .map((r) =>
+            r.part_detail?.pk ??
+            r.supplier_part_detail?.part ??
+            null
+          )
+          .filter(Boolean)  // remove invalid IDs
+        }
+        enableReports
+        enableLabels
+      />,
       <ActionButton
         key='import-line-items'
         hidden={!orderOpen || !user.hasAddRole(UserRoles.purchase_order)}

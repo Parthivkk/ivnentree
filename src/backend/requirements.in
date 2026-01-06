@@ -54,6 +54,10 @@ setuptools                              # Standard dependency
 tablib[xls,xlsx,yaml]                   # Support for XLS and XLSX formats
 weasyprint                              # PDF generation
 whitenoise                              # Enhanced static file serving
+phonenumbers
+reportlab
+PyPDF2
+num2words
 
 # OpenTelemetry dependencies
 grpcio

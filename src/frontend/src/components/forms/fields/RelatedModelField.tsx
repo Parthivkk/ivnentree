@@ -14,7 +14,7 @@ import {
   useFormContext
 } from 'react-hook-form';
 import Select from 'react-select';
-
+import type { ModelType } from '@lib/enums/ModelType';
 import type { ApiFormFieldType } from '@lib/types/Forms';
 import { useApi } from '../../../contexts/ApiContext';
 import { vars } from '../../../theme';
@@ -186,20 +186,92 @@ export function RelatedModelField({
   /**
    * Format an option for display in the select field
    */
+  // const formatOption = useCallback(
+  //   (option: any) => {
+  //     const data = option.data ?? option;
+
+  //     if (definition.modelRenderer) {
+  //       return <definition.modelRenderer instance={data} />;
+  //     }
+
+  //     return (
+  //       <RenderInstance instance={data} model={definition.model ?? undefined} />
+  //     );
+  //   },
+  //   [definition.model, definition.modelRenderer]
+  // );
+
+  /**
+ * Format an option for display in the select field
+ */
   const formatOption = useCallback(
     (option: any) => {
       const data = option.data ?? option;
 
+      // If a custom renderer already exists, use that
       if (definition.modelRenderer) {
         return <definition.modelRenderer instance={data} />;
       }
 
+      // ⭐ Custom display for stock items
+      if (definition.model === ('stockitem' as ModelType)) {
+        const partName =
+          data.part_detail?.name ??
+          data.name ??
+          `#${data.pk}`;
+
+        const location =
+          data.location_detail?.pathstring ??
+          data.location_detail?.name ??
+          '';
+
+        // ✅ Serial number (adjust field if needed)
+        const serial =
+          data.serial_detail?.serial ??
+          data.serial ??
+          data.serial_number ??
+          null;
+
+        const available = (data.quantity ?? 0) - (data.allocated ?? 0);
+
+        return (
+          <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+            <div>
+              <strong>{partName}</strong>
+
+              {serial ? (
+                <div style={{ fontSize: 12, color: '#444' }}>
+                  SN: {serial}
+                </div>
+              ) : null}
+
+              {location ? (
+                <div style={{ fontSize: 12, color: '#666' }}>
+                  {location}
+                </div>
+              ) : null}
+            </div>
+
+            {/* Right-side quantity UI */}
+            <div style={{ opacity: 0.8, whiteSpace: 'nowrap' }}>
+              Qty: {available}
+            </div>
+          </div>
+        );
+      }
+
+      // Default behaviour
       return (
-        <RenderInstance instance={data} model={definition.model ?? undefined} />
+        <RenderInstance
+          instance={data}
+          model={definition.model ?? undefined}
+        />
       );
     },
     [definition.model, definition.modelRenderer]
   );
+
+
 
   // Update form values when the selected value changes
   const onChange = useCallback(

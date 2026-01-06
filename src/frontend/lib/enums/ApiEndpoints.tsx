@@ -111,6 +111,7 @@ export enum ApiEndpoints {
   part_parameter_list = 'part/parameter/',
   part_parameter_template_list = 'part/parameter/template/',
   part_thumbs_list = 'part/thumbs/',
+  part_next_number = 'part/next-number/',
   part_pricing = 'part/:id/pricing/',
   part_requirements = 'part/:id/requirements/',
   part_serial_numbers = 'part/:id/serial-numbers/',
@@ -185,7 +186,7 @@ export enum ApiEndpoints {
   sales_order_extra_line_list = 'order/so-extra-line/',
   sales_order_allocation_list = 'order/so-allocation/',
   courier_company_list = '/api/order/courier-company/',  // List all courier companies
-  courier_company_list_add_shipment = 'http://localhost:8000/api/order/courier-company/',
+  courier_company_list_add_shipment = '/api/order/courier-company/',
   courier_company_detail = '/api/order/courier-company/:id/',  // Get a specific courier company by ID
   sales_order_shipment_list = 'order/so/shipment/',
   sales_order_api_shipment_detail = '/api/order/so/shipment/',
@@ -256,4 +257,26 @@ export enum ApiEndpoints {
   component_checklist = '/api/part/component-checklist/?part=:id',
   component_checklist_item = 'part/component-checklist/:id/',
   component_checklist_upload = 'part/component-checklist/upload/',
+  sales_order_scan_history = '/api/order/so/scan-history/',
+
+
+  // ---- Sales Order Custom Actions ----
+
+  sales_order_batch_label = "order/so/batch-shipping-label/",
+  sales_order_batch_label_progress = "order/so/batch-shipping-label-progress/{task_id}/",
+  sales_order_batch_label_download = "order/so/batch-shipping-label-download/{task_id}/",
+  sales_order_batch_invoice_download = "order/so/batch-invoice-download/{task_id}/",
+
+
+  // Create DTDC Consignment
+  sales_order_generate_dtdc = 'order/so/generate-dtdc/',
+
+  // Generate Invoice (single or batch)
+  sales_order_generate_invoice = 'order/so/generate-invoice/',
+
+  // Scan and Ship
+  sales_order_scan_ship = 'order/so/scan-ship/:barcode/',
+  sales_order_line_item_summary = 'order/so/line-item-summary/',
+  part_order_summary = 'part/:id/order-summary/',
+
 }

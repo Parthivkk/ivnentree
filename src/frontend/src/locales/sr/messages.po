@@ -24,7 +24,7 @@ msgstr ""
 #: src/forms/BuildForms.tsx:378
 #: src/forms/BuildForms.tsx:442
 #: src/forms/BuildForms.tsx:588
-#: src/forms/PurchaseOrderForms.tsx:875
+#: src/forms/PurchaseOrderForms.tsx:910
 #: src/forms/ReturnOrderForms.tsx:239
 #: src/forms/SalesOrderForms.tsx:278
 #: src/forms/StockForms.tsx:308
@@ -36,21 +36,23 @@ msgstr ""
 #: src/forms/StockForms.tsx:935
 #: src/forms/StockForms.tsx:983
 #: src/forms/StockForms.tsx:1027
-#: src/pages/build/BuildDetail.tsx:177
-#: src/pages/part/PartDetail.tsx:1071
+#: src/pages/build/BuildDetail.tsx:178
+#: src/pages/part/PartDetail.tsx:1086
 #: src/pages/purchasing/BuildImpactReport.tsx:122
 #: src/pages/purchasing/BuildImpactReport.tsx:201
-#: src/tables/build/BuildAllocatedStockTable.tsx:100
-#: src/tables/build/BuildLineTable.tsx:77
+#: src/tables/Filter.tsx:368
+#: src/tables/build/BuildAllocatedStockTable.tsx:101
+#: src/tables/build/BuildLineTable.tsx:78
 #: src/tables/part/ParametricPartTable.tsx:370
 #: src/tables/part/PartTable.tsx:46
 #: src/tables/part/RelatedPartTable.tsx:49
-#: src/tables/purchasing/BuildImpactTable.tsx:194
-#: src/tables/purchasing/BuildImpactTable.tsx:399
-#: src/tables/purchasing/BuildImpactTable.tsx:507
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:136
+#: src/tables/purchasing/BuildImpactTable.tsx:297
+#: src/tables/purchasing/BuildImpactTable.tsx:616
+#: src/tables/purchasing/BuildImpactTable.tsx:940
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:138
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:107
 #: src/tables/sales/SalesOrderAllocationTable.tsx:126
+#: src/tables/sales/useSalesOrderLineItemSummary.tsx:65
 #: src/tables/stock/StockTrackingTable.tsx:86
 msgid "Part"
 msgstr "Deo"
@@ -63,7 +65,7 @@ msgstr "Deo"
 #: src/pages/part/CategoryDetail.tsx:130
 #: src/pages/part/CategoryDetail.tsx:273
 #: src/pages/part/CategoryDetail.tsx:312
-#: src/pages/part/PartDetail.tsx:809
+#: src/pages/part/PartDetail.tsx:824
 msgid "Parts"
 msgstr "Delovi"
 
@@ -88,10 +90,10 @@ msgstr "Šabloni testiranja dela"
 #: src/components/wizards/OrderPartsWizard.tsx:143
 #: src/pages/company/SupplierPartDetail.tsx:408
 #: src/pages/stock/StockDetail.tsx:288
-#: src/tables/build/BuildAllocatedStockTable.tsx:157
+#: src/tables/build/BuildAllocatedStockTable.tsx:186
 #: src/tables/part/PartPurchaseOrdersTable.tsx:50
 #: src/tables/purchasing/SupplierPartTable.tsx:62
-#: src/tables/stock/StockItemTable.tsx:284
+#: src/tables/stock/StockItemTable.tsx:289
 msgid "Supplier Part"
 msgstr "Deo nabavljača"
 
@@ -102,7 +104,7 @@ msgstr "Delovi nabavljača"
 
 #: lib/enums/ModelInformation.tsx:60
 #: src/tables/part/PartPurchaseOrdersTable.tsx:56
-#: src/tables/stock/StockItemTable.tsx:290
+#: src/tables/stock/StockItemTable.tsx:295
 msgid "Manufacturer Part"
 msgstr "Deo proizvođača"
 
@@ -119,7 +121,7 @@ msgstr "Kategorija delova"
 #: lib/enums/ModelInformation.tsx:70
 #: lib/enums/Roles.tsx:43
 #: src/pages/part/CategoryDetail.tsx:334
-#: src/pages/part/PartDetail.tsx:1060
+#: src/pages/part/PartDetail.tsx:1075
 msgid "Part Categories"
 msgstr "Kategorije delova"
 
@@ -166,7 +168,7 @@ msgid "Stock Location Types"
 msgstr "Tipovi lokacija zaliha"
 
 #: lib/enums/ModelInformation.tsx:102
-#: src/pages/part/PartDetail.tsx:662
+#: src/pages/part/PartDetail.tsx:677
 msgid "Stock History"
 msgstr "Istorija zaliha"
 
@@ -178,7 +180,7 @@ msgstr "Istorije zaliha"
 #: src/defaults/links.tsx:56
 #: src/pages/purchasing/BuildImpactReport.tsx:110
 #: src/pages/purchasing/BuildImpactReport.tsx:200
-#: src/tables/purchasing/BuildImpactTable.tsx:506
+#: src/tables/purchasing/BuildImpactTable.tsx:939
 msgid "Build"
 msgstr "Izgradnja"
 
@@ -203,7 +205,7 @@ msgid "Build Items"
 msgstr "Stavke izgradnje"
 
 #: lib/enums/ModelInformation.tsx:131
-#: src/pages/company/CompanyDetail.tsx:355
+#: src/pages/company/CompanyDetail.tsx:358
 #: src/tables/company/ContactTable.tsx:63
 msgid "Company"
 msgstr "Kompanija"
@@ -213,11 +215,11 @@ msgid "Companies"
 msgstr "Kompanije"
 
 #: lib/enums/ModelInformation.tsx:139
-#: src/pages/build/BuildDetail.tsx:304
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:346
+#: src/pages/build/BuildDetail.tsx:316
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:379
 #: src/pages/sales/ReturnOrderDetail.tsx:199
-#: src/pages/sales/SalesOrderDetail.tsx:258
-#: src/tables/ColumnRenderers.tsx:322
+#: src/pages/sales/SalesOrderDetail.tsx:271
+#: src/tables/ColumnRenderers.tsx:361
 #: src/tables/Filter.tsx:269
 #: src/tables/TableHoverCard.tsx:84
 msgid "Project Code"
@@ -230,12 +232,12 @@ msgstr "Kodovi projekta"
 
 #: lib/enums/ModelInformation.tsx:146
 #: src/components/wizards/OrderPartsWizard.tsx:183
-#: src/pages/build/BuildDetail.tsx:221
+#: src/pages/build/BuildDetail.tsx:222
 #: src/pages/part/pricing/PurchaseHistoryPanel.tsx:33
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:644
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:677
 #: src/pages/stock/StockDetail.tsx:351
 #: src/tables/part/PartPurchaseOrdersTable.tsx:32
-#: src/tables/stock/StockItemTable.tsx:276
+#: src/tables/stock/StockItemTable.tsx:281
 #: src/tables/stock/StockTrackingTable.tsx:119
 msgid "Purchase Order"
 msgstr "Narudžbenica"
@@ -245,7 +247,7 @@ msgstr "Narudžbenica"
 #: src/pages/Index/Settings/SystemSettings.tsx:263
 #: src/pages/company/CompanyDetail.tsx:219
 #: src/pages/company/SupplierPartDetail.tsx:265
-#: src/pages/part/PartDetail.tsx:633
+#: src/pages/part/PartDetail.tsx:648
 #: src/pages/purchasing/PurchasingIndex.tsx:62
 msgid "Purchase Orders"
 msgstr "Narudžbenice"
@@ -259,9 +261,9 @@ msgid "Purchase Order Lines"
 msgstr "Linije narudžbenica"
 
 #: lib/enums/ModelInformation.tsx:161
-#: src/pages/build/BuildDetail.tsx:277
+#: src/pages/build/BuildDetail.tsx:278
 #: src/pages/part/pricing/SaleHistoryPanel.tsx:24
-#: src/pages/sales/SalesOrderDetail.tsx:633
+#: src/pages/sales/SalesOrderDetail.tsx:646
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:94
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:358
 #: src/pages/stock/StockDetail.tsx:360
@@ -275,7 +277,7 @@ msgstr "Nalog za prodaju"
 #: lib/enums/Roles.tsx:51
 #: src/pages/Index/Settings/SystemSettings.tsx:279
 #: src/pages/company/CompanyDetail.tsx:239
-#: src/pages/part/PartDetail.tsx:645
+#: src/pages/part/PartDetail.tsx:660
 #: src/pages/sales/SalesIndex.tsx:82
 msgid "Sales Orders"
 msgstr "Naloti za prodaju"
@@ -299,7 +301,7 @@ msgstr "Nalog za povrat"
 #: lib/enums/Roles.tsx:49
 #: src/pages/Index/Settings/SystemSettings.tsx:295
 #: src/pages/company/CompanyDetail.tsx:246
-#: src/pages/part/PartDetail.tsx:652
+#: src/pages/part/PartDetail.tsx:667
 #: src/pages/sales/SalesIndex.tsx:103
 msgid "Return Orders"
 msgstr "Nalozi za povrat"
@@ -326,9 +328,9 @@ msgstr "Adrese"
 #: lib/enums/ModelInformation.tsx:199
 #: src/pages/Index/Settings/AccountSettings/AccountDetailPanel.tsx:89
 #: src/pages/core/UserDetail.tsx:135
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:322
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:355
 #: src/pages/sales/ReturnOrderDetail.tsx:175
-#: src/pages/sales/SalesOrderDetail.tsx:234
+#: src/pages/sales/SalesOrderDetail.tsx:247
 msgid "Contact"
 msgstr "Kontakt"
 
@@ -439,7 +441,6 @@ msgstr "Liste selekcija"
 
 #: lib/enums/ModelInformation.tsx:272
 #: src/components/barcodes/BarcodeInput.tsx:114
-#: src/components/barcodes/LabelTextInput.tsx:134
 #: src/components/dashboard/DashboardLayout.tsx:224
 #: src/components/editors/NotesEditor.tsx:74
 #: src/components/editors/TemplateEditor/TemplateEditor.tsx:157
@@ -447,7 +448,7 @@ msgstr "Liste selekcija"
 #: src/components/forms/fields/ApiFormField.tsx:275
 #: src/components/forms/fields/TableField.tsx:45
 #: src/components/importer/ImportDataSelector.tsx:291
-#: src/components/importer/ImporterColumnSelector.tsx:216
+#: src/components/importer/ImporterColumnSelector.tsx:451
 #: src/components/modals/LicenseModal.tsx:85
 #: src/components/nav/NavigationTree.tsx:210
 #: src/components/nav/NotificationDrawer.tsx:235
@@ -456,6 +457,8 @@ msgstr "Liste selekcija"
 #: src/forms/BomForms.tsx:67
 #: src/functions/auth.tsx:612
 #: src/pages/ErrorPage.tsx:11
+#: src/pages/Index/SalesorderScanner.tsx:86
+#: src/pages/Index/SalesorderScanner.tsx:182
 #: src/pages/Index/Settings/AccountSettings/SecurityContent.tsx:124
 #: src/pages/Index/Settings/AccountSettings/SecurityContent.tsx:643
 #: src/pages/part/PartPricingPanel.tsx:71
@@ -463,11 +466,12 @@ msgstr "Liste selekcija"
 #: src/states/IconState.tsx:46
 #: src/states/IconState.tsx:76
 #: src/tables/InvenTreeTableHeader.tsx:119
-#: src/tables/bom/BomTable.tsx:475
+#: src/tables/bom/BomTable.tsx:721
 #: src/tables/part/ComponentVerificationChecklist.tsx:80
 #: src/tables/part/ComponentVerificationChecklist.tsx:158
 #: src/tables/part/ComponentVerificationChecklist.tsx:264
-#: src/tables/purchasing/BuildImpactTable.tsx:304
+#: src/tables/purchasing/BuildImpactTable.tsx:392
+#: src/tables/sales/useSalesOrderLineItemSummary.tsx:45
 #: src/tables/stock/StockItemTestResultTable.tsx:319
 msgid "Error"
 msgstr "Grеška"
@@ -479,8 +483,8 @@ msgid "Errors"
 msgstr "Greške"
 
 #: lib/enums/ModelInformation.tsx:280
-#: src/forms/SalesOrderForms.tsx:404
-#: src/tables/sales/SalesOrderShipmentTable.tsx:144
+#: src/forms/SalesOrderForms.tsx:414
+#: src/tables/sales/SalesOrderShipmentTable.tsx:159
 msgid "Courier Company"
 msgstr ""
 
@@ -495,8 +499,8 @@ msgstr ""
 #: lib/enums/Roles.tsx:39
 #: src/pages/Index/Settings/SystemSettings.tsx:244
 #: src/pages/build/BuildIndex.tsx:75
-#: src/pages/part/PartDetail.tsx:600
-#: src/pages/sales/SalesOrderDetail.tsx:441
+#: src/pages/part/PartDetail.tsx:603
+#: src/pages/sales/SalesOrderDetail.tsx:454
 msgid "Build Orders"
 msgstr "Nalozi za izradu"
 
@@ -512,7 +516,7 @@ msgstr "Inventarizacija"
 
 #: lib/enums/Roles.tsx:59
 #: src/defaults/links.tsx:44
-#: src/pages/part/PartDetail.tsx:714
+#: src/pages/part/PartDetail.tsx:729
 #: src/pages/project/ProjectList.tsx:240
 msgid "Projects"
 msgstr ""
@@ -558,6 +562,7 @@ msgid "Start scanning"
 msgstr "Započni skeniranje"
 
 #: src/components/barcodes/BarcodeInput.tsx:34
+#: src/pages/Index/SalesorderScanner.tsx:172
 #: src/tables/general/BarcodeScanTable.tsx:55
 #: src/tables/settings/BarcodeScanHistoryTable.tsx:64
 msgid "Barcode"
@@ -570,8 +575,6 @@ msgid "Scan"
 msgstr "Skeniraj"
 
 #: src/components/barcodes/BarcodeInput.tsx:53
-#: src/components/barcodes/LabelTextInput.tsx:56
-#: src/components/barcodes/LabelTextInput.tsx:244
 msgid "Camera Input"
 msgstr "Unos kamerom"
 
@@ -598,7 +601,8 @@ msgstr "Unesi podatke bar koda"
 #: src/components/barcodes/BarcodeScanDialog.tsx:49
 #: src/components/buttons/ScanButton.tsx:15
 #: src/components/nav/NavigationDrawer.tsx:129
-#: src/forms/PurchaseOrderForms.tsx:475
+#: src/forms/PurchaseOrderForms.tsx:510
+#: src/pages/Index/SalesorderScanner.tsx:213
 msgid "Scan Barcode"
 msgstr "Skeniraj barkod"
 
@@ -614,8 +618,9 @@ msgstr ""
 #: src/components/editors/NotesEditor.tsx:84
 #: src/components/editors/NotesEditor.tsx:118
 #: src/components/forms/ApiForm.tsx:445
+#: src/pages/Index/SalesorderScanner.tsx:85
 #: src/pages/Index/Settings/AdminCenter/CurrencyManagementPanel.tsx:45
-#: src/tables/bom/BomTable.tsx:466
+#: src/tables/bom/BomTable.tsx:712
 #: src/tables/part/ComponentVerificationChecklist.tsx:149
 #: src/tables/part/ComponentVerificationChecklist.tsx:246
 #: src/tables/settings/PendingTasksTable.tsx:68
@@ -633,93 +638,88 @@ msgstr "Greška pri skeniranju bar koda"
 
 #: src/components/barcodes/LabelTextInput.tsx:35
 #: src/components/barcodes/LabelTextScanDialog.tsx:107
-msgid "Label Text"
-msgstr ""
+#~ msgid "Label Text"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:36
 #: src/components/barcodes/LabelTextScanDialog.tsx:108
-msgid "Extract"
-msgstr ""
-
-#: src/components/barcodes/LabelTextInput.tsx:66
-#: src/components/details/DetailsImage.tsx:346
-msgid "Upload Image"
-msgstr "Učitaj sliku"
+#~ msgid "Extract"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:123
-msgid "Extracted Data"
-msgstr ""
+#~ msgid "Extracted Data"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:129
-msgid "No data extracted"
-msgstr ""
+#~ msgid "No data extracted"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:130
-msgid "Capture or upload an image to extract text"
-msgstr ""
+#~ msgid "Capture or upload an image to extract text"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:183
-msgid "Could not access camera. Please check permissions."
-msgstr ""
+#~ msgid "Could not access camera. Please check permissions."
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:202
-msgid "Camera not ready. Please try again."
-msgstr ""
+#~ msgid "Camera not ready. Please try again."
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:220
 #: src/components/barcodes/LabelTextInput.tsx:388
-msgid "No text could be extracted from the image."
-msgstr ""
+#~ msgid "No text could be extracted from the image."
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:224
 #: src/components/barcodes/LabelTextInput.tsx:392
-msgid "Failed to process image. Please try again."
-msgstr ""
+#~ msgid "Failed to process image. Please try again."
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:251
-msgid "Start Camera"
-msgstr ""
+#~ msgid "Start Camera"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:260
-msgid "Stop Camera"
-msgstr ""
+#~ msgid "Stop Camera"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:321
-msgid "Position label here"
-msgstr ""
+#~ msgid "Position label here"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:335
-msgid "Capture"
-msgstr ""
+#~ msgid "Capture"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:353
-msgid "Camera not active"
-msgstr ""
+#~ msgid "Camera not active"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:402
-msgid "Please select a valid image file"
-msgstr ""
+#~ msgid "Please select a valid image file"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:410
-msgid "Image Upload"
-msgstr ""
+#~ msgid "Image Upload"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:433
-msgid "Click to upload an image"
-msgstr ""
+#~ msgid "Click to upload an image"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextInput.tsx:434
-msgid "or drag and drop"
-msgstr ""
+#~ msgid "or drag and drop"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextScanDialog.tsx:43
-msgid "Extract Label Text"
-msgstr ""
+#~ msgid "Extract Label Text"
+#~ msgstr ""
 
 #: src/components/barcodes/LabelTextScanDialog.tsx:84
 #: src/components/barcodes/LabelTextScanDialog.tsx:88
-msgid "Failed to process extracted data"
-msgstr ""
+#~ msgid "Failed to process extracted data"
+#~ msgstr ""
 
 #: src/components/barcodes/QRCode.tsx:94
 msgid "Low (7%)"
@@ -758,10 +758,10 @@ msgid "Failed to link barcode"
 msgstr "Greška pri povezivanju bar koda"
 
 #: src/components/barcodes/QRCode.tsx:179
-#: src/pages/part/PartDetail.tsx:280
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:315
+#: src/pages/part/PartDetail.tsx:283
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:336
 #: src/pages/sales/ReturnOrderDetail.tsx:168
-#: src/pages/sales/SalesOrderDetail.tsx:227
+#: src/pages/sales/SalesOrderDetail.tsx:228
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:168
 msgid "Link"
 msgstr "Linkuj"
@@ -791,11 +791,11 @@ msgstr "Iskopirano"
 msgid "Copy"
 msgstr "Kopiraj"
 
-#: src/components/buttons/PrintingActions.tsx:57
+#: src/components/buttons/PrintingActions.tsx:58
 msgid "Printing Labels"
 msgstr ""
 
-#: src/components/buttons/PrintingActions.tsx:62
+#: src/components/buttons/PrintingActions.tsx:63
 msgid "Printing Reports"
 msgstr ""
 
@@ -811,7 +811,7 @@ msgstr ""
 #~ msgid "Label printing completed successfully"
 #~ msgstr "Label printing completed successfully"
 
-#: src/components/buttons/PrintingActions.tsx:119
+#: src/components/buttons/PrintingActions.tsx:120
 msgid "Include MPN"
 msgstr ""
 
@@ -819,19 +819,19 @@ msgstr ""
 #~ msgid "The label could not be generated"
 #~ msgstr "The label could not be generated"
 
-#: src/components/buttons/PrintingActions.tsx:127
+#: src/components/buttons/PrintingActions.tsx:128
 msgid "Include Category"
 msgstr ""
 
-#: src/components/buttons/PrintingActions.tsx:135
+#: src/components/buttons/PrintingActions.tsx:136
 msgid "Include Description"
 msgstr ""
 
-#: src/components/buttons/PrintingActions.tsx:143
+#: src/components/buttons/PrintingActions.tsx:144
 msgid "Include Stock Location"
 msgstr ""
 
-#: src/components/buttons/PrintingActions.tsx:151
+#: src/components/buttons/PrintingActions.tsx:152
 msgid "Include Quantity"
 msgstr ""
 
@@ -844,31 +844,35 @@ msgstr ""
 #~ msgstr "Report printing completed successfully"
 
 #: src/components/buttons/PrintingActions.tsx:159
+msgid "Include Substitute Parts"
+msgstr ""
+
+#: src/components/buttons/PrintingActions.tsx:159
 #~ msgid "The report could not be generated"
 #~ msgstr "The report could not be generated"
 
-#: src/components/buttons/PrintingActions.tsx:162
+#: src/components/buttons/PrintingActions.tsx:170
 msgid "Print Label"
 msgstr "Štampaj naziv"
 
-#: src/components/buttons/PrintingActions.tsx:168
-#: src/components/buttons/PrintingActions.tsx:202
+#: src/components/buttons/PrintingActions.tsx:176
+#: src/components/buttons/PrintingActions.tsx:210
 msgid "Print"
 msgstr "Štampaj"
 
-#: src/components/buttons/PrintingActions.tsx:186
+#: src/components/buttons/PrintingActions.tsx:194
 msgid "Print Report"
 msgstr "Greška u štampanju"
 
-#: src/components/buttons/PrintingActions.tsx:223
+#: src/components/buttons/PrintingActions.tsx:231
 msgid "Printing Actions"
 msgstr "Opcije štampanja"
 
-#: src/components/buttons/PrintingActions.tsx:228
+#: src/components/buttons/PrintingActions.tsx:236
 msgid "Print Labels"
 msgstr "Štampaj nazive"
 
-#: src/components/buttons/PrintingActions.tsx:234
+#: src/components/buttons/PrintingActions.tsx:242
 msgid "Print Reports"
 msgstr "Štampaj izveštaje"
 
@@ -952,7 +956,7 @@ msgid "Next month"
 msgstr ""
 
 #: src/components/calendar/Calendar.tsx:175
-#: src/tables/InvenTreeTableHeader.tsx:254
+#: src/tables/InvenTreeTableHeader.tsx:270
 msgid "Download data"
 msgstr ""
 
@@ -1280,7 +1284,7 @@ msgstr "Ukloniti sliku sa ovog predmeta?"
 #: src/tables/RowActions.tsx:85
 #: src/tables/build/BuildOutputTable.tsx:506
 #: src/tables/part/ComponentVerificationChecklist.tsx:177
-#: src/tables/purchasing/BuildImpactTable.tsx:552
+#: src/tables/purchasing/BuildImpactTable.tsx:1017
 msgid "Cancel"
 msgstr "Poništi"
 
@@ -1313,7 +1317,7 @@ msgid "Upload Error"
 msgstr "Greška prilikom dodavanja"
 
 #: src/components/details/DetailsImage.tsx:250
-#: src/forms/PurchaseOrderForms.tsx:909
+#: src/forms/PurchaseOrderForms.tsx:944
 msgid "Clear"
 msgstr "Obriši"
 
@@ -1339,6 +1343,10 @@ msgstr "Preuzmi sliku sa druge lokacije"
 #: src/components/details/DetailsImage.tsx:339
 msgid "Upload new image"
 msgstr "Učitaj novu sliku"
+
+#: src/components/details/DetailsImage.tsx:346
+msgid "Upload Image"
+msgstr "Učitaj sliku"
 
 #: src/components/details/DetailsImage.tsx:359
 msgid "Delete image"
@@ -1683,6 +1691,7 @@ msgstr "Resetujte lozinku"
 #: src/components/forms/AuthenticationForm.tsx:300
 #: src/pages/Auth/Reset.tsx:17
 #: src/pages/core/UserDetail.tsx:71
+#: src/tables/AdvancedTableSearch.tsx:20
 msgid "Email"
 msgstr "E-pošta"
 
@@ -1761,7 +1770,7 @@ msgstr "Host"
 #: src/components/plugins/PluginDrawer.tsx:68
 #: src/pages/Index/Settings/AdminCenter/UnitManagementPanel.tsx:19
 #: src/pages/part/CategoryDetail.tsx:86
-#: src/pages/part/PartDetail.tsx:190
+#: src/pages/part/PartDetail.tsx:193
 #: src/pages/stock/LocationDetail.tsx:84
 #: src/tables/machine/MachineTypeTable.tsx:71
 #: src/tables/machine/MachineTypeTable.tsx:117
@@ -1906,21 +1915,23 @@ msgstr "Izaberi pakovanje"
 msgid "{0} icons"
 msgstr "{0} ikone"
 
-#: src/components/forms/fields/RelatedModelField.tsx:322
+#: src/components/forms/fields/RelatedModelField.tsx:394
 #: src/components/nav/Header.tsx:134
+#: src/pages/Index/SalesorderScanner.tsx:75
 #: src/pages/Index/Settings/UserSettings.tsx:65
-#: src/pages/part/PartDetail.tsx:1012
+#: src/pages/part/PartDetail.tsx:1027
+#: src/tables/AdvancedTableSearch.tsx:84
 #: src/tables/Search.tsx:27
 msgid "Search"
 msgstr "Pretraga"
 
-#: src/components/forms/fields/RelatedModelField.tsx:323
+#: src/components/forms/fields/RelatedModelField.tsx:395
 #: src/components/modals/AboutInvenTreeModal.tsx:94
 #: src/pages/Index/Settings/AccountSettings/SecurityContent.tsx:332
 msgid "Loading"
 msgstr "Učitavanje"
 
-#: src/components/forms/fields/RelatedModelField.tsx:325
+#: src/components/forms/fields/RelatedModelField.tsx:397
 msgid "No results found"
 msgstr "Nema pronađenih rezultata"
 
@@ -1987,6 +1998,7 @@ msgstr "Filtriraj prema validacionom statusu reda"
 #: src/components/importer/ImportDataSelector.tsx:469
 #: src/components/wizards/WizardDrawer.tsx:101
 #: src/tables/build/BuildOutputTable.tsx:479
+#: src/tables/sales/SalesOrderTable.tsx:2261
 msgid "Complete"
 msgstr "Završi"
 
@@ -2002,18 +2014,6 @@ msgstr "Učitaj izabrane redove"
 msgid "Processing Data"
 msgstr "Obrađivanje podataka"
 
-#: src/components/importer/ImporterColumnSelector.tsx:55
-#: src/components/importer/ImporterColumnSelector.tsx:185
-#: src/components/items/ErrorItem.tsx:12
-#: src/functions/api.tsx:60
-#: src/functions/auth.tsx:333
-msgid "An error occurred"
-msgstr "Desila se greška"
-
-#: src/components/importer/ImporterColumnSelector.tsx:67
-msgid "Select column, or leave blank to ignore this field."
-msgstr "Izaberi kolonu, ili ostavi prazno da se polje ne koristi"
-
 #: src/components/importer/ImporterColumnSelector.tsx:91
 #~ msgid "Select a column from the data file"
 #~ msgstr "Select a column from the data file"
@@ -2026,31 +2026,47 @@ msgstr "Izaberi kolonu, ili ostavi prazno da se polje ne koristi"
 #~ msgid "Imported Column Name"
 #~ msgstr "Imported Column Name"
 
-#: src/components/importer/ImporterColumnSelector.tsx:191
+#: src/components/importer/ImporterColumnSelector.tsx:297
+#: src/components/importer/ImporterColumnSelector.tsx:401
+#: src/components/items/ErrorItem.tsx:12
+#: src/functions/api.tsx:60
+#: src/functions/auth.tsx:333
+msgid "An error occurred"
+msgstr "Desila se greška"
+
+#: src/components/importer/ImporterColumnSelector.tsx:309
+msgid "Select column, or leave blank to ignore this field."
+msgstr "Izaberi kolonu, ili ostavi prazno da se polje ne koristi"
+
+#: src/components/importer/ImporterColumnSelector.tsx:414
 msgid "Ignore this field"
 msgstr "Ignoriši ovo polje"
 
-#: src/components/importer/ImporterColumnSelector.tsx:205
+#: src/components/importer/ImporterColumnSelector.tsx:427
 msgid "Mapping data columns to database fields"
 msgstr "Mapiranje kolona podataka u polja baze podataka"
 
-#: src/components/importer/ImporterColumnSelector.tsx:210
+#: src/components/importer/ImporterColumnSelector.tsx:437
 msgid "Accept Column Mapping"
 msgstr "Prihvati mapiranje kolona"
 
-#: src/components/importer/ImporterColumnSelector.tsx:223
+#: src/components/importer/ImporterColumnSelector.tsx:446
+msgid "Starting import..."
+msgstr ""
+
+#: src/components/importer/ImporterColumnSelector.tsx:459
 msgid "Database Field"
 msgstr "Polje baze podataka"
 
-#: src/components/importer/ImporterColumnSelector.tsx:224
+#: src/components/importer/ImporterColumnSelector.tsx:460
 msgid "Field Description"
 msgstr "Opis polja"
 
-#: src/components/importer/ImporterColumnSelector.tsx:225
+#: src/components/importer/ImporterColumnSelector.tsx:461
 msgid "Imported Column"
 msgstr "Uvežena kolona"
 
-#: src/components/importer/ImporterColumnSelector.tsx:226
+#: src/components/importer/ImporterColumnSelector.tsx:462
 msgid "Default Value"
 msgstr "Podrazmevana vrednost"
 
@@ -2106,18 +2122,26 @@ msgstr "Status učitavanja je nepoznat"
 msgid "Importing Data"
 msgstr "Učitavanje podataka"
 
-#: src/components/importer/ImporterImportProgress.tsx:36
-msgid "Importing Records"
-msgstr "Učitavanje zapisa"
-
-#: src/components/importer/ImporterImportProgress.tsx:39
-#: src/tables/settings/ImportSessionTable.tsx:81
-msgid "Imported Rows"
-msgstr "Učitani redovi"
-
 #: src/components/importer/ImporterImportProgress.tsx:39
 #~ msgid "Imported rows"
 #~ msgstr "Imported rows"
+
+#: src/components/importer/ImporterImportProgress.tsx:89
+msgid "Importing Records"
+msgstr "Učitavanje zapisa"
+
+#: src/components/importer/ImporterImportProgress.tsx:89
+msgid "Processing Records"
+msgstr ""
+
+#: src/components/importer/ImporterImportProgress.tsx:96
+msgid "Reading file... Please wait"
+msgstr ""
+
+#: src/components/importer/ImporterImportProgress.tsx:103
+#: src/tables/settings/ImportSessionTable.tsx:81
+msgid "Imported Rows"
+msgstr "Učitani redovi"
 
 #: src/components/items/ActionDropdown.tsx:133
 msgid "Options"
@@ -2289,17 +2313,17 @@ msgid "No items"
 msgstr ""
 
 #: src/components/items/TransferList.tsx:161
-#: src/pages/part/PartDetail.tsx:833
+#: src/pages/part/PartDetail.tsx:848
 #: src/pages/purchasing/BuildImpactReport.tsx:124
 #: src/pages/stock/StockDetail.tsx:264
 #: src/pages/stock/StockDetail.tsx:950
-#: src/tables/build/BuildLineTable.tsx:193
+#: src/tables/build/BuildLineTable.tsx:194
 #: src/tables/part/PartTable.tsx:185
-#: src/tables/part/PartTable.tsx:571
-#: src/tables/purchasing/BuildImpactTable.tsx:196
-#: src/tables/purchasing/BuildImpactTable.tsx:401
-#: src/tables/stock/StockItemTable.tsx:179
-#: src/tables/stock/StockItemTable.tsx:380
+#: src/tables/part/PartTable.tsx:698
+#: src/tables/purchasing/BuildImpactTable.tsx:299
+#: src/tables/purchasing/BuildImpactTable.tsx:620
+#: src/tables/stock/StockItemTable.tsx:180
+#: src/tables/stock/StockItemTable.tsx:385
 msgid "Available"
 msgstr "Dostupno"
 
@@ -2633,15 +2657,15 @@ msgstr "Odjavljivanje"
 #: src/defaults/links.tsx:50
 #: src/forms/StockForms.tsx:739
 #: src/pages/Index/Settings/SystemSettings.tsx:219
-#: src/pages/part/PartDetail.tsx:557
+#: src/pages/part/PartDetail.tsx:560
 #: src/pages/stock/LocationDetail.tsx:390
 #: src/pages/stock/StockDetail.tsx:628
-#: src/tables/stock/StockItemTable.tsx:82
+#: src/tables/stock/StockItemTable.tsx:83
 msgid "Stock"
 msgstr "Zalihe"
 
 #: src/components/nav/NavigationDrawer.tsx:91
-#: src/pages/build/BuildDetail.tsx:716
+#: src/pages/build/BuildDetail.tsx:728
 #: src/pages/build/BuildIndex.tsx:102
 msgid "Manufacturing"
 msgstr "Proizvodnja"
@@ -2652,7 +2676,7 @@ msgstr "Proizvodnja"
 #: src/pages/company/ManufacturerPartDetail.tsx:260
 #: src/pages/company/SupplierDetail.tsx:9
 #: src/pages/company/SupplierPartDetail.tsx:355
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:647
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:680
 #: src/pages/purchasing/PurchasingIndex.tsx:130
 msgid "Purchasing"
 msgstr "Kupovina"
@@ -2662,7 +2686,7 @@ msgstr "Kupovina"
 #: src/pages/company/CustomerDetail.tsx:9
 #: src/pages/sales/ReturnOrderDetail.tsx:521
 #: src/pages/sales/SalesIndex.tsx:139
-#: src/pages/sales/SalesOrderDetail.tsx:638
+#: src/pages/sales/SalesOrderDetail.tsx:651
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:360
 msgid "Sales"
 msgstr "Prodaja"
@@ -2678,7 +2702,7 @@ msgid "Navigation"
 msgstr "Navigacija"
 
 #: src/components/nav/NavigationDrawer.tsx:198
-#: src/forms/PurchaseOrderForms.tsx:880
+#: src/forms/PurchaseOrderForms.tsx:915
 #: src/forms/StockForms.tsx:741
 #: src/forms/StockForms.tsx:785
 #: src/forms/StockForms.tsx:824
@@ -2686,7 +2710,7 @@ msgstr "Navigacija"
 #: src/forms/StockForms.tsx:939
 #: src/pages/Index/Settings/AccountSettings/SecurityContent.tsx:456
 #: src/tables/RowActions.tsx:155
-#: src/tables/build/BuildLineTable.tsx:106
+#: src/tables/build/BuildLineTable.tsx:107
 msgid "Actions"
 msgstr "Akcije"
 
@@ -2737,7 +2761,7 @@ msgstr ""
 
 #: src/components/nav/SearchDrawer.tsx:288
 #: src/pages/company/ManufacturerPartDetail.tsx:176
-#: src/pages/part/PartDetail.tsx:620
+#: src/pages/part/PartDetail.tsx:623
 #: src/pages/part/PartSupplierDetail.tsx:15
 #: src/pages/purchasing/PurchasingIndex.tsx:83
 msgid "Suppliers"
@@ -2844,22 +2868,25 @@ msgstr "Informacije o ekstenziji"
 
 #: src/components/plugins/PluginDrawer.tsx:73
 #: src/forms/selectionListFields.tsx:104
-#: src/pages/build/BuildDetail.tsx:238
+#: src/pages/build/BuildDetail.tsx:239
 #: src/pages/company/CompanyDetail.tsx:93
 #: src/pages/company/ManufacturerPartDetail.tsx:91
 #: src/pages/company/ManufacturerPartDetail.tsx:118
 #: src/pages/company/SupplierPartDetail.tsx:143
 #: src/pages/part/CategoryDetail.tsx:106
-#: src/pages/part/PartDetail.tsx:211
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:238
+#: src/pages/part/PartDetail.tsx:214
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:244
 #: src/pages/sales/ReturnOrderDetail.tsx:109
-#: src/pages/sales/SalesOrderDetail.tsx:158
+#: src/pages/sales/SalesOrderDetail.tsx:159
 #: src/pages/stock/LocationDetail.tsx:104
-#: src/tables/ColumnRenderers.tsx:240
-#: src/tables/build/BuildAllocatedStockTable.tsx:88
+#: src/tables/ColumnRenderers.tsx:279
+#: src/tables/build/BuildAllocatedStockTable.tsx:89
 #: src/tables/machine/MachineTypeTable.tsx:127
 #: src/tables/machine/MachineTypeTable.tsx:238
 #: src/tables/plugin/PluginListTable.tsx:110
+#: src/tables/purchasing/BuildImpactTable.tsx:536
+#: src/tables/purchasing/BuildImpactTable.tsx:617
+#: src/tables/sales/useSalesOrderLineItemSummary.tsx:66
 msgid "Description"
 msgstr "Opis"
 
@@ -2870,7 +2897,7 @@ msgstr "Autor"
 #: src/components/plugins/PluginDrawer.tsx:83
 #: src/pages/part/pricing/PurchaseHistoryPanel.tsx:41
 #: src/pages/part/pricing/SaleHistoryPanel.tsx:38
-#: src/tables/ColumnRenderers.tsx:391
+#: src/tables/ColumnRenderers.tsx:430
 #: src/tables/build/BuildOrderTestTable.tsx:151
 #: src/tables/settings/StocktakeReportTable.tsx:41
 msgid "Date"
@@ -2881,7 +2908,7 @@ msgstr "Datum"
 #: src/pages/Index/Settings/AccountSettings/AccountDetailPanel.tsx:68
 #: src/pages/core/UserDetail.tsx:81
 #: src/pages/core/UserDetail.tsx:209
-#: src/pages/part/PartDetail.tsx:378
+#: src/pages/part/PartDetail.tsx:381
 #: src/tables/bom/UsedInTable.tsx:93
 #: src/tables/company/CompanyTable.tsx:57
 #: src/tables/company/CompanyTable.tsx:122
@@ -2896,7 +2923,7 @@ msgstr "Datum"
 #: src/tables/purchasing/SupplierPartTable.tsx:177
 #: src/tables/settings/ApiTokenTable.tsx:63
 #: src/tables/settings/UserTable.tsx:406
-#: src/tables/stock/StockItemTable.tsx:359
+#: src/tables/stock/StockItemTable.tsx:364
 msgid "Active"
 msgstr "Aktivno"
 
@@ -2978,13 +3005,13 @@ msgstr "Greška prilikom učitavanja sadržaja"
 msgid "Error occurred while loading plugin content"
 msgstr "Desila se greška prilikom učitavanja sadržaja ekstenzije"
 
-#: src/components/render/Instance.tsx:237
-msgid "Unknown model: {model_name}"
-msgstr ""
-
 #: src/components/render/Instance.tsx:238
 #~ msgid "Unknown model: {model}"
 #~ msgstr "Unknown model: {model}"
+
+#: src/components/render/Instance.tsx:245
+msgid "Unknown model: {model_name}"
+msgstr ""
 
 #: src/components/render/ModelType.tsx:234
 #~ msgid "Purchase Order Line Item"
@@ -3009,24 +3036,24 @@ msgstr "Pošiljka"
 
 #: src/components/render/Part.tsx:25
 #: src/components/render/Plugin.tsx:17
-#: src/pages/company/CompanyDetail.tsx:338
+#: src/pages/company/CompanyDetail.tsx:341
 #: src/pages/company/SupplierPartDetail.tsx:368
 #: src/pages/core/UserDetail.tsx:211
-#: src/pages/part/PartDetail.tsx:863
+#: src/pages/part/PartDetail.tsx:878
 msgid "Inactive"
 msgstr "Neaktivno"
 
 #: src/components/render/Part.tsx:28
-#: src/tables/bom/BomTable.tsx:218
+#: src/tables/bom/BomTable.tsx:464
 #: src/tables/part/PartTable.tsx:200
-#: src/tables/part/PartTable.tsx:586
+#: src/tables/part/PartTable.tsx:713
 msgid "No stock"
 msgstr "Nema zalihe"
 
 #: src/components/render/Stock.tsx:61
 #: src/pages/stock/StockDetail.tsx:197
 #: src/pages/stock/StockDetail.tsx:938
-#: src/tables/build/BuildAllocatedStockTable.tsx:122
+#: src/tables/build/BuildAllocatedStockTable.tsx:123
 #: src/tables/build/BuildOutputTable.tsx:98
 #: src/tables/sales/SalesOrderAllocationTable.tsx:144
 msgid "Serial Number"
@@ -3036,9 +3063,12 @@ msgstr "Serijski broj"
 #: src/components/wizards/OrderPartsWizard.tsx:222
 #: src/forms/BuildForms.tsx:237
 #: src/forms/BuildForms.tsx:591
-#: src/forms/PurchaseOrderForms.tsx:878
+#: src/forms/PurchaseOrderForms.tsx:913
 #: src/forms/ReturnOrderForms.tsx:240
 #: src/forms/SalesOrderForms.tsx:281
+#: src/pages/part/PartSalesSummary.tsx:110
+#: src/pages/part/PartSalesSummary.tsx:143
+#: src/pages/part/PartSalesSummary.tsx:178
 #: src/pages/part/PartStocktakeDetail.tsx:61
 #: src/pages/part/PartStocktakeDetail.tsx:239
 #: src/pages/part/PartStocktakeDetail.tsx:263
@@ -3047,11 +3077,12 @@ msgstr "Serijski broj"
 #: src/pages/part/pricing/PriceBreakPanel.tsx:172
 #: src/pages/stock/StockDetail.tsx:257
 #: src/pages/stock/StockDetail.tsx:944
-#: src/tables/build/BuildLineTable.tsx:84
+#: src/tables/bom/BomTable.tsx:363
+#: src/tables/build/BuildLineTable.tsx:85
 #: src/tables/build/BuildOrderTestTable.tsx:198
 #: src/tables/part/PartPurchaseOrdersTable.tsx:94
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:171
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:202
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:186
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:217
 #: src/tables/purchasing/SupplierPriceBreakTable.tsx:65
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:120
 #: src/tables/stock/StockTrackingTable.tsx:71
@@ -3070,7 +3101,9 @@ msgstr "Količina"
 #: src/forms/StockForms.tsx:937
 #: src/forms/StockForms.tsx:985
 #: src/forms/StockForms.tsx:1029
-#: src/tables/build/BuildLineTable.tsx:94
+#: src/tables/build/BuildLineTable.tsx:95
+#: src/tables/sales/SalesOrderTable.tsx:2302
+#: src/tables/sales/SalesOrderTable.tsx:2507
 msgid "Batch"
 msgstr "Serija"
 
@@ -3550,8 +3583,8 @@ msgid "Please correct the errors in the selected parts"
 msgstr "Molimo ispravite greške u izabranim delovima"
 
 #: src/components/wizards/OrderPartsWizard.tsx:424
-#: src/tables/build/BuildLineTable.tsx:664
-#: src/tables/part/PartTable.tsx:487
+#: src/tables/build/BuildLineTable.tsx:673
+#: src/tables/part/PartTable.tsx:497
 #: src/tables/sales/SalesOrderLineItemTable.tsx:345
 msgid "Order Parts"
 msgstr "Naruči delove"
@@ -3769,8 +3802,16 @@ msgid "Scan a barcode or QR code"
 msgstr "Skeniraj bar kod ili QR kod"
 
 #: src/defaults/actions.tsx:79
+msgid "Sales Order Scanner"
+msgstr ""
+
+#: src/defaults/actions.tsx:79
 #~ msgid "Custom Scanner"
 #~ msgstr ""
+
+#: src/defaults/actions.tsx:80
+msgid "Open the Sales Order Scanner tool"
+msgstr ""
 
 #: src/defaults/actions.tsx:80
 #~ msgid "Open the custom scanner tool"
@@ -4054,7 +4095,7 @@ msgstr "Sledeći serijski broj"
 #~ msgstr "Remove output"
 
 #: src/forms/BuildForms.tsx:305
-#: src/tables/build/BuildAllocatedStockTable.tsx:152
+#: src/tables/build/BuildAllocatedStockTable.tsx:181
 #: src/tables/build/BuildOrderTestTable.tsx:177
 #: src/tables/build/BuildOrderTestTable.tsx:201
 #: src/tables/build/BuildOutputTable.tsx:532
@@ -4064,32 +4105,34 @@ msgstr "Izlazna kompilacija"
 #: src/forms/BuildForms.tsx:307
 #: src/forms/BuildForms.tsx:381
 #: src/forms/BuildForms.tsx:445
-#: src/forms/PurchaseOrderForms.tsx:756
+#: src/forms/PurchaseOrderForms.tsx:791
 #: src/forms/ReturnOrderForms.tsx:194
 #: src/forms/ReturnOrderForms.tsx:241
 #: src/forms/StockForms.tsx:660
+#: src/pages/Index/SalesorderScanner.tsx:81
+#: src/pages/Index/SalesorderScanner.tsx:176
 #: src/pages/Index/Settings/AccountSettings/AccountDetailPanel.tsx:87
-#: src/pages/build/BuildDetail.tsx:199
+#: src/pages/build/BuildDetail.tsx:200
 #: src/pages/core/UserDetail.tsx:151
 #: src/pages/purchasing/BuildImpactReport.tsx:128
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:244
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:250
 #: src/pages/sales/ReturnOrderDetail.tsx:115
-#: src/pages/sales/SalesOrderDetail.tsx:164
+#: src/pages/sales/SalesOrderDetail.tsx:165
 #: src/pages/stock/StockDetail.tsx:164
 #: src/tables/Filter.tsx:257
 #: src/tables/build/BuildOutputTable.tsx:363
 #: src/tables/machine/MachineListTable.tsx:338
 #: src/tables/part/ComponentVerificationChecklist.tsx:280
 #: src/tables/part/PartPurchaseOrdersTable.tsx:38
-#: src/tables/purchasing/BuildImpactTable.tsx:200
-#: src/tables/purchasing/BuildImpactTable.tsx:348
-#: src/tables/purchasing/BuildImpactTable.tsx:405
+#: src/tables/purchasing/BuildImpactTable.tsx:303
+#: src/tables/purchasing/BuildImpactTable.tsx:537
+#: src/tables/purchasing/BuildImpactTable.tsx:625
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:134
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:171
 #: src/tables/settings/CustomStateTable.tsx:79
 #: src/tables/settings/EmailTable.tsx:55
 #: src/tables/settings/ImportSessionTable.tsx:115
-#: src/tables/stock/StockItemTable.tsx:364
+#: src/tables/stock/StockItemTable.tsx:369
 #: src/tables/stock/StockTrackingTable.tsx:64
 msgid "Status"
 msgstr "Status"
@@ -4146,15 +4189,15 @@ msgstr "Izlazne kompilacije poništene"
 
 #: src/forms/BuildForms.tsx:589
 #: src/forms/SalesOrderForms.tsx:279
-#: src/tables/build/BuildLineTable.tsx:188
+#: src/tables/build/BuildLineTable.tsx:189
 #: src/tables/sales/SalesOrderLineItemTable.tsx:317
-#: src/tables/stock/StockItemTable.tsx:375
+#: src/tables/stock/StockItemTable.tsx:380
 msgid "Allocated"
 msgstr "Alocirano"
 
 #: src/forms/BuildForms.tsx:623
 #: src/forms/SalesOrderForms.tsx:268
-#: src/pages/build/BuildDetail.tsx:314
+#: src/pages/build/BuildDetail.tsx:326
 msgid "Source Location"
 msgstr "Lokacija izvora"
 
@@ -4165,9 +4208,9 @@ msgstr "Izaberi lokaciju izvora radi alokacije zaliha"
 
 #: src/forms/BuildForms.tsx:644
 #: src/forms/SalesOrderForms.tsx:309
-#: src/tables/build/BuildLineTable.tsx:458
-#: src/tables/build/BuildLineTable.tsx:590
-#: src/tables/build/BuildLineTable.tsx:718
+#: src/tables/build/BuildLineTable.tsx:459
+#: src/tables/build/BuildLineTable.tsx:591
+#: src/tables/build/BuildLineTable.tsx:727
 #: src/tables/sales/SalesOrderLineItemTable.tsx:355
 #: src/tables/sales/SalesOrderLineItemTable.tsx:386
 msgid "Allocate Stock"
@@ -4182,16 +4225,24 @@ msgstr "Stavke zaliha alocirane"
 #~ msgid "Company updated"
 #~ msgstr "Company updated"
 
-#: src/forms/PartForms.tsx:77
-#: src/forms/PartForms.tsx:164
+#: src/forms/PartForms.tsx:36
+msgid "Part number"
+msgstr ""
+
+#: src/forms/PartForms.tsx:39
+#~ msgid "Automatically generated upon creation"
+#~ msgstr ""
+
+#: src/forms/PartForms.tsx:85
+#: src/forms/PartForms.tsx:172
 #: src/pages/part/CategoryDetail.tsx:122
-#: src/pages/part/PartDetail.tsx:431
+#: src/pages/part/PartDetail.tsx:434
 #: src/tables/part/PartCategoryTable.tsx:94
 #: src/tables/part/PartTable.tsx:367
 msgid "Subscribed"
 msgstr "Pretplaćeni"
 
-#: src/forms/PartForms.tsx:78
+#: src/forms/PartForms.tsx:86
 msgid "Subscribe to notifications for this part"
 msgstr "Pretplati se za obaveštenja o ovom delu"
 
@@ -4207,57 +4258,73 @@ msgstr "Pretplati se za obaveštenja o ovom delu"
 #~ msgid "Part updated"
 #~ msgstr "Part updated"
 
-#: src/forms/PartForms.tsx:150
+#: src/forms/PartForms.tsx:158
 msgid "Parent part category"
 msgstr "Kategorija sa delovima veće kategorije"
 
-#: src/forms/PartForms.tsx:165
+#: src/forms/PartForms.tsx:173
 msgid "Subscribe to notifications for this category"
 msgstr "Pretplati se za obaveštenja za ovu kategoriju"
 
-#: src/forms/PurchaseOrderForms.tsx:218
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:298
-msgid "Shipping Charge"
+#: src/forms/PurchaseOrderForms.tsx:151
+#~ msgid "Case and package information"
+#~ msgstr ""
+
+#: src/forms/PurchaseOrderForms.tsx:164
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:156
+msgid "Case / Package"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:219
-msgid "Shipping charge for this order"
+#: src/forms/PurchaseOrderForms.tsx:224
+#~ msgid "Shipping charge for this order"
+#~ msgstr ""
+
+#: src/forms/PurchaseOrderForms.tsx:275
+msgid "Bank Transfer (INR)"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:406
-msgid "Assign Batch Code and Serial Numbers"
-msgstr "Dodeli kod serije i serijski broj"
+#: src/forms/PurchaseOrderForms.tsx:279
+msgid "Total Tax (INR)"
+msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:408
-msgid "Assign Batch Code"
-msgstr "Dodeli kod serije"
+#: src/forms/PurchaseOrderForms.tsx:283
+msgid "Exchange Rate"
+msgstr ""
 
 #: src/forms/PurchaseOrderForms.tsx:421
 #~ msgid "Assign Batch Code{0}"
 #~ msgstr "Assign Batch Code{0}"
 
-#: src/forms/PurchaseOrderForms.tsx:428
-msgid "Choose Location"
-msgstr "Izaberi lokaciju"
+#: src/forms/PurchaseOrderForms.tsx:441
+msgid "Assign Batch Code and Serial Numbers"
+msgstr "Dodeli kod serije i serijski broj"
 
-#: src/forms/PurchaseOrderForms.tsx:436
-msgid "Item Destination selected"
-msgstr "Destinacije stavke odabrana"
+#: src/forms/PurchaseOrderForms.tsx:443
+msgid "Assign Batch Code"
+msgstr "Dodeli kod serije"
 
 #: src/forms/PurchaseOrderForms.tsx:444
 #: src/forms/StockForms.tsx:428
 #~ msgid "Remove item from list"
 #~ msgstr "Remove item from list"
 
-#: src/forms/PurchaseOrderForms.tsx:446
+#: src/forms/PurchaseOrderForms.tsx:463
+msgid "Choose Location"
+msgstr "Izaberi lokaciju"
+
+#: src/forms/PurchaseOrderForms.tsx:471
+msgid "Item Destination selected"
+msgstr "Destinacije stavke odabrana"
+
+#: src/forms/PurchaseOrderForms.tsx:481
 msgid "Part category default location selected"
 msgstr "Podrazmevana lokacija kategorije dela izabrana"
 
-#: src/forms/PurchaseOrderForms.tsx:456
+#: src/forms/PurchaseOrderForms.tsx:491
 msgid "Received stock location selected"
 msgstr "Primljena lokacija zaliha selektovana"
 
-#: src/forms/PurchaseOrderForms.tsx:464
+#: src/forms/PurchaseOrderForms.tsx:499
 msgid "Default location selected"
 msgstr "Podrazumevana lokacija izabrana"
 
@@ -4265,35 +4332,39 @@ msgstr "Podrazumevana lokacija izabrana"
 #~ msgid "Set Location"
 #~ msgstr "Podesi lokaciju"
 
-#: src/forms/PurchaseOrderForms.tsx:563
-msgid "Set Expiry Date"
-msgstr ""
-
 #: src/forms/PurchaseOrderForms.tsx:566
 #~ msgid "Serial numbers"
 #~ msgstr "Serial numbers"
-
-#: src/forms/PurchaseOrderForms.tsx:571
-#: src/forms/StockForms.tsx:641
-msgid "Adjust Packaging"
-msgstr "Doradi pakovanje"
-
-#: src/forms/PurchaseOrderForms.tsx:579
-#: src/forms/StockForms.tsx:632
-#: src/hooks/UseStockAdjustActions.tsx:144
-msgid "Change Status"
-msgstr "Promeni status"
 
 #: src/forms/PurchaseOrderForms.tsx:582
 #~ msgid "Store at line item destination"
 #~ msgstr "Store at line item destination"
 
-#: src/forms/PurchaseOrderForms.tsx:585
+#: src/forms/PurchaseOrderForms.tsx:598
+msgid "Set Expiry Date"
+msgstr ""
+
+#: src/forms/PurchaseOrderForms.tsx:606
+#: src/forms/StockForms.tsx:641
+msgid "Adjust Packaging"
+msgstr "Doradi pakovanje"
+
+#: src/forms/PurchaseOrderForms.tsx:614
+#: src/forms/StockForms.tsx:632
+#: src/hooks/UseStockAdjustActions.tsx:144
+msgid "Change Status"
+msgstr "Promeni status"
+
+#: src/forms/PurchaseOrderForms.tsx:620
 msgid "Add Note"
 msgstr "Dodaj belešku"
 
-#: src/forms/PurchaseOrderForms.tsx:634
-#: src/forms/PurchaseOrderForms.tsx:879
+#: src/forms/PurchaseOrderForms.tsx:658
+#~ msgid "Receive line items"
+#~ msgstr "Receive line items"
+
+#: src/forms/PurchaseOrderForms.tsx:669
+#: src/forms/PurchaseOrderForms.tsx:914
 #: src/forms/StockForms.tsx:737
 #: src/forms/StockForms.tsx:781
 #: src/forms/StockForms.tsx:820
@@ -4305,125 +4376,124 @@ msgstr "Dodaj belešku"
 #: src/pages/Index/Settings/AccountSettings/AccountDetailPanel.tsx:88
 #: src/pages/core/UserDetail.tsx:158
 #: src/pages/stock/StockDetail.tsx:297
-#: src/tables/ColumnRenderers.tsx:209
+#: src/tables/ColumnRenderers.tsx:248
 #: src/tables/Filter.tsx:357
-#: src/tables/stock/StockItemTable.tsx:253
+#: src/tables/stock/StockItemTable.tsx:254
 #: src/tables/stock/StockTrackingTable.tsx:97
 msgid "Location"
 msgstr "Lokacija"
 
-#: src/forms/PurchaseOrderForms.tsx:649
+#: src/forms/PurchaseOrderForms.tsx:684
 msgid "Store at default location"
 msgstr "Prodavnica na podrazumevanoj lokaciji"
 
-#: src/forms/PurchaseOrderForms.tsx:658
-#~ msgid "Receive line items"
-#~ msgstr "Receive line items"
-
-#: src/forms/PurchaseOrderForms.tsx:664
+#: src/forms/PurchaseOrderForms.tsx:699
 msgid "Store at line item destination "
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:676
+#: src/forms/PurchaseOrderForms.tsx:711
 msgid "Store with already received stock"
 msgstr "Prodavnica sa već primeljenom zalihom"
 
-#: src/forms/PurchaseOrderForms.tsx:700
-#: src/pages/build/BuildDetail.tsx:328
+#: src/forms/PurchaseOrderForms.tsx:735
+#: src/pages/build/BuildDetail.tsx:340
 #: src/pages/stock/StockDetail.tsx:279
 #: src/pages/stock/StockDetail.tsx:960
 #: src/tables/Filter.tsx:83
-#: src/tables/build/BuildAllocatedStockTable.tsx:129
+#: src/tables/build/BuildAllocatedStockTable.tsx:130
 #: src/tables/build/BuildOrderTestTable.tsx:189
 #: src/tables/build/BuildOutputTable.tsx:103
 #: src/tables/sales/SalesOrderAllocationTable.tsx:151
 msgid "Batch Code"
 msgstr "Kod serije"
 
-#: src/forms/PurchaseOrderForms.tsx:701
+#: src/forms/PurchaseOrderForms.tsx:736
 msgid "Enter batch code for received items"
 msgstr "Unesi kod serije za primljene stavke"
 
-#: src/forms/PurchaseOrderForms.tsx:714
+#: src/forms/PurchaseOrderForms.tsx:749
 #: src/forms/StockForms.tsx:181
 msgid "Serial Numbers"
 msgstr "Serijski brojevi"
 
-#: src/forms/PurchaseOrderForms.tsx:715
+#: src/forms/PurchaseOrderForms.tsx:750
 msgid "Enter serial numbers for received items"
 msgstr "Unesi serijske brojeve za primljene stavke"
 
-#: src/forms/PurchaseOrderForms.tsx:729
+#: src/forms/PurchaseOrderForms.tsx:764
 #: src/pages/stock/StockDetail.tsx:381
-#: src/tables/stock/StockItemTable.tsx:331
+#: src/tables/stock/StockItemTable.tsx:336
 msgid "Expiry Date"
 msgstr "Datum isteka"
 
-#: src/forms/PurchaseOrderForms.tsx:730
+#: src/forms/PurchaseOrderForms.tsx:765
 msgid "Enter an expiry date for received items"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:742
+#: src/forms/PurchaseOrderForms.tsx:777
 #: src/forms/StockForms.tsx:676
 #: src/pages/company/SupplierPartDetail.tsx:171
 #: src/pages/company/SupplierPartDetail.tsx:235
 #: src/pages/stock/StockDetail.tsx:418
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:223
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:238
 msgid "Packaging"
 msgstr "Pakovanje"
 
-#: src/forms/PurchaseOrderForms.tsx:766
+#: src/forms/PurchaseOrderForms.tsx:801
 #: src/pages/company/SupplierPartDetail.tsx:118
-#: src/tables/ColumnRenderers.tsx:294
+#: src/tables/ColumnRenderers.tsx:333
 msgid "Note"
 msgstr "Beleška"
 
-#: src/forms/PurchaseOrderForms.tsx:876
-#: src/pages/part/PartDetail.tsx:244
+#: src/forms/PurchaseOrderForms.tsx:911
+#: src/pages/part/PartDetail.tsx:247
 #: src/tables/part/PartTable.tsx:62
+#: src/tables/purchasing/BuildImpactTable.tsx:618
+#: src/tables/purchasing/BuildImpactTable.tsx:941
 #: src/tables/purchasing/SupplierPartTable.tsx:78
 msgid "MPN"
 msgstr "Broj dela proizvođača"
 
-#: src/forms/PurchaseOrderForms.tsx:877
+#: src/forms/PurchaseOrderForms.tsx:912
+#: src/pages/part/PartSalesSummary.tsx:183
 #: src/tables/part/PartPurchaseOrdersTable.tsx:127
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:209
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:279
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:224
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:313
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:166
 msgid "Received"
 msgstr "Primljeno"
 
-#: src/forms/PurchaseOrderForms.tsx:884
+#: src/forms/PurchaseOrderForms.tsx:919
 msgid "No parts found matching \"{searchQuery}\""
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:885
+#: src/forms/PurchaseOrderForms.tsx:920
 msgid "No items to receive"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:899
+#: src/forms/PurchaseOrderForms.tsx:934
 msgid "Search Parts"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:900
+#: src/forms/PurchaseOrderForms.tsx:935
 msgid "Filter by part name, MPN, reference, or SKU"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:901
+#: src/forms/PurchaseOrderForms.tsx:936
 msgid "Enter search term..."
 msgstr ""
 
 #. placeholder {0}: searchFilteredItems.length
 #. placeholder {1}: filteredItems.length
-#: src/forms/PurchaseOrderForms.tsx:919
+#: src/forms/PurchaseOrderForms.tsx:954
 msgid "Showing {0} of {1} items"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:928
+#: src/forms/PurchaseOrderForms.tsx:963
 msgid "Receive Line Items"
 msgstr "Primi linijske stavke"
 
-#: src/forms/PurchaseOrderForms.tsx:934
+#: src/forms/PurchaseOrderForms.tsx:969
 msgid "Items received"
 msgstr ""
 
@@ -4435,17 +4505,17 @@ msgstr "Primi stavke"
 msgid "Item received into stock"
 msgstr "Stavka primljena u zalihe"
 
-#: src/forms/SalesOrderForms.tsx:405
+#: src/forms/SalesOrderForms.tsx:415
 msgid "Select Courier Company"
 msgstr ""
 
-#: src/forms/SalesOrderForms.tsx:408
-#~ msgid "Send Shipment Email"
-#~ msgstr ""
-
-#: src/forms/SalesOrderForms.tsx:409
+#: src/forms/SalesOrderForms.tsx:419
 #~ msgid "Send confirmation email to customer"
 #~ msgstr ""
+
+#: src/forms/SalesOrderForms.tsx:428
+msgid "Send Shipment Email"
+msgstr ""
 
 #: src/forms/StockForms.tsx:110
 #~ msgid "Create Stock Item"
@@ -4473,8 +4543,8 @@ msgstr "Status zalihe"
 
 #: src/forms/StockForms.tsx:265
 #: src/pages/stock/StockDetail.tsx:672
-#: src/tables/stock/StockItemTable.tsx:574
-#: src/tables/stock/StockItemTable.tsx:615
+#: src/tables/stock/StockItemTable.tsx:583
+#: src/tables/stock/StockItemTable.tsx:624
 msgid "Add Stock Item"
 msgstr "Dodaj stavku zalihe"
 
@@ -4507,10 +4577,12 @@ msgstr "Premesti"
 #: src/forms/StockForms.tsx:1030
 #: src/pages/company/SupplierPartDetail.tsx:189
 #: src/pages/company/SupplierPartDetail.tsx:373
-#: src/pages/part/PartDetail.tsx:293
-#: src/pages/part/PartDetail.tsx:827
+#: src/pages/part/PartDetail.tsx:296
+#: src/pages/part/PartDetail.tsx:842
+#: src/tables/purchasing/BuildImpactTable.tsx:142
+#: src/tables/purchasing/BuildImpactTable.tsx:164
 #: src/tables/purchasing/SupplierPartTable.tsx:192
-#: src/tables/stock/StockItemTable.tsx:395
+#: src/tables/stock/StockItemTable.tsx:400
 msgid "In Stock"
 msgstr "U zalihama"
 
@@ -4921,7 +4993,7 @@ msgid "Delete selected stock items"
 msgstr ""
 
 #: src/hooks/UseStockAdjustActions.tsx:191
-#: src/pages/part/PartDetail.tsx:995
+#: src/pages/part/PartDetail.tsx:1010
 msgid "Stock Actions"
 msgstr "Akcije zaliha"
 
@@ -5166,10 +5238,6 @@ msgstr "Desila se greška"
 #~ msgid "items"
 #~ msgstr ""
 
-#: src/pages/Index/LabelScan.tsx:314
-#~ msgid "Clear All"
-#~ msgstr ""
-
 #: src/pages/Index/Playground.tsx:222
 #~ msgid "This page is a showcase for the possibilities of Platform UI."
 #~ msgstr "This page is a showcase for the possibilities of Platform UI."
@@ -5309,6 +5377,210 @@ msgstr "Desila se greška"
 #: src/pages/Index/Profile/UserTheme.tsx:83
 #~ msgid "Design <0/>"
 #~ msgstr "Design <0/>"
+
+#: src/pages/Index/SalesorderScanner.tsx:76
+msgid "Search by Barcode or Order Reference"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:82
+msgid "Filter by scan status"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:84
+msgid "All"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:87
+msgid "Partial Error"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:93
+#: src/tables/Filter.tsx:179
+msgid "Created After"
+msgstr "Kreirano nakon"
+
+#: src/pages/Index/SalesorderScanner.tsx:94
+msgid "Show scans created after this date"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:99
+#: src/tables/Filter.tsx:170
+msgid "Created Before"
+msgstr "Kreirano pre"
+
+#: src/pages/Index/SalesorderScanner.tsx:100
+msgid "Show scans created before this date"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:112
+#~ msgid "Order {barcode} shipped successfully"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:114
+#~ msgid "Already Scanned"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:115
+#~ msgid "This order was scanned successfully {0}"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:119
+#~ msgid "Shipment Successful"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:120
+#~ msgid "Order shipped successfully"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:127
+#~ msgid "Shipment Completed With Warnings"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:128
+#~ msgid "Some items failed to ship"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:131
+#~ msgid "Processing..."
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:135
+#~ msgid "Shipment Error"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:136
+#~ msgid "Failed to ship order"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:147
+#~ msgid "Scan Failed"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:148
+#~ msgid "Error while processing scan"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:149
+#~ msgid "Failed to scan and ship order"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:173
+msgid "Order Number"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:180
+#: src/pages/part/PartSalesSummary.tsx:113
+#: src/pages/part/PartSalesSummary.tsx:146
+#: src/pages/sales/SalesOrderShipmentDetail.tsx:285
+#: src/tables/sales/SalesOrderShipmentTable.tsx:148
+#: src/tables/sales/SalesOrderShipmentTable.tsx:295
+msgid "Shipped"
+msgstr "Poslato"
+
+#: src/pages/Index/SalesorderScanner.tsx:183
+msgid "Processing"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:187
+#~ msgid "Shipment Issue"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:188
+#: src/tables/notifications/NotificationTable.tsx:41
+#: src/tables/plugin/PluginErrorTable.tsx:37
+#: src/tables/settings/ErrorTable.tsx:50
+msgid "Message"
+msgstr "Poruka"
+
+#: src/pages/Index/SalesorderScanner.tsx:195
+#: src/tables/general/BarcodeScanTable.tsx:60
+#: src/tables/settings/BarcodeScanHistoryTable.tsx:75
+#: src/tables/settings/EmailTable.tsx:87
+#: src/tables/settings/ErrorTable.tsx:59
+msgid "Timestamp"
+msgstr "Vremenska oznaka"
+
+#: src/pages/Index/SalesorderScanner.tsx:222
+#: src/pages/part/pricing/PricingOverviewPanel.tsx:293
+msgid "Refresh"
+msgstr "Osvežu"
+
+#: src/pages/Index/SalesorderScanner.tsx:232
+msgid "Sales Order Shipping Scanner"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:243
+msgid "Scan Sales Order"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:251
+#~ msgid "Test Success Sound"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:256
+#~ msgid "Scan or Enter Barcode"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:259
+#~ msgid "Test Warning Sound"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:261
+#~ msgid "No items selected"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:263
+msgid "Processing scan..."
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:267
+#~ msgid "Test Error Sound"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:284
+#~ msgid "Retry Failed"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:288
+msgid "Statistics"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:291
+msgid "Total Scanned"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:295
+msgid "Successful"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:299
+#: src/tables/settings/EmailTable.tsx:64
+msgid "Failed"
+msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:304
+#~ msgid "Delete Selected"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:380
+#~ msgid "Select scanned items to perform actions"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:399
+#~ msgid "Scanned Orders"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:410
+#~ msgid "Clear All"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:432
+#~ msgid "Time"
+#~ msgstr ""
+
+#: src/pages/Index/SalesorderScanner.tsx:498
+#~ msgid "No scanned items yet"
+#~ msgstr ""
 
 #: src/pages/Index/Scan.tsx:65
 msgid "Item already scanned"
@@ -5888,7 +6160,7 @@ msgstr ""
 #~ msgstr "Advanced Amininistrative Options for InvenTree"
 
 #: src/pages/Index/Settings/AdminCenter/CurrencyManagementPanel.tsx:28
-#: src/tables/ColumnRenderers.tsx:454
+#: src/tables/ColumnRenderers.tsx:493
 msgid "Currency"
 msgstr "Valuta"
 
@@ -6266,15 +6538,15 @@ msgstr "Označi kao nepročitano"
 #~ msgid "Delete notifications"
 #~ msgstr "Delete notifications"
 
-#: src/pages/build/BuildDetail.tsx:66
+#: src/pages/build/BuildDetail.tsx:67
 msgid "No Required Items"
 msgstr ""
 
-#: src/pages/build/BuildDetail.tsx:68
+#: src/pages/build/BuildDetail.tsx:69
 msgid "This build order does not have any required items."
 msgstr ""
 
-#: src/pages/build/BuildDetail.tsx:69
+#: src/pages/build/BuildDetail.tsx:70
 msgid "The assembled part may not have a Bill of Materials (BOM) defined, or the BOM is empty."
 msgstr ""
 
@@ -6282,20 +6554,20 @@ msgstr ""
 #~ msgid "Build Status"
 #~ msgstr "Build Status"
 
-#: src/pages/build/BuildDetail.tsx:184
+#: src/pages/build/BuildDetail.tsx:185
 #: src/pages/company/ManufacturerPartDetail.tsx:83
 #: src/pages/company/SupplierPartDetail.tsx:94
-#: src/pages/part/PartDetail.tsx:197
+#: src/pages/part/PartDetail.tsx:200
 #: src/pages/stock/StockDetail.tsx:155
-#: src/tables/bom/BomTable.tsx:122
+#: src/tables/bom/BomTable.tsx:352
 #: src/tables/bom/UsedInTable.tsx:43
-#: src/tables/build/BuildAllocatedStockTable.tsx:109
-#: src/tables/build/BuildLineTable.tsx:331
+#: src/tables/build/BuildAllocatedStockTable.tsx:110
+#: src/tables/build/BuildLineTable.tsx:332
 #: src/tables/build/BuildOrderTable.tsx:108
 #: src/tables/part/RelatedPartTable.tsx:69
 #: src/tables/sales/SalesOrderAllocationTable.tsx:137
 #: src/tables/sales/SalesOrderLineItemTable.tsx:94
-#: src/tables/stock/StockItemTable.tsx:66
+#: src/tables/stock/StockItemTable.tsx:67
 msgid "IPN"
 msgstr "Identifikacioni broj dela"
 
@@ -6310,11 +6582,11 @@ msgstr "Identifikacioni broj dela"
 #~ msgid "Link custom barcode to part"
 #~ msgstr "Link custom barcode to part"
 
-#: src/pages/build/BuildDetail.tsx:192
-#: src/pages/part/PartDetail.tsx:231
+#: src/pages/build/BuildDetail.tsx:193
+#: src/pages/part/PartDetail.tsx:234
 #: src/tables/bom/UsedInTable.tsx:47
 #: src/tables/build/BuildOrderTable.tsx:112
-#: src/tables/stock/StockItemTable.tsx:71
+#: src/tables/stock/StockItemTable.tsx:72
 msgid "Revision"
 msgstr "Revizija"
 
@@ -6327,16 +6599,16 @@ msgstr "Revizija"
 #~ msgid "Build Order updated"
 #~ msgstr "Build Order updated"
 
-#: src/pages/build/BuildDetail.tsx:205
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:250
+#: src/pages/build/BuildDetail.tsx:206
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:256
 #: src/pages/sales/ReturnOrderDetail.tsx:121
-#: src/pages/sales/SalesOrderDetail.tsx:170
+#: src/pages/sales/SalesOrderDetail.tsx:171
 #: src/pages/stock/StockDetail.tsx:170
 msgid "Custom Status"
 msgstr "Prilagođeni status"
 
-#: src/pages/build/BuildDetail.tsx:214
-#: src/pages/build/BuildDetail.tsx:691
+#: src/pages/build/BuildDetail.tsx:215
+#: src/pages/build/BuildDetail.tsx:703
 #: src/pages/build/BuildIndex.tsx:28
 #: src/pages/stock/LocationDetail.tsx:142
 #: src/tables/build/BuildOrderTable.tsx:150
@@ -6357,273 +6629,284 @@ msgstr "Spoljno"
 #~ msgid "Delete build order"
 #~ msgstr "Delete build order"
 
-#: src/pages/build/BuildDetail.tsx:232
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:217
+#: src/pages/build/BuildDetail.tsx:233
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:223
 #: src/pages/sales/ReturnOrderDetail.tsx:88
-#: src/pages/sales/SalesOrderDetail.tsx:136
-#: src/tables/ColumnRenderers.tsx:283
-#: src/tables/build/BuildAllocatedStockTable.tsx:116
-#: src/tables/build/BuildLineTable.tsx:340
+#: src/pages/sales/SalesOrderDetail.tsx:137
+#: src/tables/AdvancedTableSearch.tsx:21
+#: src/tables/ColumnRenderers.tsx:322
+#: src/tables/build/BuildAllocatedStockTable.tsx:117
+#: src/tables/build/BuildLineTable.tsx:341
 msgid "Reference"
 msgstr "Referenca"
 
-#: src/pages/build/BuildDetail.tsx:246
+#: src/pages/build/BuildDetail.tsx:247
 msgid "Parent Build"
 msgstr "Nadređeni nalog"
 
-#: src/pages/build/BuildDetail.tsx:257
+#: src/pages/build/BuildDetail.tsx:258
 msgid "Build Quantity"
 msgstr "Količina naloga"
 
-#: src/pages/build/BuildDetail.tsx:263
-#: src/pages/part/PartDetail.tsx:368
-#: src/tables/bom/BomTable.tsx:275
-#: src/tables/bom/BomTable.tsx:310
-#: src/tables/purchasing/BuildImpactTable.tsx:349
+#: src/pages/build/BuildDetail.tsx:264
+#: src/pages/part/PartDetail.tsx:371
+#: src/tables/bom/BomTable.tsx:521
+#: src/tables/bom/BomTable.tsx:556
+#: src/tables/purchasing/BuildImpactTable.tsx:538
 msgid "Can Build"
 msgstr "Može da se sastavi"
 
-#: src/pages/build/BuildDetail.tsx:272
-#: src/pages/build/BuildDetail.tsx:459
+#: src/pages/build/BuildDetail.tsx:273
+#: src/pages/build/BuildDetail.tsx:471
 msgid "Completed Outputs"
 msgstr "Završeni nalozi"
 
-#: src/pages/build/BuildDetail.tsx:289
+#: src/pages/build/BuildDetail.tsx:287
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:290
+#: src/pages/sales/ReturnOrderDetail.tsx:154
+#: src/pages/sales/SalesOrderDetail.tsx:214
+msgid "Total Cost"
+msgstr "Ukupna cena"
+
+#: src/pages/build/BuildDetail.tsx:301
 #: src/tables/Filter.tsx:338
 msgid "Issued By"
 msgstr "Izdat od strane"
 
-#: src/pages/build/BuildDetail.tsx:297
-#: src/pages/part/PartDetail.tsx:454
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:354
+#: src/pages/build/BuildDetail.tsx:309
+#: src/pages/part/PartDetail.tsx:457
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:387
 #: src/pages/sales/ReturnOrderDetail.tsx:207
-#: src/pages/sales/SalesOrderDetail.tsx:266
+#: src/pages/sales/SalesOrderDetail.tsx:279
 #: src/tables/Filter.tsx:302
 msgid "Responsible"
 msgstr "Odgovoran"
 
-#: src/pages/build/BuildDetail.tsx:315
+#: src/pages/build/BuildDetail.tsx:327
 msgid "Any location"
 msgstr "Bilo koja lokacija"
 
-#: src/pages/build/BuildDetail.tsx:322
+#: src/pages/build/BuildDetail.tsx:334
 msgid "Destination Location"
 msgstr "Destinaciona lokacija"
-
-#: src/pages/build/BuildDetail.tsx:338
-#: src/tables/settings/ApiTokenTable.tsx:98
-#: src/tables/settings/PendingTasksTable.tsx:41
-msgid "Created"
-msgstr "Kreirano"
-
-#: src/pages/build/BuildDetail.tsx:346
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:379
-#: src/pages/sales/ReturnOrderDetail.tsx:233
-#: src/pages/sales/SalesOrderDetail.tsx:291
-#: src/tables/ColumnRenderers.tsx:402
-msgid "Start Date"
-msgstr ""
 
 #: src/pages/build/BuildDetail.tsx:347
 #: src/pages/part/PartDetail.tsx:727
 #~ msgid "Test Statistics"
 #~ msgstr "Test Statistics"
 
-#: src/pages/build/BuildDetail.tsx:354
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:387
+#: src/pages/build/BuildDetail.tsx:350
+#: src/tables/settings/ApiTokenTable.tsx:98
+#: src/tables/settings/PendingTasksTable.tsx:41
+msgid "Created"
+msgstr "Kreirano"
+
+#: src/pages/build/BuildDetail.tsx:358
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:412
+#: src/pages/sales/ReturnOrderDetail.tsx:233
+#: src/pages/sales/SalesOrderDetail.tsx:304
+#: src/tables/ColumnRenderers.tsx:441
+msgid "Start Date"
+msgstr ""
+
+#: src/pages/build/BuildDetail.tsx:366
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:420
 #: src/pages/sales/ReturnOrderDetail.tsx:241
-#: src/pages/sales/SalesOrderDetail.tsx:299
-#: src/tables/ColumnRenderers.tsx:410
+#: src/pages/sales/SalesOrderDetail.tsx:312
+#: src/tables/ColumnRenderers.tsx:449
 #: src/tables/part/PartPurchaseOrdersTable.tsx:101
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:149
 #: src/tables/sales/SalesOrderLineItemTable.tsx:128
 msgid "Target Date"
 msgstr "Ciljani datum"
 
-#: src/pages/build/BuildDetail.tsx:362
-#: src/tables/sales/SalesOrderLineItemTable.tsx:322
-msgid "Completed"
-msgstr "Završeno"
-
 #: src/pages/build/BuildDetail.tsx:368
 #~ msgid "Reporting Actions"
 #~ msgstr "Reporting Actions"
 
 #: src/pages/build/BuildDetail.tsx:374
+#: src/pages/part/PartSalesSummary.tsx:124
+#: src/pages/part/PartSalesSummary.tsx:158
+#: src/pages/part/PartSalesSummary.tsx:197
+#: src/tables/sales/SalesOrderLineItemTable.tsx:322
+msgid "Completed"
+msgstr "Završeno"
+
+#: src/pages/build/BuildDetail.tsx:374
 #~ msgid "Print build report"
 #~ msgstr "Print build report"
 
-#: src/pages/build/BuildDetail.tsx:398
+#: src/pages/build/BuildDetail.tsx:410
 msgid "Build Details"
 msgstr "Detalji naloga"
 
-#: src/pages/build/BuildDetail.tsx:404
+#: src/pages/build/BuildDetail.tsx:416
 msgid "Required Parts"
 msgstr ""
 
-#: src/pages/build/BuildDetail.tsx:416
-#: src/pages/sales/SalesOrderDetail.tsx:427
+#: src/pages/build/BuildDetail.tsx:428
+#: src/pages/sales/SalesOrderDetail.tsx:440
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:210
 msgid "Allocated Stock"
 msgstr "Alocirano zaliha"
 
-#: src/pages/build/BuildDetail.tsx:431
+#: src/pages/build/BuildDetail.tsx:443
 msgid "Consumed Stock"
 msgstr "Potrošeno zaliha"
 
-#: src/pages/build/BuildDetail.tsx:446
+#: src/pages/build/BuildDetail.tsx:458
 msgid "Incomplete Outputs"
 msgstr "Nepotpuni nalozi"
 
-#: src/pages/build/BuildDetail.tsx:474
+#: src/pages/build/BuildDetail.tsx:486
 msgid "External Orders"
 msgstr ""
 
-#: src/pages/build/BuildDetail.tsx:488
+#: src/pages/build/BuildDetail.tsx:500
 msgid "Child Build Orders"
 msgstr "Pod-nalozi za izradu"
 
-#: src/pages/build/BuildDetail.tsx:498
+#: src/pages/build/BuildDetail.tsx:510
 #: src/tables/build/BuildOutputTable.tsx:604
 #: src/tables/stock/StockItemTestResultTable.tsx:157
 msgid "Test Results"
 msgstr "Rezultati testa"
 
-#: src/pages/build/BuildDetail.tsx:535
+#: src/pages/build/BuildDetail.tsx:547
 msgid "Edit Build Order"
 msgstr "Izmeni nalog za izradu"
 
-#: src/pages/build/BuildDetail.tsx:557
+#: src/pages/build/BuildDetail.tsx:569
 #: src/tables/build/BuildOrderTable.tsx:241
 #: src/tables/build/BuildOrderTable.tsx:257
 msgid "Add Build Order"
 msgstr "Dodaj nalog za izradu"
 
-#: src/pages/build/BuildDetail.tsx:567
+#: src/pages/build/BuildDetail.tsx:579
 msgid "Cancel Build Order"
 msgstr "Otkaži nalog za izradu"
 
-#: src/pages/build/BuildDetail.tsx:569
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:511
+#: src/pages/build/BuildDetail.tsx:581
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:544
 #: src/pages/sales/ReturnOrderDetail.tsx:393
-#: src/pages/sales/SalesOrderDetail.tsx:474
+#: src/pages/sales/SalesOrderDetail.tsx:487
 msgid "Order cancelled"
 msgstr "Nalog otkazan"
 
-#: src/pages/build/BuildDetail.tsx:570
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:510
+#: src/pages/build/BuildDetail.tsx:582
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:543
 #: src/pages/sales/ReturnOrderDetail.tsx:392
-#: src/pages/sales/SalesOrderDetail.tsx:473
+#: src/pages/sales/SalesOrderDetail.tsx:486
 msgid "Cancel this order"
 msgstr "Otkaži ovaj nalog"
 
-#: src/pages/build/BuildDetail.tsx:579
+#: src/pages/build/BuildDetail.tsx:591
 msgid "Hold Build Order"
 msgstr "Zadrži nalog za izradu"
 
-#: src/pages/build/BuildDetail.tsx:581
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:518
+#: src/pages/build/BuildDetail.tsx:593
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:551
 #: src/pages/sales/ReturnOrderDetail.tsx:400
-#: src/pages/sales/SalesOrderDetail.tsx:481
+#: src/pages/sales/SalesOrderDetail.tsx:494
 msgid "Place this order on hold"
 msgstr "Stavi ovaj nalog na čekanje"
 
-#: src/pages/build/BuildDetail.tsx:582
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:519
+#: src/pages/build/BuildDetail.tsx:594
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:552
 #: src/pages/sales/ReturnOrderDetail.tsx:401
-#: src/pages/sales/SalesOrderDetail.tsx:482
+#: src/pages/sales/SalesOrderDetail.tsx:495
 msgid "Order placed on hold"
 msgstr "Nalog stavljen na čekanje"
 
-#: src/pages/build/BuildDetail.tsx:587
+#: src/pages/build/BuildDetail.tsx:599
 msgid "Issue Build Order"
 msgstr "Izdaj nalog za izradu"
 
-#: src/pages/build/BuildDetail.tsx:589
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:502
+#: src/pages/build/BuildDetail.tsx:601
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:535
 #: src/pages/sales/ReturnOrderDetail.tsx:384
-#: src/pages/sales/SalesOrderDetail.tsx:465
+#: src/pages/sales/SalesOrderDetail.tsx:478
 msgid "Issue this order"
 msgstr "Izdaj ovaj nalog"
 
-#: src/pages/build/BuildDetail.tsx:590
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:503
+#: src/pages/build/BuildDetail.tsx:602
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:536
 #: src/pages/sales/ReturnOrderDetail.tsx:385
-#: src/pages/sales/SalesOrderDetail.tsx:466
+#: src/pages/sales/SalesOrderDetail.tsx:479
 msgid "Order issued"
 msgstr "Nalog izdat"
 
-#: src/pages/build/BuildDetail.tsx:595
+#: src/pages/build/BuildDetail.tsx:607
 msgid "Complete Build Order"
 msgstr "Završi nalog za izradu"
 
-#: src/pages/build/BuildDetail.tsx:597
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:531
+#: src/pages/build/BuildDetail.tsx:609
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:564
 #: src/pages/sales/ReturnOrderDetail.tsx:408
-#: src/pages/sales/SalesOrderDetail.tsx:500
+#: src/pages/sales/SalesOrderDetail.tsx:513
 msgid "Mark this order as complete"
 msgstr "Označi ovaj nalog kao završen"
 
-#: src/pages/build/BuildDetail.tsx:598
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:525
+#: src/pages/build/BuildDetail.tsx:610
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:558
 #: src/pages/sales/ReturnOrderDetail.tsx:409
-#: src/pages/sales/SalesOrderDetail.tsx:501
+#: src/pages/sales/SalesOrderDetail.tsx:514
 msgid "Order completed"
 msgstr "Nalog završen"
 
-#: src/pages/build/BuildDetail.tsx:629
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:554
+#: src/pages/build/BuildDetail.tsx:641
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:587
 #: src/pages/sales/ReturnOrderDetail.tsx:438
-#: src/pages/sales/SalesOrderDetail.tsx:536
+#: src/pages/sales/SalesOrderDetail.tsx:549
 msgid "Issue Order"
 msgstr "Izdaj nalog"
 
-#: src/pages/build/BuildDetail.tsx:636
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:561
+#: src/pages/build/BuildDetail.tsx:648
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:594
 #: src/pages/sales/ReturnOrderDetail.tsx:445
-#: src/pages/sales/SalesOrderDetail.tsx:550
+#: src/pages/sales/SalesOrderDetail.tsx:563
 msgid "Complete Order"
 msgstr "Završi nalog"
 
-#: src/pages/build/BuildDetail.tsx:654
+#: src/pages/build/BuildDetail.tsx:666
 msgid "Build Order Actions"
 msgstr "Akcije naloga za izradu"
 
-#: src/pages/build/BuildDetail.tsx:659
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:583
+#: src/pages/build/BuildDetail.tsx:671
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:616
 #: src/pages/sales/ReturnOrderDetail.tsx:467
-#: src/pages/sales/SalesOrderDetail.tsx:573
+#: src/pages/sales/SalesOrderDetail.tsx:586
 msgid "Edit order"
 msgstr "Izmeni nalog"
 
-#: src/pages/build/BuildDetail.tsx:663
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:591
+#: src/pages/build/BuildDetail.tsx:675
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:624
 #: src/pages/sales/ReturnOrderDetail.tsx:473
-#: src/pages/sales/SalesOrderDetail.tsx:578
+#: src/pages/sales/SalesOrderDetail.tsx:591
 msgid "Duplicate order"
 msgstr "Dupliraj nalog"
 
-#: src/pages/build/BuildDetail.tsx:667
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:594
+#: src/pages/build/BuildDetail.tsx:679
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:627
 #: src/pages/sales/ReturnOrderDetail.tsx:478
-#: src/pages/sales/SalesOrderDetail.tsx:581
+#: src/pages/sales/SalesOrderDetail.tsx:594
 msgid "Hold order"
 msgstr "Zadrži nalog"
 
-#: src/pages/build/BuildDetail.tsx:672
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:599
+#: src/pages/build/BuildDetail.tsx:684
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:632
 #: src/pages/sales/ReturnOrderDetail.tsx:483
-#: src/pages/sales/SalesOrderDetail.tsx:586
+#: src/pages/sales/SalesOrderDetail.tsx:599
 msgid "Cancel order"
 msgstr "Otkaži nalog"
 
-#: src/pages/build/BuildDetail.tsx:710
+#: src/pages/build/BuildDetail.tsx:722
 #: src/pages/stock/StockDetail.tsx:343
-#: src/tables/build/BuildAllocatedStockTable.tsx:82
+#: src/tables/build/BuildAllocatedStockTable.tsx:83
 #: src/tables/part/PartBuildAllocationsTable.tsx:42
-#: src/tables/purchasing/BuildImpactTable.tsx:147
-#: src/tables/purchasing/BuildImpactTable.tsx:347
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:153
+#: src/tables/purchasing/BuildImpactTable.tsx:250
+#: src/tables/purchasing/BuildImpactTable.tsx:535
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:168
 #: src/tables/stock/StockTrackingTable.tsx:108
 msgid "Build Order"
 msgstr "Nalog za izradu"
@@ -6684,7 +6967,7 @@ msgstr "Podrazumevana valuta"
 #: src/pages/company/SupplierPartDetail.tsx:128
 #: src/pages/company/SupplierPartDetail.tsx:234
 #: src/pages/company/SupplierPartDetail.tsx:359
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:232
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:238
 #: src/tables/company/CompanyTable.tsx:127
 #: src/tables/part/PartPurchaseOrdersTable.tsx:43
 #: src/tables/purchasing/PurchaseOrderTable.tsx:119
@@ -6706,12 +6989,12 @@ msgstr "Proizvođač"
 #: src/pages/company/CustomerDetail.tsx:8
 #: src/pages/part/pricing/SaleHistoryPanel.tsx:31
 #: src/pages/sales/ReturnOrderDetail.tsx:103
-#: src/pages/sales/SalesOrderDetail.tsx:151
+#: src/pages/sales/SalesOrderDetail.tsx:152
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:102
 #: src/pages/stock/StockDetail.tsx:369
 #: src/tables/company/CompanyTable.tsx:137
 #: src/tables/sales/ReturnOrderTable.tsx:112
-#: src/tables/sales/SalesOrderTable.tsx:216
+#: src/tables/sales/SalesOrderTable.tsx:2455
 #: src/tables/stock/StockTrackingTable.tsx:152
 msgid "Customer"
 msgstr "Mušterija"
@@ -6767,7 +7050,7 @@ msgstr "Spoljni link"
 
 #: src/pages/company/ManufacturerPartDetail.tsx:146
 #: src/pages/company/SupplierPartDetail.tsx:231
-#: src/pages/part/PartDetail.tsx:540
+#: src/pages/part/PartDetail.tsx:543
 msgid "Part Details"
 msgstr "Detalji dela"
 
@@ -6780,7 +7063,7 @@ msgid "Manufacturer Part Details"
 msgstr "Detalji dela proizvođača"
 
 #: src/pages/company/ManufacturerPartDetail.tsx:164
-#: src/pages/part/PartDetail.tsx:546
+#: src/pages/part/PartDetail.tsx:549
 msgid "Parameters"
 msgstr "Parametri"
 
@@ -6820,18 +7103,20 @@ msgstr "Jedinica za praćenje zaliha"
 
 #: src/pages/company/SupplierPartDetail.tsx:178
 #: src/tables/part/PartPurchaseOrdersTable.tsx:73
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:187
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:229
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:202
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:244
 #: src/tables/purchasing/SupplierPartTable.tsx:118
 msgid "Pack Quantity"
 msgstr "Količina pakovanja"
 
 #: src/pages/company/SupplierPartDetail.tsx:196
 #: src/pages/company/SupplierPartDetail.tsx:389
-#: src/pages/part/PartDetail.tsx:851
-#: src/tables/bom/BomTable.tsx:342
+#: src/pages/part/PartDetail.tsx:866
+#: src/tables/bom/BomTable.tsx:588
 #: src/tables/part/PartTable.tsx:156
-#: src/tables/part/PartTable.tsx:542
+#: src/tables/part/PartTable.tsx:669
+#: src/tables/purchasing/BuildImpactTable.tsx:141
+#: src/tables/purchasing/BuildImpactTable.tsx:169
 msgid "On Order"
 msgstr "Na nalogu"
 
@@ -6852,7 +7137,7 @@ msgid "Supplier Part Details"
 msgstr "Detalji dela dobavljača"
 
 #: src/pages/company/SupplierPartDetail.tsx:251
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:474
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:507
 msgid "Received Stock"
 msgstr "Primljene zalihe"
 
@@ -6882,7 +7167,7 @@ msgid "Add Supplier Part"
 msgstr "Dodaj deo dobavljača"
 
 #: src/pages/company/SupplierPartDetail.tsx:383
-#: src/pages/part/PartDetail.tsx:839
+#: src/pages/part/PartDetail.tsx:854
 msgid "No Stock"
 msgstr "Nema zaliha"
 
@@ -7011,14 +7296,14 @@ msgstr "Detalji kategorije"
 #: src/pages/part/PartAllocationPanel.tsx:21
 #: src/pages/stock/StockDetail.tsx:541
 #: src/tables/part/PartTable.tsx:169
-#: src/tables/part/PartTable.tsx:555
+#: src/tables/part/PartTable.tsx:682
 msgid "Build Order Allocations"
 msgstr "Dodela naloga za izradu"
 
 #: src/pages/part/PartAllocationPanel.tsx:31
 #: src/pages/stock/StockDetail.tsx:556
 #: src/tables/part/PartTable.tsx:177
-#: src/tables/part/PartTable.tsx:563
+#: src/tables/part/PartTable.tsx:690
 msgid "Sales Order Allocations"
 msgstr "Dodela prodajnih naloga"
 
@@ -7026,16 +7311,16 @@ msgstr "Dodela prodajnih naloga"
 #~ msgid "IPNcsa"
 #~ msgstr ""
 
-#: src/pages/part/PartDetail.tsx:217
+#: src/pages/part/PartDetail.tsx:220
 msgid "Variant of"
 msgstr "Varijanta od"
 
-#: src/pages/part/PartDetail.tsx:224
+#: src/pages/part/PartDetail.tsx:227
 msgid "Revision of"
 msgstr "Revizija od"
 
-#: src/pages/part/PartDetail.tsx:238
-#: src/tables/ColumnRenderers.tsx:219
+#: src/pages/part/PartDetail.tsx:241
+#: src/tables/ColumnRenderers.tsx:258
 #: src/tables/Filter.tsx:346
 #: src/tables/notifications/NotificationTable.tsx:32
 #: src/tables/part/PartCategoryTemplateTable.tsx:67
@@ -7043,33 +7328,33 @@ msgstr "Revizija od"
 msgid "Category"
 msgstr "Kategorija"
 
-#: src/pages/part/PartDetail.tsx:252
+#: src/pages/part/PartDetail.tsx:255
 msgid "Default Location"
 msgstr "Podrazumevana lokacija"
 
-#: src/pages/part/PartDetail.tsx:259
+#: src/pages/part/PartDetail.tsx:262
 msgid "Category Default Location"
 msgstr "Podrazumevana lokacija kategorije"
 
-#: src/pages/part/PartDetail.tsx:266
+#: src/pages/part/PartDetail.tsx:269
 #: src/tables/purchasing/ManufacturerPartParameterTable.tsx:44
 msgid "Units"
 msgstr "Merne jedinice"
 
-#: src/pages/part/PartDetail.tsx:273
+#: src/pages/part/PartDetail.tsx:276
 #: src/tables/settings/PendingTasksTable.tsx:51
 msgid "Keywords"
 msgstr "Ključne reči"
 
-#: src/pages/part/PartDetail.tsx:299
-#: src/tables/bom/BomTable.tsx:337
-#: src/tables/build/BuildLineTable.tsx:300
+#: src/pages/part/PartDetail.tsx:302
+#: src/tables/bom/BomTable.tsx:583
+#: src/tables/build/BuildLineTable.tsx:301
 #: src/tables/part/PartTable.tsx:361
 #: src/tables/sales/SalesOrderLineItemTable.tsx:132
 msgid "Available Stock"
 msgstr "Dostupne zalihe"
 
-#: src/pages/part/PartDetail.tsx:306
+#: src/pages/part/PartDetail.tsx:309
 msgid "Variant Stock"
 msgstr "Varijanta zaliha"
 
@@ -7077,120 +7362,120 @@ msgstr "Varijanta zaliha"
 #~ msgid "Edit part"
 #~ msgstr "Edit part"
 
-#: src/pages/part/PartDetail.tsx:314
+#: src/pages/part/PartDetail.tsx:317
 msgid "Minimum Stock"
 msgstr "Minimum zaliha"
-
-#: src/pages/part/PartDetail.tsx:320
-#: src/tables/bom/BomTable.tsx:251
-#: src/tables/build/BuildLineTable.tsx:262
-#: src/tables/sales/SalesOrderLineItemTable.tsx:170
-msgid "On order"
-msgstr "Na nalogu"
 
 #: src/pages/part/PartDetail.tsx:322
 #~ msgid "Duplicate part"
 #~ msgstr "Duplicate part"
 
-#: src/pages/part/PartDetail.tsx:327
-msgid "Required for Orders"
-msgstr "Potrebno za naloge"
+#: src/pages/part/PartDetail.tsx:323
+#: src/tables/bom/BomTable.tsx:497
+#: src/tables/build/BuildLineTable.tsx:263
+#: src/tables/sales/SalesOrderLineItemTable.tsx:170
+msgid "On order"
+msgstr "Na nalogu"
 
 #: src/pages/part/PartDetail.tsx:327
 #~ msgid "Delete part"
 #~ msgstr "Delete part"
 
-#: src/pages/part/PartDetail.tsx:338
+#: src/pages/part/PartDetail.tsx:330
+msgid "Required for Orders"
+msgstr "Potrebno za naloge"
+
+#: src/pages/part/PartDetail.tsx:341
 msgid "Allocated to Build Orders"
 msgstr "Dodeljeno nalozima za izradu"
 
-#: src/pages/part/PartDetail.tsx:350
+#: src/pages/part/PartDetail.tsx:353
 msgid "Allocated to Sales Orders"
 msgstr "Dodeljeno prodajnim nalozima"
 
-#: src/pages/part/PartDetail.tsx:359
-#: src/pages/part/PartDetail.tsx:857
+#: src/pages/part/PartDetail.tsx:362
+#: src/pages/part/PartDetail.tsx:872
 #: src/pages/stock/StockDetail.tsx:933
 #: src/tables/build/BuildOrderTestTable.tsx:220
-#: src/tables/stock/StockItemTable.tsx:400
+#: src/tables/stock/StockItemTable.tsx:405
 msgid "In Production"
 msgstr "U produkciji"
 
-#: src/pages/part/PartDetail.tsx:383
+#: src/pages/part/PartDetail.tsx:386
 #: src/tables/part/ParametricPartTable.tsx:355
 #: src/tables/part/PartTable.tsx:251
 msgid "Locked"
 msgstr "Zaključano"
 
-#: src/pages/part/PartDetail.tsx:389
+#: src/pages/part/PartDetail.tsx:392
 msgid "Template Part"
 msgstr "Šablonski de"
 
-#: src/pages/part/PartDetail.tsx:394
-#: src/tables/bom/BomTable.tsx:332
+#: src/pages/part/PartDetail.tsx:397
+#: src/tables/bom/BomTable.tsx:578
 msgid "Assembled Part"
 msgstr "Sastavljeni deo"
 
-#: src/pages/part/PartDetail.tsx:399
+#: src/pages/part/PartDetail.tsx:402
 msgid "Component Part"
 msgstr "Komponenta"
 
-#: src/pages/part/PartDetail.tsx:404
-#: src/tables/bom/BomTable.tsx:322
+#: src/pages/part/PartDetail.tsx:407
+#: src/tables/bom/BomTable.tsx:568
 msgid "Testable Part"
 msgstr "Deo može da se testira"
 
-#: src/pages/part/PartDetail.tsx:410
-#: src/tables/bom/BomTable.tsx:327
+#: src/pages/part/PartDetail.tsx:413
+#: src/tables/bom/BomTable.tsx:573
 msgid "Trackable Part"
 msgstr "Deo može da se prati"
 
-#: src/pages/part/PartDetail.tsx:415
+#: src/pages/part/PartDetail.tsx:418
 msgid "Purchaseable Part"
 msgstr "Deo može da se kupi"
 
-#: src/pages/part/PartDetail.tsx:421
+#: src/pages/part/PartDetail.tsx:424
 msgid "Saleable Part"
 msgstr "Deo može da se proda"
 
-#: src/pages/part/PartDetail.tsx:426
+#: src/pages/part/PartDetail.tsx:429
 msgid "Virtual Part"
 msgstr "Virtualni deo"
 
-#: src/pages/part/PartDetail.tsx:441
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:364
+#: src/pages/part/PartDetail.tsx:444
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:397
 #: src/pages/sales/ReturnOrderDetail.tsx:217
-#: src/pages/sales/SalesOrderDetail.tsx:276
-#: src/tables/ColumnRenderers.tsx:418
+#: src/pages/sales/SalesOrderDetail.tsx:289
+#: src/tables/ColumnRenderers.tsx:457
 msgid "Creation Date"
 msgstr "Datum kreiranja"
 
-#: src/pages/part/PartDetail.tsx:446
-#: src/tables/ColumnRenderers.tsx:366
+#: src/pages/part/PartDetail.tsx:449
+#: src/tables/ColumnRenderers.tsx:405
 #: src/tables/Filter.tsx:330
 msgid "Created By"
 msgstr "Kreirano od strane"
 
-#: src/pages/part/PartDetail.tsx:461
+#: src/pages/part/PartDetail.tsx:464
 msgid "Default Supplier"
 msgstr "Podrazumevani dobavljač"
 
-#: src/pages/part/PartDetail.tsx:467
+#: src/pages/part/PartDetail.tsx:470
 msgid "Default Expiry"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:472
+#: src/pages/part/PartDetail.tsx:475
 msgid "days"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:482
+#: src/pages/part/PartDetail.tsx:485
 #: src/pages/part/pricing/BomPricingPanel.tsx:113
 #: src/pages/part/pricing/VariantPricingPanel.tsx:97
 #: src/tables/part/PartTable.tsx:227
 msgid "Price Range"
 msgstr "Raspon cena"
 
-#: src/pages/part/PartDetail.tsx:492
+#: src/pages/part/PartDetail.tsx:495
 msgid "Latest Serial Number"
 msgstr "Najnoviji serijski broj"
 
@@ -7198,20 +7483,20 @@ msgstr "Najnoviji serijski broj"
 #~ msgid "Stocktake By"
 #~ msgstr "Stocktake By"
 
-#: src/pages/part/PartDetail.tsx:575
+#: src/pages/part/PartDetail.tsx:578
 msgid "Variants"
 msgstr "Varijante"
 
-#: src/pages/part/PartDetail.tsx:582
+#: src/pages/part/PartDetail.tsx:585
 #: src/pages/stock/StockDetail.tsx:528
 msgid "Allocations"
 msgstr "Alokacije"
 
-#: src/pages/part/PartDetail.tsx:589
+#: src/pages/part/PartDetail.tsx:592
 msgid "Bill of Materials"
 msgstr "Spisak materijala"
 
-#: src/pages/part/PartDetail.tsx:607
+#: src/pages/part/PartDetail.tsx:610
 msgid "Used In"
 msgstr "Korišćeno u"
 
@@ -7219,51 +7504,55 @@ msgstr "Korišćeno u"
 #~ msgid "Scheduling"
 #~ msgstr "Scheduling"
 
-#: src/pages/part/PartDetail.tsx:614
+#: src/pages/part/PartDetail.tsx:617
 msgid "Part Pricing"
 msgstr "Cena dela"
 
-#: src/pages/part/PartDetail.tsx:672
+#: src/pages/part/PartDetail.tsx:636
+msgid "Order Summary"
+msgstr ""
+
+#: src/pages/part/PartDetail.tsx:687
 msgid "Test Templates"
 msgstr "Test šabloni"
 
-#: src/pages/part/PartDetail.tsx:683
+#: src/pages/part/PartDetail.tsx:698
 msgid "Related Parts"
 msgstr "Povezani delovi"
 
-#: src/pages/part/PartDetail.tsx:697
+#: src/pages/part/PartDetail.tsx:712
 msgid "HTML Viewer"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:704
+#: src/pages/part/PartDetail.tsx:719
 msgid "Component Checklist"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:845
+#: src/pages/part/PartDetail.tsx:860
 #: src/pages/purchasing/BuildImpactReport.tsx:123
 #: src/tables/part/PartTestTemplateTable.tsx:112
-#: src/tables/purchasing/BuildImpactTable.tsx:195
-#: src/tables/purchasing/BuildImpactTable.tsx:400
+#: src/tables/purchasing/BuildImpactTable.tsx:298
+#: src/tables/purchasing/BuildImpactTable.tsx:619
 #: src/tables/stock/StockItemTestResultTable.tsx:385
 msgid "Required"
 msgstr "Neophodno"
 
-#: src/pages/part/PartDetail.tsx:876
-#: src/tables/part/PartTable.tsx:435
+#: src/pages/part/PartDetail.tsx:891
+#: src/tables/part/PartTable.tsx:445
 msgid "Edit Part"
 msgstr "Izmeni deo"
 
-#: src/pages/part/PartDetail.tsx:916
-#: src/tables/part/PartTable.tsx:423
-#: src/tables/part/PartTable.tsx:500
+#: src/pages/part/PartDetail.tsx:931
+#: src/tables/part/PartTable.tsx:433
+#: src/tables/part/PartTable.tsx:510
 msgid "Add Part"
 msgstr "Dodaj deo"
 
-#: src/pages/part/PartDetail.tsx:930
+#: src/pages/part/PartDetail.tsx:945
 msgid "Delete Part"
 msgstr "Obriši deo"
 
-#: src/pages/part/PartDetail.tsx:939
+#: src/pages/part/PartDetail.tsx:954
 msgid "Deleting this part cannot be reversed"
 msgstr "Brisanje ovog dela se ne može poništiti"
 
@@ -7275,27 +7564,27 @@ msgstr "Brisanje ovog dela se ne može poništiti"
 #~ msgid "Transfer part stock"
 #~ msgstr "Transfer part stock"
 
-#: src/pages/part/PartDetail.tsx:1000
+#: src/pages/part/PartDetail.tsx:1015
 #: src/pages/stock/StockDetail.tsx:877
 msgid "Order"
 msgstr "Nalog"
 
-#: src/pages/part/PartDetail.tsx:1001
+#: src/pages/part/PartDetail.tsx:1016
 #: src/pages/stock/StockDetail.tsx:878
-#: src/tables/build/BuildLineTable.tsx:610
+#: src/tables/build/BuildLineTable.tsx:611
 msgid "Order Stock"
 msgstr "Naruči zalihe"
 
-#: src/pages/part/PartDetail.tsx:1013
+#: src/pages/part/PartDetail.tsx:1028
 msgid "Search by serial number"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:1021
-#: src/tables/part/PartTable.tsx:472
+#: src/pages/part/PartDetail.tsx:1036
+#: src/tables/part/PartTable.tsx:482
 msgid "Part Actions"
 msgstr "Akcije dela"
 
-#: src/pages/part/PartDetail.tsx:1100
+#: src/pages/part/PartDetail.tsx:1115
 msgid "Select Part Revision"
 msgstr "Izaberite reviziju dela"
 
@@ -7340,6 +7629,84 @@ msgstr "Cena prodaje"
 #: src/pages/part/pricing/PricingOverviewPanel.tsx:260
 msgid "Sale History"
 msgstr "Istorija prodaje"
+
+#: src/pages/part/PartSalesSummary.tsx:112
+#: src/pages/part/PartSalesSummary.tsx:121
+#: src/pages/part/PartSalesSummary.tsx:145
+#: src/pages/part/PartSalesSummary.tsx:155
+#: src/pages/part/PartSalesSummary.tsx:195
+msgid "Total"
+msgstr "Total"
+
+#: src/pages/part/PartSalesSummary.tsx:114
+#: src/pages/part/PartSalesSummary.tsx:147
+msgid "Not Shipped"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:115
+#: src/pages/part/PartSalesSummary.tsx:125
+#: src/pages/part/PartSalesSummary.tsx:148
+#: src/pages/part/PartSalesSummary.tsx:159
+msgid "Returned"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:119
+#: src/pages/part/PartSalesSummary.tsx:153
+#: src/pages/part/PartSalesSummary.tsx:191
+msgid "Orders"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:122
+#: src/pages/part/PartSalesSummary.tsx:156
+#: src/pages/part/PartSalesSummary.tsx:184
+#: src/pages/sales/SalesOrderShipmentDetail.tsx:279
+#: src/tables/part/PartPurchaseOrdersTable.tsx:122
+#: src/tables/sales/SalesOrderTable.tsx:2262
+msgid "Pending"
+msgstr "Na čekanju"
+
+#: src/pages/part/PartSalesSummary.tsx:123
+#: src/pages/part/PartSalesSummary.tsx:157
+msgid "In Progress"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:140
+msgid "Sales Summary (Overall)"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:163
+#: src/tables/sales/SalesOrderTable.tsx:2271
+msgid "India"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:164
+msgid "India (Gujarat)"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:165
+msgid "USA"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:166
+#: src/tables/sales/SalesOrderTable.tsx:2272
+msgid "International"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:174
+msgid "Purchase Summary"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:182
+msgid "Ordered"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:196
+msgid "Open"
+msgstr ""
+
+#: src/pages/part/PartSalesSummary.tsx:220
+msgid "Loading order summary…"
+msgstr ""
 
 #: src/pages/part/PartSchedulingDetail.tsx:51
 #: src/pages/part/PartSchedulingDetail.tsx:291
@@ -7395,7 +7762,7 @@ msgstr "Izveštaj o popisu zaliha zakazan"
 #: src/pages/part/PartStocktakeDetail.tsx:122
 #: src/pages/part/PartStocktakeDetail.tsx:240
 #: src/pages/stock/StockDetail.tsx:401
-#: src/tables/stock/StockItemTable.tsx:308
+#: src/tables/stock/StockItemTable.tsx:313
 msgid "Stock Value"
 msgstr "Vrednost zaliha"
 
@@ -7416,21 +7783,22 @@ msgstr "Maksimalna vrednost"
 
 #: src/pages/part/pricing/BomPricingPanel.tsx:87
 #: src/pages/part/pricing/BomPricingPanel.tsx:177
-#: src/tables/ColumnRenderers.tsx:468
-#: src/tables/bom/BomTable.tsx:199
+#: src/tables/ColumnRenderers.tsx:507
+#: src/tables/bom/BomTable.tsx:442
+#: src/tables/build/BuildAllocatedStockTable.tsx:159
 #: src/tables/general/ExtraLineItemTable.tsx:64
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:258
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:283
 #: src/tables/purchasing/PurchaseOrderTable.tsx:161
 #: src/tables/sales/ReturnOrderTable.tsx:143
 #: src/tables/sales/SalesOrderLineItemTable.tsx:118
-#: src/tables/sales/SalesOrderTable.tsx:257
+#: src/tables/sales/SalesOrderTable.tsx:2498
 msgid "Total Price"
 msgstr "Ukupna cena"
 
 #: src/pages/part/pricing/BomPricingPanel.tsx:112
 #: src/pages/part/pricing/BomPricingPanel.tsx:141
 #: src/tables/bom/UsedInTable.tsx:57
-#: src/tables/build/BuildLineTable.tsx:310
+#: src/tables/build/BuildLineTable.tsx:311
 #: src/tables/part/PartTable.tsx:269
 msgid "Component"
 msgstr "Komponenta"
@@ -7461,11 +7829,13 @@ msgstr "Maksimalna cena"
 #: src/pages/part/pricing/PurchaseHistoryPanel.tsx:126
 #: src/pages/part/pricing/SupplierPricingPanel.tsx:66
 #: src/pages/stock/StockDetail.tsx:389
-#: src/tables/bom/BomTable.tsx:189
+#: src/tables/bom/BomTable.tsx:419
+#: src/tables/build/BuildAllocatedStockTable.tsx:148
 #: src/tables/general/ExtraLineItemTable.tsx:56
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:253
+#: src/tables/purchasing/BuildImpactTable.tsx:943
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:271
 #: src/tables/purchasing/SupplierPriceBreakTable.tsx:80
-#: src/tables/stock/StockItemTable.tsx:296
+#: src/tables/stock/StockItemTable.tsx:301
 msgid "Unit Price"
 msgstr "Cena po jedinici"
 
@@ -7544,7 +7914,7 @@ msgstr "Cena nabavke"
 
 #: src/pages/part/pricing/PricingOverviewPanel.tsx:281
 #: src/pages/stock/StockDetail.tsx:181
-#: src/tables/stock/StockItemTable.tsx:337
+#: src/tables/stock/StockItemTable.tsx:342
 msgid "Last Updated"
 msgstr "Poslednji put ažurirano"
 
@@ -7559,10 +7929,6 @@ msgstr "Podaci o cenama nisu izračunati za ovaj deo"
 #: src/pages/part/pricing/PricingOverviewPanel.tsx:290
 msgid "Pricing Actions"
 msgstr "Akcije cena"
-
-#: src/pages/part/pricing/PricingOverviewPanel.tsx:293
-msgid "Refresh"
-msgstr "Osvežu"
 
 #: src/pages/part/pricing/PricingOverviewPanel.tsx:294
 msgid "Refresh pricing data"
@@ -7632,56 +7998,50 @@ msgid "Delete Project"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:70
-#: src/tables/purchasing/BuildImpactTable.tsx:327
+#: src/tables/purchasing/BuildImpactTable.tsx:515
 msgid "Loading Build Impact Report..."
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:78
-#: src/tables/purchasing/BuildImpactTable.tsx:305
+#: src/tables/purchasing/BuildImpactTable.tsx:393
 msgid "Failed to load build impact report."
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:101
-#: src/tables/purchasing/BuildImpactTable.tsx:335
+#: src/tables/purchasing/BuildImpactTable.tsx:523
 msgid "No build orders found."
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:115
-#: src/tables/purchasing/BuildImpactTable.tsx:168
+#: src/tables/purchasing/BuildImpactTable.tsx:271
 msgid "Can Builds:"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:125
-#: src/tables/purchasing/BuildImpactTable.tsx:197
-#: src/tables/purchasing/BuildImpactTable.tsx:402
+#: src/tables/purchasing/BuildImpactTable.tsx:300
+#: src/tables/purchasing/BuildImpactTable.tsx:621
 msgid "Purchased"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:126
-#: src/tables/purchasing/BuildImpactTable.tsx:198
-#: src/tables/purchasing/BuildImpactTable.tsx:403
+#: src/tables/purchasing/BuildImpactTable.tsx:301
+#: src/tables/purchasing/BuildImpactTable.tsx:622
 msgid "Virtual Stock"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:127
 #: src/pages/purchasing/BuildImpactReport.tsx:202
-#: src/tables/purchasing/BuildImpactTable.tsx:199
-#: src/tables/purchasing/BuildImpactTable.tsx:404
-#: src/tables/purchasing/BuildImpactTable.tsx:508
+#: src/tables/purchasing/BuildImpactTable.tsx:302
+#: src/tables/purchasing/BuildImpactTable.tsx:624
+#: src/tables/purchasing/BuildImpactTable.tsx:942
 msgid "Shortfall"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:147
-#: src/tables/purchasing/BuildImpactTable.tsx:224
-#: src/tables/purchasing/BuildImpactTable.tsx:378
-#: src/tables/purchasing/BuildImpactTable.tsx:438
 msgid "Sufficient"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:147
-#: src/tables/purchasing/BuildImpactTable.tsx:224
-#: src/tables/purchasing/BuildImpactTable.tsx:378
-#: src/tables/purchasing/BuildImpactTable.tsx:438
 msgid "Insufficient"
 msgstr ""
 
@@ -7690,39 +8050,31 @@ msgid "Show All Insufficient Parts"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:171
-#: src/tables/purchasing/BuildImpactTable.tsx:472
+#: src/tables/purchasing/BuildImpactTable.tsx:905
 msgid "Assign Shortfalls to Purchase Order"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:173
-#: src/tables/purchasing/BuildImpactTable.tsx:476
+#: src/tables/purchasing/BuildImpactTable.tsx:909
 msgid "Select Pending Purchase Order"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:174
-#: src/tables/purchasing/BuildImpactTable.tsx:477
+#: src/tables/purchasing/BuildImpactTable.tsx:910
 msgid "Choose..."
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:271
-#: src/tables/purchasing/BuildImpactTable.tsx:558
+#: src/tables/purchasing/BuildImpactTable.tsx:1023
 msgid "Assign to Purchase Order"
 msgstr ""
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:73
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:74
 msgid "Failed to fetch exchange rates"
 msgstr ""
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:76
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:77
 msgid "Error fetching exchange rates"
-msgstr ""
-
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:122
-msgid "Loading conversion..."
-msgstr ""
-
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:124
-msgid "Conversion unavailable"
 msgstr ""
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:125
@@ -7734,11 +8086,19 @@ msgstr ""
 #~ msgid "approx_inr_value"
 #~ msgstr ""
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:126
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:128
+msgid "Loading conversion..."
+msgstr ""
+
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:130
+msgid "Conversion unavailable"
+msgstr ""
+
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:132
 msgid "Value already in INR"
 msgstr ""
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:127
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:133
 msgid "Approx. {inrDisplay}"
 msgstr ""
 
@@ -7748,11 +8108,11 @@ msgstr ""
 #~ msgid "Order Currency,"
 #~ msgstr "Order Currency,"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:183
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:189
 msgid "Edit Purchase Order"
 msgstr "Izmeni nalog za kupovinu"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:201
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:207
 #: src/tables/purchasing/PurchaseOrderTable.tsx:189
 #: src/tables/purchasing/PurchaseOrderTable.tsx:202
 msgid "Add Purchase Order"
@@ -7764,101 +8124,114 @@ msgstr "Dodaj nalog za kupovinu"
 #~ msgid "Created On"
 #~ msgstr "Created On"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:223
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:229
 msgid "Supplier Reference"
 msgstr "Referenca dobavljača"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:263
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:269
 #: src/pages/sales/ReturnOrderDetail.tsx:140
-#: src/pages/sales/SalesOrderDetail.tsx:190
+#: src/pages/sales/SalesOrderDetail.tsx:191
 msgid "Completed Line Items"
 msgstr "Završene stavke narudžbine"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:272
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:263
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:278
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:297
 msgid "Destination"
 msgstr "Odredište"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:278
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:284
 #: src/pages/sales/ReturnOrderDetail.tsx:147
-#: src/pages/sales/SalesOrderDetail.tsx:207
+#: src/pages/sales/SalesOrderDetail.tsx:208
 msgid "Order Currency"
 msgstr "Valuta narudžbine"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:284
-#: src/pages/sales/ReturnOrderDetail.tsx:154
-#: src/pages/sales/SalesOrderDetail.tsx:213
-msgid "Total Cost"
-msgstr "Ukupna cena"
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:306
+msgid "Shipping Charge"
+msgstr ""
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:330
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:324
+#: src/pages/sales/SalesOrderShipmentDetail.tsx:135
+msgid "Tracking Number"
+msgstr "Broj za praćenje"
+
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:343
+#: src/pages/sales/SalesOrderDetail.tsx:235
+msgid "Shipping Address"
+msgstr ""
+
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:349
+#: src/pages/sales/SalesOrderDetail.tsx:241
+msgid "Not specified"
+msgstr ""
+
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:363
 #: src/pages/sales/ReturnOrderDetail.tsx:183
-#: src/pages/sales/SalesOrderDetail.tsx:242
+#: src/pages/sales/SalesOrderDetail.tsx:255
 msgid "Contact Email"
 msgstr ""
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:338
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:371
 #: src/pages/sales/ReturnOrderDetail.tsx:191
-#: src/pages/sales/SalesOrderDetail.tsx:250
+#: src/pages/sales/SalesOrderDetail.tsx:263
 msgid "Contact Phone"
 msgstr ""
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:371
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:404
 #: src/pages/sales/ReturnOrderDetail.tsx:225
-#: src/pages/sales/SalesOrderDetail.tsx:283
+#: src/pages/sales/SalesOrderDetail.tsx:296
 msgid "Issue Date"
 msgstr "Datum izdavanja"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:396
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:429
 #: src/pages/sales/ReturnOrderDetail.tsx:249
-#: src/pages/sales/SalesOrderDetail.tsx:306
-#: src/tables/ColumnRenderers.tsx:426
+#: src/pages/sales/SalesOrderDetail.tsx:319
+#: src/tables/ColumnRenderers.tsx:465
 #: src/tables/build/BuildOrderTable.tsx:164
 #: src/tables/part/PartPurchaseOrdersTable.tsx:106
 msgid "Completion Date"
 msgstr "Datum završetka"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:428
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:461
 #: src/pages/sales/ReturnOrderDetail.tsx:279
-#: src/pages/sales/SalesOrderDetail.tsx:372
+#: src/pages/sales/SalesOrderDetail.tsx:385
 msgid "Order Details"
 msgstr "Detalji narudžbine"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:434
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:443
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:467
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:476
 #: src/pages/sales/ReturnOrderDetail.tsx:133
 #: src/pages/sales/ReturnOrderDetail.tsx:285
 #: src/pages/sales/ReturnOrderDetail.tsx:294
-#: src/pages/sales/SalesOrderDetail.tsx:378
-#: src/pages/sales/SalesOrderDetail.tsx:387
+#: src/pages/sales/SalesOrderDetail.tsx:391
+#: src/pages/sales/SalesOrderDetail.tsx:400
 msgid "Line Items"
 msgstr "Stavke"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:457
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:490
 #: src/pages/sales/ReturnOrderDetail.tsx:308
-#: src/pages/sales/SalesOrderDetail.tsx:404
+#: src/pages/sales/SalesOrderDetail.tsx:417
 msgid "Extra Line Items"
 msgstr "Dodatne stavke"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:500
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:533
 msgid "Issue Purchase Order"
 msgstr "Izdaj nalog za kupovinu"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:508
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:541
 msgid "Cancel Purchase Order"
 msgstr "Otkaži nalog za kupovinu"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:516
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:549
 msgid "Hold Purchase Order"
 msgstr "Zadrži nalog za kupovinu"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:524
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:557
 msgid "Complete Purchase Order"
 msgstr "Završi nalog za kupovinu"
 
-#: src/pages/purchasing/PurchaseOrderDetail.tsx:579
+#: src/pages/purchasing/PurchaseOrderDetail.tsx:612
 #: src/pages/sales/ReturnOrderDetail.tsx:463
-#: src/pages/sales/SalesOrderDetail.tsx:568
+#: src/pages/sales/SalesOrderDetail.tsx:581
 msgid "Order Actions"
 msgstr "Akcije narudžbine"
 
@@ -7867,9 +8240,10 @@ msgid "Build Impact Report"
 msgstr ""
 
 #: src/pages/sales/ReturnOrderDetail.tsx:94
-#: src/pages/sales/SalesOrderDetail.tsx:142
+#: src/pages/sales/SalesOrderDetail.tsx:143
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:111
-#: src/tables/sales/SalesOrderTable.tsx:236
+#: src/tables/AdvancedTableSearch.tsx:22
+#: src/tables/sales/SalesOrderTable.tsx:2473
 msgid "Customer Reference"
 msgstr "Referenca mušterije"
 
@@ -7903,11 +8277,11 @@ msgstr "Zadrži reklamaciju"
 msgid "Complete Return Order"
 msgstr "Završi reklamaciju"
 
-#: src/pages/sales/SalesOrderDetail.tsx:179
+#: src/pages/sales/SalesOrderDetail.tsx:180
 msgid "Send Shipment Emails"
 msgstr ""
 
-#: src/pages/sales/SalesOrderDetail.tsx:199
+#: src/pages/sales/SalesOrderDetail.tsx:200
 msgid "Completed Shipments"
 msgstr "Završene isporuke"
 
@@ -7915,55 +8289,54 @@ msgstr "Završene isporuke"
 #~ msgid "Pending Shipments"
 #~ msgstr "Pending Shipments"
 
-#: src/pages/sales/SalesOrderDetail.tsx:339
+#: src/pages/sales/SalesOrderDetail.tsx:352
 msgid "Edit Sales Order"
 msgstr "Izmeni prodajnu narudžbinu"
 
-#: src/pages/sales/SalesOrderDetail.tsx:361
-#: src/tables/sales/SalesOrderTable.tsx:179
-#: src/tables/sales/SalesOrderTable.tsx:192
+#: src/pages/sales/SalesOrderDetail.tsx:374
+#: src/tables/sales/SalesOrderTable.tsx:2364
 msgid "Add Sales Order"
 msgstr "Dodaj prodajnu narudžbinu"
 
-#: src/pages/sales/SalesOrderDetail.tsx:421
-#: src/tables/sales/SalesOrderTable.tsx:242
+#: src/pages/sales/SalesOrderDetail.tsx:434
+#: src/tables/sales/SalesOrderTable.tsx:2479
 msgid "Shipments"
 msgstr "Isporuke"
 
-#: src/pages/sales/SalesOrderDetail.tsx:463
+#: src/pages/sales/SalesOrderDetail.tsx:476
 msgid "Issue Sales Order"
 msgstr "Izdaj prodajnu narudžbinu"
 
-#: src/pages/sales/SalesOrderDetail.tsx:471
+#: src/pages/sales/SalesOrderDetail.tsx:484
 msgid "Cancel Sales Order"
 msgstr "Otkaži prodajnu narudžbinu"
 
-#: src/pages/sales/SalesOrderDetail.tsx:479
+#: src/pages/sales/SalesOrderDetail.tsx:492
 msgid "Hold Sales Order"
 msgstr "Zadrži prodajnu narudžbinu"
 
-#: src/pages/sales/SalesOrderDetail.tsx:487
+#: src/pages/sales/SalesOrderDetail.tsx:500
 msgid "Ship Sales Order"
 msgstr "Isporuči nalog za prodaju"
 
-#: src/pages/sales/SalesOrderDetail.tsx:489
+#: src/pages/sales/SalesOrderDetail.tsx:502
 msgid "Ship this order?"
 msgstr "Isporuči ovaj nalog?"
 
-#: src/pages/sales/SalesOrderDetail.tsx:490
+#: src/pages/sales/SalesOrderDetail.tsx:503
 msgid "Order shipped"
 msgstr "Nalog isporučen"
 
-#: src/pages/sales/SalesOrderDetail.tsx:498
+#: src/pages/sales/SalesOrderDetail.tsx:511
 msgid "Complete Sales Order"
 msgstr "Završi prodajnu narudžbinu"
 
-#: src/pages/sales/SalesOrderDetail.tsx:543
+#: src/pages/sales/SalesOrderDetail.tsx:556
 msgid "Ship Order"
 msgstr "Naruči pošiljku"
 
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:119
-#: src/tables/sales/SalesOrderShipmentTable.tsx:121
+#: src/tables/sales/SalesOrderShipmentTable.tsx:136
 msgid "Shipment Reference"
 msgstr "Referenca pošiljke"
 
@@ -7971,23 +8344,19 @@ msgstr "Referenca pošiljke"
 msgid "Allocated Items"
 msgstr "Alocirane stavke"
 
-#: src/pages/sales/SalesOrderShipmentDetail.tsx:135
-msgid "Tracking Number"
-msgstr "Broj za praćenje"
-
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:143
 msgid "Invoice Number"
 msgstr "Broj narudžbenice"
 
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:151
-#: src/tables/ColumnRenderers.tsx:434
+#: src/tables/ColumnRenderers.tsx:473
 #: src/tables/sales/SalesOrderAllocationTable.tsx:184
-#: src/tables/sales/SalesOrderShipmentTable.tsx:140
+#: src/tables/sales/SalesOrderShipmentTable.tsx:155
 msgid "Shipment Date"
 msgstr "Datum isporuke"
 
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:159
-#: src/tables/sales/SalesOrderShipmentTable.tsx:175
+#: src/tables/sales/SalesOrderShipmentTable.tsx:190
 msgid "Delivery Date"
 msgstr "Datum dostave"
 
@@ -8001,35 +8370,24 @@ msgstr "Detalji isporukue"
 
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:242
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:334
-#: src/tables/sales/SalesOrderShipmentTable.tsx:98
+#: src/tables/sales/SalesOrderShipmentTable.tsx:113
 msgid "Edit Shipment"
 msgstr "Izmeni isporuku"
 
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:249
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:339
-#: src/tables/sales/SalesOrderShipmentTable.tsx:89
+#: src/tables/sales/SalesOrderShipmentTable.tsx:104
 msgid "Cancel Shipment"
 msgstr "Otkaži isporuku"
 
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:262
-#: src/tables/sales/SalesOrderShipmentTable.tsx:107
-#: src/tables/sales/SalesOrderShipmentTable.tsx:211
+#: src/tables/sales/SalesOrderShipmentTable.tsx:122
+#: src/tables/sales/SalesOrderShipmentTable.tsx:226
 msgid "Complete Shipment"
 msgstr "Završi isporuku"
 
-#: src/pages/sales/SalesOrderShipmentDetail.tsx:279
-#: src/tables/part/PartPurchaseOrdersTable.tsx:122
-msgid "Pending"
-msgstr "Na čekanju"
-
-#: src/pages/sales/SalesOrderShipmentDetail.tsx:285
-#: src/tables/sales/SalesOrderShipmentTable.tsx:133
-#: src/tables/sales/SalesOrderShipmentTable.tsx:280
-msgid "Shipped"
-msgstr "Poslato"
-
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:291
-#: src/tables/sales/SalesOrderShipmentTable.tsx:285
+#: src/tables/sales/SalesOrderShipmentTable.tsx:300
 #: src/tables/settings/EmailTable.tsx:66
 msgid "Delivered"
 msgstr "Isporučeno"
@@ -8314,12 +8672,12 @@ msgstr "Akcije stavki"
 #~ msgstr "Assign to a customer"
 
 #: src/pages/stock/StockDetail.tsx:974
-#: src/tables/stock/StockItemTable.tsx:447
+#: src/tables/stock/StockItemTable.tsx:452
 msgid "Stale"
 msgstr "Zastarelo"
 
 #: src/pages/stock/StockDetail.tsx:980
-#: src/tables/stock/StockItemTable.tsx:441
+#: src/tables/stock/StockItemTable.tsx:446
 msgid "Expired"
 msgstr "Isteklo"
 
@@ -8332,36 +8690,57 @@ msgstr "Nedostupno"
 msgid "Error loading icon package from server"
 msgstr "Greška pri učitavanju ikonice paketa sa servera"
 
+#: src/tables/AdvancedTableSearch.tsx:16
+msgid "All Fields"
+msgstr ""
+
+#: src/tables/AdvancedTableSearch.tsx:17
+#: src/tables/sales/SalesOrderTable.tsx:2659
+msgid "Order ID"
+msgstr ""
+
+#: src/tables/AdvancedTableSearch.tsx:18
+msgid "Customer Name"
+msgstr ""
+
+#: src/tables/AdvancedTableSearch.tsx:19
+msgid "Individual Name"
+msgstr ""
+
+#: src/tables/AdvancedTableSearch.tsx:23
+msgid "WordPress Order ID"
+msgstr ""
+
+#: src/tables/AdvancedTableSearch.tsx:74
+msgid "Search in..."
+msgstr ""
+
 #: src/tables/ColumnRenderers.tsx:41
 #~ msgid "Part is locked"
 #~ msgstr "Part is locked"
 
-#: src/tables/ColumnRenderers.tsx:44
+#: src/tables/ColumnRenderers.tsx:46
 msgid "Part is not active"
 msgstr "Deo nije aktivan"
 
-#: src/tables/ColumnRenderers.tsx:49
-#: src/tables/bom/BomTable.tsx:575
+#: src/tables/ColumnRenderers.tsx:51
+#: src/tables/bom/BomTable.tsx:956
 #: src/tables/part/PartParameterTable.tsx:194
 #: src/tables/part/PartTestTemplateTable.tsx:258
 msgid "Part is Locked"
 msgstr "Deo je zaključan"
 
-#: src/tables/ColumnRenderers.tsx:54
+#: src/tables/ColumnRenderers.tsx:56
 msgid "You are subscribed to notifications for this part"
 msgstr "Pretplaćeni ste na obaveštenja vezano za ovaj deo"
 
-#: src/tables/ColumnRenderers.tsx:68
+#: src/tables/ColumnRenderers.tsx:70
 msgid "Shipping Label"
 msgstr ""
 
 #: src/tables/ColumnRenderers.tsx:77
 #~ msgid "No label available"
 #~ msgstr ""
-
-#: src/tables/ColumnRenderers.tsx:79
-msgid "Download shipping label"
-msgstr ""
 
 #: src/tables/ColumnRenderers.tsx:91
 #~ msgid "Download"
@@ -8370,6 +8749,10 @@ msgstr ""
 #: src/tables/ColumnRenderers.tsx:93
 #~ msgid "No location set"
 #~ msgstr "No location set"
+
+#: src/tables/ColumnRenderers.tsx:118
+msgid "Download shipping label"
+msgstr ""
 
 #: src/tables/ColumnSelect.tsx:16
 #: src/tables/ColumnSelect.tsx:23
@@ -8489,17 +8872,9 @@ msgstr "Maksimalni datum"
 msgid "Show items before this date"
 msgstr "Prikaži stavke pre ovog datuma"
 
-#: src/tables/Filter.tsx:170
-msgid "Created Before"
-msgstr "Kreirano pre"
-
 #: src/tables/Filter.tsx:171
 msgid "Show items created before this date"
 msgstr "Prikaži stavke kreirane pre ovog datuma"
-
-#: src/tables/Filter.tsx:179
-msgid "Created After"
-msgstr "Kreirano nakon"
 
 #: src/tables/Filter.tsx:180
 msgid "Show items created after this date"
@@ -8596,6 +8971,10 @@ msgstr ""
 msgid "Filter by stock location"
 msgstr ""
 
+#: src/tables/Filter.tsx:369
+msgid "Filter sales orders by part"
+msgstr ""
+
 #: src/tables/FilterSelectDrawer.tsx:58
 msgid "Remove filter"
 msgstr "Ukloni filter"
@@ -8623,7 +9002,7 @@ msgid "Filter"
 msgstr "Filter"
 
 #: src/tables/FilterSelectDrawer.tsx:312
-#: src/tables/InvenTreeTableHeader.tsx:244
+#: src/tables/InvenTreeTableHeader.tsx:260
 msgid "Table Filters"
 msgstr "Filteri tabele"
 
@@ -8635,12 +9014,12 @@ msgstr "Dodaj filter"
 msgid "Clear Filters"
 msgstr "Očisti filtere"
 
-#: src/tables/InvenTreeTable.tsx:109
-#: src/tables/InvenTreeTable.tsx:512
+#: src/tables/InvenTreeTable.tsx:111
+#: src/tables/InvenTreeTable.tsx:529
 msgid "No records found"
 msgstr "Nema pronađenih zapisa"
 
-#: src/tables/InvenTreeTable.tsx:210
+#: src/tables/InvenTreeTable.tsx:213
 msgid "Error loading table options"
 msgstr ""
 
@@ -8668,18 +9047,18 @@ msgstr ""
 #~ msgid "This action cannot be undone!"
 #~ msgstr "This action cannot be undone!"
 
-#: src/tables/InvenTreeTable.tsx:553
+#: src/tables/InvenTreeTable.tsx:570
 msgid "Server returned incorrect data type"
 msgstr "Server je vratio neispravan tip podataka"
-
-#: src/tables/InvenTreeTable.tsx:586
-msgid "Error loading table data"
-msgstr ""
 
 #: src/tables/InvenTreeTable.tsx:594
 #: src/tables/InvenTreeTable.tsx:595
 #~ msgid "Print actions"
 #~ msgstr "Print actions"
+
+#: src/tables/InvenTreeTable.tsx:604
+msgid "Error loading table data"
+msgstr ""
 
 #: src/tables/InvenTreeTable.tsx:655
 #: src/tables/InvenTreeTable.tsx:656
@@ -8690,13 +9069,13 @@ msgstr ""
 #~ msgid "Table filters"
 #~ msgstr "Table filters"
 
-#: src/tables/InvenTreeTable.tsx:721
-msgid "View details"
-msgstr ""
-
 #: src/tables/InvenTreeTable.tsx:725
 #~ msgid "Clear custom query filters"
 #~ msgstr "Clear custom query filters"
+
+#: src/tables/InvenTreeTable.tsx:739
+msgid "View details"
+msgstr ""
 
 #: src/tables/InvenTreeTableHeader.tsx:98
 msgid "Delete Selected Items"
@@ -8728,7 +9107,7 @@ msgstr "Prilagođeni filteri tabele su aktivni"
 msgid "Delete selected records"
 msgstr "Obriši izabrane zapise"
 
-#: src/tables/InvenTreeTableHeader.tsx:217
+#: src/tables/InvenTreeTableHeader.tsx:233
 msgid "Refresh data"
 msgstr "Osveži podatke"
 
@@ -8740,103 +9119,29 @@ msgstr "Osveži podatke"
 #~ msgid "Upload Data"
 #~ msgstr "Upload Data"
 
-#: src/tables/bom/BomTable.tsx:99
-msgid "This BOM item is defined for a different parent"
-msgstr "Ova stavka sa spiska materijala je definisana za drugu roditeljsku komponentu"
-
-#: src/tables/bom/BomTable.tsx:114
-msgid "Part Information"
-msgstr "Informacije o delu"
-
-#: src/tables/bom/BomTable.tsx:157
-msgid "Substitutes"
-msgstr ""
-
-#: src/tables/bom/BomTable.tsx:226
-#: src/tables/build/BuildLineTable.tsx:271
-#: src/tables/part/PartTable.tsx:193
-#: src/tables/part/PartTable.tsx:579
-msgid "External stock"
-msgstr "Spoljne zalihe"
-
-#: src/tables/bom/BomTable.tsx:234
-#: src/tables/build/BuildLineTable.tsx:234
-msgid "Includes substitute stock"
-msgstr "Uključuje zamenske zalihe"
-
-#: src/tables/bom/BomTable.tsx:243
-#: src/tables/build/BuildLineTable.tsx:244
-#: src/tables/sales/SalesOrderLineItemTable.tsx:156
-msgid "Includes variant stock"
-msgstr "Uključuje zalihe varijanti"
-
-#: src/tables/bom/BomTable.tsx:259
-#: src/tables/part/PartTable.tsx:162
-#: src/tables/part/PartTable.tsx:548
-msgid "Building"
-msgstr "Izgradnja"
-
-#: src/tables/bom/BomTable.tsx:268
-#: src/tables/part/PartTable.tsx:219
-#: src/tables/sales/SalesOrderLineItemTable.tsx:179
-msgid "Stock Information"
-msgstr "Informacije o zalihama"
-
 #: src/tables/bom/BomTable.tsx:301
 #~ msgid "Create BOM Item"
 #~ msgstr "Create BOM Item"
-
-#: src/tables/bom/BomTable.tsx:302
-#: src/tables/build/BuildLineTable.tsx:421
-msgid "Consumable item"
-msgstr "Potrošna stavka"
-
-#: src/tables/bom/BomTable.tsx:305
-msgid "No available stock"
-msgstr "Nema dostupnih zaliha"
 
 #: src/tables/bom/BomTable.tsx:310
 #~ msgid "Show asssmbled items"
 #~ msgstr "Show asssmbled items"
 
-#: src/tables/bom/BomTable.tsx:323
-#: src/tables/build/BuildLineTable.tsx:214
-msgid "Show testable items"
-msgstr "Prikaži stavke koje mogu da se testiraju"
-
-#: src/tables/bom/BomTable.tsx:328
-msgid "Show trackable items"
-msgstr "Prikaži stavke koje mogu da se prate"
+#: src/tables/bom/BomTable.tsx:329
+msgid "This BOM item is defined for a different parent"
+msgstr "Ova stavka sa spiska materijala je definisana za drugu roditeljsku komponentu"
 
 #: src/tables/bom/BomTable.tsx:331
 #~ msgid "Edit Bom Item"
 #~ msgstr "Edit Bom Item"
 
 #: src/tables/bom/BomTable.tsx:333
-#: src/tables/build/BuildLineTable.tsx:209
-msgid "Show assembled items"
-msgstr "Prikaži sklopljene stavke"
-
-#: src/tables/bom/BomTable.tsx:333
 #~ msgid "Bom item updated"
 #~ msgstr "Bom item updated"
 
-#: src/tables/bom/BomTable.tsx:338
-#: src/tables/build/BuildLineTable.tsx:194
-msgid "Show items with available stock"
-msgstr "Prikaži stavke sa dostupnim zalihama"
-
-#: src/tables/bom/BomTable.tsx:343
-msgid "Show items on order"
-msgstr "Prikaži stavke na nalogu"
-
-#: src/tables/bom/BomTable.tsx:347
-msgid "Validated"
-msgstr "Validirano"
-
-#: src/tables/bom/BomTable.tsx:348
-msgid "Show validated items"
-msgstr "Prikaži validirane stavke"
+#: src/tables/bom/BomTable.tsx:344
+msgid "Part Information"
+msgstr "Informacije o delu"
 
 #: src/tables/bom/BomTable.tsx:348
 #~ msgid "Delete Bom Item"
@@ -8850,131 +9155,241 @@ msgstr "Prikaži validirane stavke"
 #~ msgid "Are you sure you want to remove this BOM item?"
 #~ msgstr "Are you sure you want to remove this BOM item?"
 
-#: src/tables/bom/BomTable.tsx:352
-#: src/tables/bom/UsedInTable.tsx:83
-msgid "Inherited"
-msgstr "Nasleđeno"
-
-#: src/tables/bom/BomTable.tsx:353
-#: src/tables/bom/UsedInTable.tsx:84
-msgid "Show inherited items"
-msgstr "Prikaži nasleđene stavke"
-
 #: src/tables/bom/BomTable.tsx:354
 #~ msgid "Validate BOM line"
 #~ msgstr "Validate BOM line"
 
-#: src/tables/bom/BomTable.tsx:357
+#: src/tables/bom/BomTable.tsx:387
+msgid "Substitutes"
+msgstr ""
+
+#: src/tables/bom/BomTable.tsx:472
+#: src/tables/build/BuildLineTable.tsx:272
+#: src/tables/part/PartTable.tsx:193
+#: src/tables/part/PartTable.tsx:706
+msgid "External stock"
+msgstr "Spoljne zalihe"
+
+#: src/tables/bom/BomTable.tsx:480
+#: src/tables/build/BuildLineTable.tsx:235
+msgid "Includes substitute stock"
+msgstr "Uključuje zamenske zalihe"
+
+#: src/tables/bom/BomTable.tsx:489
+#: src/tables/build/BuildLineTable.tsx:245
+#: src/tables/sales/SalesOrderLineItemTable.tsx:156
+msgid "Includes variant stock"
+msgstr "Uključuje zalihe varijanti"
+
+#: src/tables/bom/BomTable.tsx:505
+#: src/tables/part/PartTable.tsx:162
+#: src/tables/part/PartTable.tsx:675
+msgid "Building"
+msgstr "Izgradnja"
+
+#: src/tables/bom/BomTable.tsx:514
+#: src/tables/part/PartTable.tsx:219
+#: src/tables/sales/SalesOrderLineItemTable.tsx:179
+msgid "Stock Information"
+msgstr "Informacije o zalihama"
+
+#: src/tables/bom/BomTable.tsx:548
+#: src/tables/build/BuildLineTable.tsx:422
+msgid "Consumable item"
+msgstr "Potrošna stavka"
+
+#: src/tables/bom/BomTable.tsx:551
+msgid "No available stock"
+msgstr "Nema dostupnih zaliha"
+
+#: src/tables/bom/BomTable.tsx:569
+#: src/tables/build/BuildLineTable.tsx:215
+msgid "Show testable items"
+msgstr "Prikaži stavke koje mogu da se testiraju"
+
+#: src/tables/bom/BomTable.tsx:574
+msgid "Show trackable items"
+msgstr "Prikaži stavke koje mogu da se prate"
+
+#: src/tables/bom/BomTable.tsx:579
+#: src/tables/build/BuildLineTable.tsx:210
+msgid "Show assembled items"
+msgstr "Prikaži sklopljene stavke"
+
+#: src/tables/bom/BomTable.tsx:584
+#: src/tables/build/BuildLineTable.tsx:195
+msgid "Show items with available stock"
+msgstr "Prikaži stavke sa dostupnim zalihama"
+
+#: src/tables/bom/BomTable.tsx:589
+msgid "Show items on order"
+msgstr "Prikaži stavke na nalogu"
+
+#: src/tables/bom/BomTable.tsx:593
+msgid "Validated"
+msgstr "Validirano"
+
+#: src/tables/bom/BomTable.tsx:594
+msgid "Show validated items"
+msgstr "Prikaži validirane stavke"
+
+#: src/tables/bom/BomTable.tsx:598
+#: src/tables/bom/UsedInTable.tsx:83
+msgid "Inherited"
+msgstr "Nasleđeno"
+
+#: src/tables/bom/BomTable.tsx:599
+#: src/tables/bom/UsedInTable.tsx:84
+msgid "Show inherited items"
+msgstr "Prikaži nasleđene stavke"
+
+#: src/tables/bom/BomTable.tsx:603
 msgid "Allow Variants"
 msgstr "Dozvoli varijante"
 
-#: src/tables/bom/BomTable.tsx:358
+#: src/tables/bom/BomTable.tsx:604
 msgid "Show items which allow variant substitution"
 msgstr "Prikaži stavke koje dozvoljavaju zamenu varijanti"
 
-#: src/tables/bom/BomTable.tsx:362
+#: src/tables/bom/BomTable.tsx:608
 #: src/tables/bom/UsedInTable.tsx:88
-#: src/tables/build/BuildLineTable.tsx:203
+#: src/tables/build/BuildLineTable.tsx:204
 msgid "Optional"
 msgstr "Opciono"
 
-#: src/tables/bom/BomTable.tsx:363
+#: src/tables/bom/BomTable.tsx:609
 #: src/tables/bom/UsedInTable.tsx:89
 msgid "Show optional items"
 msgstr "Prikaži opcione stavke"
 
-#: src/tables/bom/BomTable.tsx:367
-#: src/tables/build/BuildLineTable.tsx:198
+#: src/tables/bom/BomTable.tsx:613
+#: src/tables/build/BuildLineTable.tsx:199
 msgid "Consumable"
 msgstr "Potrošno"
 
-#: src/tables/bom/BomTable.tsx:368
+#: src/tables/bom/BomTable.tsx:614
 msgid "Show consumable items"
 msgstr "Prikaži potrošne stavke"
 
-#: src/tables/bom/BomTable.tsx:372
+#: src/tables/bom/BomTable.tsx:618
 #: src/tables/part/PartTable.tsx:355
 msgid "Has Pricing"
 msgstr "Ima cenu"
 
-#: src/tables/bom/BomTable.tsx:373
+#: src/tables/bom/BomTable.tsx:619
 msgid "Show items with pricing"
 msgstr "Prikaži stavke sa cenama"
 
-#: src/tables/bom/BomTable.tsx:395
-#: src/tables/bom/BomTable.tsx:544
+#: src/tables/bom/BomTable.tsx:641
+#: src/tables/bom/BomTable.tsx:790
 msgid "Import BOM Data"
 msgstr "Uvezi spisak materijala"
 
-#: src/tables/bom/BomTable.tsx:405
-#: src/tables/bom/BomTable.tsx:558
+#: src/tables/bom/BomTable.tsx:651
+#: src/tables/bom/BomTable.tsx:804
 msgid "Add BOM Item"
 msgstr "Dodaj stavku na spisak materijala"
 
-#: src/tables/bom/BomTable.tsx:410
+#: src/tables/bom/BomTable.tsx:656
 msgid "BOM item created"
 msgstr "Stavka sa spiska materijala kreirana"
 
-#: src/tables/bom/BomTable.tsx:417
+#: src/tables/bom/BomTable.tsx:663
 msgid "Edit BOM Item"
 msgstr "Izmeni stavku sa spiska materijala"
 
-#: src/tables/bom/BomTable.tsx:419
+#: src/tables/bom/BomTable.tsx:665
 msgid "BOM item updated"
 msgstr "Stavka sa spiska materijala ažurirana"
 
-#: src/tables/bom/BomTable.tsx:426
+#: src/tables/bom/BomTable.tsx:672
 msgid "Delete BOM Item"
 msgstr "Obriši stavku sa spiska materijala"
 
-#: src/tables/bom/BomTable.tsx:427
+#: src/tables/bom/BomTable.tsx:673
 msgid "BOM item deleted"
 msgstr "Stavka sa spiska materijala obrisana"
 
-#: src/tables/bom/BomTable.tsx:448
-#: src/tables/bom/BomTable.tsx:451
-#: src/tables/bom/BomTable.tsx:551
+#: src/tables/bom/BomTable.tsx:694
+#: src/tables/bom/BomTable.tsx:697
+#: src/tables/bom/BomTable.tsx:797
 msgid "Validate BOM"
 msgstr "Validiraj spisak materijala"
 
-#: src/tables/bom/BomTable.tsx:452
+#: src/tables/bom/BomTable.tsx:698
 msgid "Do you want to validate the bill of materials for this assembly?"
 msgstr "Da li želite da validirate spisak materijala za ovaj sklop?"
 
-#: src/tables/bom/BomTable.tsx:455
+#: src/tables/bom/BomTable.tsx:701
 msgid "BOM validated"
 msgstr "Spisak materijala validiran"
 
-#: src/tables/bom/BomTable.tsx:467
+#: src/tables/bom/BomTable.tsx:713
 msgid "BOM item validated"
 msgstr "Stavka sa spiska materijala validirana"
 
-#: src/tables/bom/BomTable.tsx:476
+#: src/tables/bom/BomTable.tsx:722
 msgid "Failed to validate BOM item"
 msgstr "Greška pri validaciji stavke sa spiska materijala"
 
-#: src/tables/bom/BomTable.tsx:488
+#: src/tables/bom/BomTable.tsx:734
 msgid "View BOM"
 msgstr "Pogledaj spisak materijala"
 
-#: src/tables/bom/BomTable.tsx:499
+#: src/tables/bom/BomTable.tsx:745
 msgid "Validate BOM Line"
 msgstr "Validiraj stavku sa spiska materijala"
 
-#: src/tables/bom/BomTable.tsx:516
+#: src/tables/bom/BomTable.tsx:762
 msgid "Edit Substitutes"
 msgstr "Izmeni zamene"
 
-#: src/tables/bom/BomTable.tsx:580
+#: src/tables/bom/BomTable.tsx:775
+#~ msgid "Assembly Cost (INR)"
+#~ msgstr ""
+
+#: src/tables/bom/BomTable.tsx:783
+#~ msgid "Additional Cost (INR)"
+#~ msgstr ""
+
+#: src/tables/bom/BomTable.tsx:791
+#~ msgid "Exchange Rate (USD → INR)"
+#~ msgstr ""
+
+#: src/tables/bom/BomTable.tsx:809
+msgid "Disable Edit Mode"
+msgstr ""
+
+#: src/tables/bom/BomTable.tsx:809
+msgid "Enable Edit Mode"
+msgstr ""
+
+#: src/tables/bom/BomTable.tsx:835
+msgid "Total BOM Cost (USD):"
+msgstr ""
+
+#: src/tables/bom/BomTable.tsx:845
+msgid "Total Assembly Cost (INR):"
+msgstr ""
+
+#: src/tables/bom/BomTable.tsx:852
+msgid "Total BOM Cost (INR):"
+msgstr ""
+
+#: src/tables/bom/BomTable.tsx:859
+msgid "Final Total (INR):"
+msgstr ""
+
+#: src/tables/bom/BomTable.tsx:961
 msgid "Bill of materials cannot be edited, as the part is locked"
 msgstr "Spisak materijala ne može da se menja, deo je zaključan"
 
 #: src/tables/bom/UsedInTable.tsx:37
-#: src/tables/build/BuildLineTable.tsx:208
+#: src/tables/build/BuildLineTable.tsx:209
 #: src/tables/part/ParametricPartTable.tsx:360
 #: src/tables/part/PartBuildAllocationsTable.tsx:57
 #: src/tables/part/PartTable.tsx:257
-#: src/tables/stock/StockItemTable.tsx:370
+#: src/tables/stock/StockItemTable.tsx:375
 msgid "Assembly"
 msgstr "Sklop"
 
@@ -8992,35 +9407,35 @@ msgstr "Može da se prati"
 msgid "Show trackable assemblies"
 msgstr "Prikaži sklopove koji mogu da se prate"
 
-#: src/tables/build/BuildAllocatedStockTable.tsx:59
+#: src/tables/build/BuildAllocatedStockTable.tsx:60
 msgid "Allocated to Output"
 msgstr "Alocirano za izlaz"
 
-#: src/tables/build/BuildAllocatedStockTable.tsx:60
+#: src/tables/build/BuildAllocatedStockTable.tsx:61
 msgid "Show items allocated to a build output"
 msgstr "Prikaži stavke alocirane nalogu za izradu"
 
-#: src/tables/build/BuildAllocatedStockTable.tsx:68
+#: src/tables/build/BuildAllocatedStockTable.tsx:69
 #: src/tables/build/BuildOrderTable.tsx:224
 #: src/tables/part/PartParameterTable.tsx:213
 #: src/tables/part/PartPurchaseOrdersTable.tsx:139
 #: src/tables/sales/ReturnOrderTable.tsx:99
 #: src/tables/sales/SalesOrderAllocationTable.tsx:96
-#: src/tables/sales/SalesOrderTable.tsx:123
-#: src/tables/stock/StockItemTable.tsx:405
+#: src/tables/sales/SalesOrderTable.tsx:2243
+#: src/tables/stock/StockItemTable.tsx:410
 msgid "Include Variants"
 msgstr "Uključi varijante"
 
-#: src/tables/build/BuildAllocatedStockTable.tsx:69
+#: src/tables/build/BuildAllocatedStockTable.tsx:70
 #: src/tables/build/BuildOrderTable.tsx:225
 #: src/tables/part/PartPurchaseOrdersTable.tsx:140
 #: src/tables/sales/ReturnOrderTable.tsx:100
 #: src/tables/sales/SalesOrderAllocationTable.tsx:97
-#: src/tables/sales/SalesOrderTable.tsx:124
+#: src/tables/sales/SalesOrderTable.tsx:2244
 msgid "Include orders for part variants"
 msgstr "Uključi narudžbine za varijante delova"
 
-#: src/tables/build/BuildAllocatedStockTable.tsx:94
+#: src/tables/build/BuildAllocatedStockTable.tsx:95
 #: src/tables/part/PartBuildAllocationsTable.tsx:69
 #: src/tables/part/PartPurchaseOrdersTable.tsx:132
 #: src/tables/part/PartSalesAllocationsTable.tsx:58
@@ -9028,12 +9443,12 @@ msgstr "Uključi narudžbine za varijante delova"
 msgid "Order Status"
 msgstr "Status narudžbenice"
 
-#: src/tables/build/BuildAllocatedStockTable.tsx:136
+#: src/tables/build/BuildAllocatedStockTable.tsx:137
 #: src/tables/sales/SalesOrderAllocationTable.tsx:158
 msgid "Available Quantity"
 msgstr "Dostupna količina"
 
-#: src/tables/build/BuildAllocatedStockTable.tsx:141
+#: src/tables/build/BuildAllocatedStockTable.tsx:142
 #: src/tables/sales/SalesOrderAllocationTable.tsx:165
 msgid "Allocated Quantity"
 msgstr "Alocirana količina"
@@ -9042,17 +9457,17 @@ msgstr "Alocirana količina"
 #~ msgid "Edit Build Item"
 #~ msgstr "Edit Build Item"
 
-#: src/tables/build/BuildAllocatedStockTable.tsx:169
-#: src/tables/build/BuildLineTable.tsx:529
-msgid "Edit Stock Allocation"
-msgstr "Izmeni alokaciju zaliha"
-
 #: src/tables/build/BuildAllocatedStockTable.tsx:174
 #~ msgid "Delete Build Item"
 #~ msgstr "Delete Build Item"
 
-#: src/tables/build/BuildAllocatedStockTable.tsx:182
-#: src/tables/build/BuildLineTable.tsx:542
+#: src/tables/build/BuildAllocatedStockTable.tsx:198
+#: src/tables/build/BuildLineTable.tsx:530
+msgid "Edit Stock Allocation"
+msgstr "Izmeni alokaciju zaliha"
+
+#: src/tables/build/BuildAllocatedStockTable.tsx:211
+#: src/tables/build/BuildLineTable.tsx:543
 msgid "Delete Stock Allocation"
 msgstr "Obriši alokaciju zaliha"
 
@@ -9060,107 +9475,107 @@ msgstr "Obriši alokaciju zaliha"
 #~ msgid "Show lines with available stock"
 #~ msgstr "Show lines with available stock"
 
-#: src/tables/build/BuildLineTable.tsx:110
+#: src/tables/build/BuildLineTable.tsx:111
 msgid "View Stock Item"
 msgstr "Pogledaj stavku"
 
-#: src/tables/build/BuildLineTable.tsx:189
+#: src/tables/build/BuildLineTable.tsx:190
 msgid "Show allocated lines"
 msgstr "Prikaži alocirane stavke"
 
-#: src/tables/build/BuildLineTable.tsx:199
+#: src/tables/build/BuildLineTable.tsx:200
 msgid "Show consumable lines"
 msgstr "Prikaži potrošne stavke"
 
-#: src/tables/build/BuildLineTable.tsx:204
+#: src/tables/build/BuildLineTable.tsx:205
 msgid "Show optional lines"
 msgstr "Prikaži opcione stavke"
 
-#: src/tables/build/BuildLineTable.tsx:213
+#: src/tables/build/BuildLineTable.tsx:214
 #: src/tables/part/PartTable.tsx:275
 msgid "Testable"
 msgstr "Moguće testirate"
 
-#: src/tables/build/BuildLineTable.tsx:218
-#: src/tables/stock/StockItemTable.tsx:431
+#: src/tables/build/BuildLineTable.tsx:219
+#: src/tables/stock/StockItemTable.tsx:436
 msgid "Tracked"
 msgstr "Praćeno"
 
-#: src/tables/build/BuildLineTable.tsx:219
+#: src/tables/build/BuildLineTable.tsx:220
 msgid "Show tracked lines"
 msgstr "Prikaži praćene stavke"
 
-#: src/tables/build/BuildLineTable.tsx:253
+#: src/tables/build/BuildLineTable.tsx:254
 #: src/tables/sales/SalesOrderLineItemTable.tsx:162
 msgid "In production"
 msgstr "U produkciji"
 
-#: src/tables/build/BuildLineTable.tsx:281
+#: src/tables/build/BuildLineTable.tsx:282
 msgid "Insufficient stock"
 msgstr "Nedovoljno zaliha"
 
-#: src/tables/build/BuildLineTable.tsx:297
+#: src/tables/build/BuildLineTable.tsx:298
 #: src/tables/sales/SalesOrderLineItemTable.tsx:150
-#: src/tables/stock/StockItemTable.tsx:188
+#: src/tables/stock/StockItemTable.tsx:189
 msgid "No stock available"
 msgstr "Nema dostupnih zaliha"
 
-#: src/tables/build/BuildLineTable.tsx:363
+#: src/tables/build/BuildLineTable.tsx:364
 msgid "Gets Inherited"
 msgstr "Biva nasleđeno"
 
-#: src/tables/build/BuildLineTable.tsx:376
+#: src/tables/build/BuildLineTable.tsx:377
 msgid "Unit Quantity"
 msgstr "Količina po jedinici"
 
-#: src/tables/build/BuildLineTable.tsx:392
+#: src/tables/build/BuildLineTable.tsx:393
 msgid "Required Quantity"
 msgstr "Potrebna količina"
 
-#: src/tables/build/BuildLineTable.tsx:447
+#: src/tables/build/BuildLineTable.tsx:448
 #: src/tables/sales/SalesOrderLineItemTable.tsx:288
 msgid "Create Build Order"
 msgstr "Kreiraj nalog za izradu"
 
-#: src/tables/build/BuildLineTable.tsx:476
+#: src/tables/build/BuildLineTable.tsx:477
 msgid "Auto allocation in progress"
 msgstr "Automatska alokacija u toku"
 
-#: src/tables/build/BuildLineTable.tsx:479
-#: src/tables/build/BuildLineTable.tsx:651
+#: src/tables/build/BuildLineTable.tsx:480
+#: src/tables/build/BuildLineTable.tsx:660
 msgid "Auto Allocate Stock"
 msgstr "Automatski alociraj zalihe"
 
-#: src/tables/build/BuildLineTable.tsx:480
+#: src/tables/build/BuildLineTable.tsx:481
 msgid "Automatically allocate stock to this build according to the selected options"
 msgstr "Automatski alociraj zalihe ovom nalogu prema izabranim opcijama"
 
-#: src/tables/build/BuildLineTable.tsx:498
-#: src/tables/build/BuildLineTable.tsx:512
-#: src/tables/build/BuildLineTable.tsx:600
-#: src/tables/build/BuildLineTable.tsx:740
+#: src/tables/build/BuildLineTable.tsx:499
+#: src/tables/build/BuildLineTable.tsx:513
+#: src/tables/build/BuildLineTable.tsx:601
+#: src/tables/build/BuildLineTable.tsx:749
 #: src/tables/build/BuildOutputTable.tsx:336
 #: src/tables/build/BuildOutputTable.tsx:341
 msgid "Deallocate Stock"
 msgstr "Dealociraj zalihe"
 
-#: src/tables/build/BuildLineTable.tsx:514
+#: src/tables/build/BuildLineTable.tsx:515
 msgid "Deallocate all untracked stock for this build order"
 msgstr "Dealociraj sve nepraćene zalihe sa ovog naloga za izradu"
 
-#: src/tables/build/BuildLineTable.tsx:516
+#: src/tables/build/BuildLineTable.tsx:517
 msgid "Deallocate stock from the selected line item"
 msgstr "Dealociraj zalihe sa odabrane stavke"
 
-#: src/tables/build/BuildLineTable.tsx:520
+#: src/tables/build/BuildLineTable.tsx:521
 msgid "Stock has been deallocated"
 msgstr "Zalihe su dealocirane"
 
-#: src/tables/build/BuildLineTable.tsx:620
+#: src/tables/build/BuildLineTable.tsx:621
 msgid "Build Stock"
 msgstr "Kreiraj zalihe"
 
-#: src/tables/build/BuildLineTable.tsx:633
+#: src/tables/build/BuildLineTable.tsx:634
 #: src/tables/sales/SalesOrderLineItemTable.tsx:375
 msgid "View Part"
 msgstr "Pogledaj deo"
@@ -9203,28 +9618,28 @@ msgstr ""
 #: src/tables/build/BuildOrderTable.tsx:195
 #: src/tables/purchasing/PurchaseOrderTable.tsx:87
 #: src/tables/sales/ReturnOrderTable.tsx:78
-#: src/tables/sales/SalesOrderTable.tsx:102
+#: src/tables/sales/SalesOrderTable.tsx:2221
 msgid "Has Target Date"
 msgstr ""
 
 #: src/tables/build/BuildOrderTable.tsx:196
 #: src/tables/purchasing/PurchaseOrderTable.tsx:88
 #: src/tables/sales/ReturnOrderTable.tsx:79
-#: src/tables/sales/SalesOrderTable.tsx:103
+#: src/tables/sales/SalesOrderTable.tsx:2222
 msgid "Show orders with a target date"
 msgstr ""
 
 #: src/tables/build/BuildOrderTable.tsx:201
 #: src/tables/purchasing/PurchaseOrderTable.tsx:93
 #: src/tables/sales/ReturnOrderTable.tsx:84
-#: src/tables/sales/SalesOrderTable.tsx:108
+#: src/tables/sales/SalesOrderTable.tsx:2227
 msgid "Has Start Date"
 msgstr ""
 
 #: src/tables/build/BuildOrderTable.tsx:202
 #: src/tables/purchasing/PurchaseOrderTable.tsx:94
 #: src/tables/sales/ReturnOrderTable.tsx:85
-#: src/tables/sales/SalesOrderTable.tsx:109
+#: src/tables/sales/SalesOrderTable.tsx:2228
 msgid "Show orders with a start date"
 msgstr ""
 
@@ -9293,7 +9708,7 @@ msgid "This action will deallocate all stock from the selected build output"
 msgstr "Ova akcija će dealocirate sve zalihe sa izabranog naloga za izradu"
 
 #: src/tables/build/BuildOutputTable.tsx:364
-#: src/tables/stock/StockItemTable.tsx:365
+#: src/tables/stock/StockItemTable.tsx:370
 msgid "Filter by stock status"
 msgstr "Filtriraj po statusu zaliha"
 
@@ -9363,12 +9778,12 @@ msgstr ""
 
 #: src/tables/company/AddressTable.tsx:118
 #: src/tables/company/AddressTable.tsx:183
-#: src/tables/sales/SalesOrderTable.tsx:159
+#: src/tables/sales/SalesOrderTable.tsx:2349
 msgid "Add Address"
 msgstr "Dodaj adresu"
 
 #: src/tables/company/AddressTable.tsx:123
-#: src/tables/sales/SalesOrderTable.tsx:164
+#: src/tables/sales/SalesOrderTable.tsx:2351
 msgid "Address created"
 msgstr "Adresa kreirana"
 
@@ -9391,7 +9806,7 @@ msgstr "Da li ste sigurni da želite da obrišete ovu adresu?"
 #: src/tables/company/CompanyTable.tsx:101
 #: src/tables/company/CompanyTable.tsx:152
 #: src/tables/purchasing/PurchaseOrderTable.tsx:178
-#: src/tables/sales/SalesOrderTable.tsx:134
+#: src/tables/sales/SalesOrderTable.tsx:2323
 msgid "Add Company"
 msgstr "Dodaj firmu"
 
@@ -9456,7 +9871,11 @@ msgstr ""
 msgid "File could not be uploaded"
 msgstr "Fajl ne može da se doda"
 
-#: src/tables/general/AttachmentTable.tsx:249
+#: src/tables/general/AttachmentTable.tsx:232
+#~ msgid "AWB / Tracking Link"
+#~ msgstr ""
+
+#: src/tables/general/AttachmentTable.tsx:250
 msgid "Upload Attachment"
 msgstr "Dodaj prilog"
 
@@ -9464,43 +9883,43 @@ msgstr "Dodaj prilog"
 #~ msgid "Upload attachment"
 #~ msgstr "Upload attachment"
 
-#: src/tables/general/AttachmentTable.tsx:259
+#: src/tables/general/AttachmentTable.tsx:260
 msgid "Edit Attachment"
 msgstr "Izmeni prilog"
 
-#: src/tables/general/AttachmentTable.tsx:273
+#: src/tables/general/AttachmentTable.tsx:274
 msgid "Delete Attachment"
 msgstr "Obriši prilog"
 
-#: src/tables/general/AttachmentTable.tsx:283
+#: src/tables/general/AttachmentTable.tsx:284
 msgid "Is Link"
 msgstr "Je link"
 
-#: src/tables/general/AttachmentTable.tsx:284
+#: src/tables/general/AttachmentTable.tsx:285
 msgid "Show link attachments"
 msgstr "Prikaži linkove"
 
-#: src/tables/general/AttachmentTable.tsx:288
+#: src/tables/general/AttachmentTable.tsx:289
 msgid "Is File"
 msgstr "Je fajl"
 
-#: src/tables/general/AttachmentTable.tsx:289
+#: src/tables/general/AttachmentTable.tsx:290
 msgid "Show file attachments"
 msgstr "Prikaži priloge"
 
-#: src/tables/general/AttachmentTable.tsx:298
+#: src/tables/general/AttachmentTable.tsx:299
 msgid "Add attachment"
 msgstr "Dodaj prilog"
 
-#: src/tables/general/AttachmentTable.tsx:309
+#: src/tables/general/AttachmentTable.tsx:310
 msgid "Add external link"
 msgstr "Dodaj spoljni link"
 
-#: src/tables/general/AttachmentTable.tsx:357
+#: src/tables/general/AttachmentTable.tsx:358
 msgid "No attachments found"
 msgstr "Nema pronađenih priloga"
 
-#: src/tables/general/AttachmentTable.tsx:396
+#: src/tables/general/AttachmentTable.tsx:397
 msgid "Drag attachment file here to upload"
 msgstr "Prevuci prilog ovde za upload"
 
@@ -9512,20 +9931,13 @@ msgstr "Stavka"
 msgid "Model"
 msgstr "Model"
 
-#: src/tables/general/BarcodeScanTable.tsx:60
-#: src/tables/settings/BarcodeScanHistoryTable.tsx:75
-#: src/tables/settings/EmailTable.tsx:87
-#: src/tables/settings/ErrorTable.tsx:59
-msgid "Timestamp"
-msgstr "Vremenska oznaka"
-
 #: src/tables/general/BarcodeScanTable.tsx:75
 msgid "View Item"
 msgstr "Pogledaj stavku"
 
 #: src/tables/general/ExtraLineItemTable.tsx:86
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:295
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:404
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:329
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:452
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:76
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:182
 #: src/tables/sales/SalesOrderLineItemTable.tsx:229
@@ -9534,14 +9946,14 @@ msgid "Add Line Item"
 msgstr "Dodaj stavku"
 
 #: src/tables/general/ExtraLineItemTable.tsx:99
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:316
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:350
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:89
 #: src/tables/sales/SalesOrderLineItemTable.tsx:248
 msgid "Edit Line Item"
 msgstr "Izmeni stavku"
 
 #: src/tables/general/ExtraLineItemTable.tsx:108
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:325
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:359
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:98
 #: src/tables/sales/SalesOrderLineItemTable.tsx:257
 msgid "Delete Line Item"
@@ -9550,10 +9962,6 @@ msgstr "Obriši stavku"
 #: src/tables/general/ExtraLineItemTable.tsx:146
 msgid "Add Extra Line Item"
 msgstr "Dodaj dodatnu stavku"
-
-#: src/tables/general/LabelScanTable.tsx:86
-#~ msgid "Time"
-#~ msgstr ""
 
 #: src/tables/general/LabelScanTable.tsx:151
 #~ msgid "View Details"
@@ -9781,12 +10189,6 @@ msgstr "Starost"
 msgid "Notification"
 msgstr "Obaveštenje"
 
-#: src/tables/notifications/NotificationTable.tsx:41
-#: src/tables/plugin/PluginErrorTable.tsx:37
-#: src/tables/settings/ErrorTable.tsx:50
-msgid "Message"
-msgstr "Poruka"
-
 #: src/tables/part/ComponentVerificationChecklist.tsx:81
 msgid "Failed to load component checklist"
 msgstr ""
@@ -9953,7 +10355,7 @@ msgid "Required Stock"
 msgstr "Potrebne zalihe"
 
 #: src/tables/part/PartBuildAllocationsTable.tsx:92
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:361
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:395
 msgid "View Build Order"
 msgstr "Prikaži nalog za izradu"
 
@@ -9979,7 +10381,7 @@ msgid "Show categories to which the user is subscribed"
 msgstr "Prikaži kategorije na koje je korisnik pretplaćen"
 
 #: src/tables/part/PartCategoryTable.tsx:104
-#: src/tables/part/PartTable.tsx:410
+#: src/tables/part/PartTable.tsx:420
 msgid "New Part Category"
 msgstr "Nova kategorija dela"
 
@@ -10085,7 +10487,7 @@ msgstr "Obriši šablon parametara"
 #~ msgstr "Add parameter template"
 
 #: src/tables/part/PartPurchaseOrdersTable.tsx:79
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:193
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:208
 msgid "Total Quantity"
 msgstr "Ukupna količina"
 
@@ -10115,7 +10517,7 @@ msgid "No Location Details"
 msgstr ""
 
 #: src/tables/part/PartTable.tsx:147
-#: src/tables/part/PartTable.tsx:534
+#: src/tables/part/PartTable.tsx:661
 msgid "Minimum stock"
 msgstr "Minimalne zalihe"
 
@@ -10253,16 +10655,16 @@ msgstr "Ima inventar"
 msgid "Filter by parts which have stocktake information"
 msgstr "Filtriraj delove koji imaju informacije o inventaru"
 
-#: src/tables/part/PartTable.tsx:443
-#: src/tables/part/PartTable.tsx:477
+#: src/tables/part/PartTable.tsx:453
+#: src/tables/part/PartTable.tsx:487
 msgid "Set Category"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:479
+#: src/tables/part/PartTable.tsx:489
 msgid "Set category for selected parts"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:489
+#: src/tables/part/PartTable.tsx:499
 msgid "Order selected parts"
 msgstr "Naruči izabrane delove"
 
@@ -10620,7 +11022,7 @@ msgid "Sample"
 msgstr "Uzorak"
 
 #: src/tables/plugin/PluginListTable.tsx:432
-#: src/tables/stock/StockItemTable.tsx:415
+#: src/tables/stock/StockItemTable.tsx:420
 msgid "Installed"
 msgstr "Instalirano"
 
@@ -10628,20 +11030,49 @@ msgstr "Instalirano"
 #~ msgid "Plugin detail"
 #~ msgstr "Plugin detail"
 
-#: src/tables/purchasing/BuildImpactTable.tsx:157
+#: src/tables/purchasing/BuildImpactTable.tsx:145
+#: src/tables/purchasing/BuildImpactTable.tsx:179
+#~ msgid "Partial On Order"
+#~ msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:149
+#: src/tables/purchasing/BuildImpactTable.tsx:179
+msgid "Partially On Order"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:150
+#: src/tables/purchasing/BuildImpactTable.tsx:152
+#: src/tables/purchasing/BuildImpactTable.tsx:174
+#: src/tables/purchasing/BuildImpactTable.tsx:183
+msgid "Partially Stocked"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:260
 msgid "Build:"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:249
-#: src/tables/purchasing/BuildImpactTable.tsx:463
+#: src/tables/purchasing/BuildImpactTable.tsx:368
+#: src/tables/purchasing/BuildImpactTable.tsx:896
 msgid "Assign Shortfalls"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:492
+#: src/tables/purchasing/BuildImpactTable.tsx:539
+msgid "Expected Completion"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:615
+msgid "PO"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:623
+msgid "Receive Date"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:925
 msgid "Select All"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:564
+#: src/tables/purchasing/BuildImpactTable.tsx:1029
 msgid "No shortfalls found to assign."
 msgstr ""
 
@@ -10686,24 +11117,28 @@ msgstr "Obriši parametar"
 #~ msgid "Are you sure you want to remove this manufacturer part?"
 #~ msgstr "Are you sure you want to remove this manufacturer part?"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:109
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:398
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:111
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:446
 msgid "Import Line Items"
 msgstr "Uvezi stavke"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:233
-msgid "Supplier Code"
-msgstr "Kod dobavljača"
-
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:240
-msgid "Supplier Link"
-msgstr "Link dobavljača"
-
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:247
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:147
 msgid "Manufacturer Code"
 msgstr "Kod proizvođača"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:280
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:248
+msgid "Supplier Code"
+msgstr "Kod dobavljača"
+
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:255
+msgid "Supplier Link"
+msgstr "Link dobavljača"
+
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:259
+#~ msgid "Charges"
+#~ msgstr ""
+
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:314
 msgid "Show line items which have been received"
 msgstr "Prikaži stavke koje su primljene"
 
@@ -10713,11 +11148,11 @@ msgstr "Prikaži stavke koje su primljene"
 #~ msgid "Add line item"
 #~ msgstr "Add line item"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:351
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:385
 msgid "Receive line item"
 msgstr "Primi stavku"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:415
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:463
 msgid "Receive items"
 msgstr "Primi stavke"
 
@@ -10860,66 +11295,244 @@ msgstr "Naruči zalihe"
 #~ msgid "Delete Shipment"
 #~ msgstr "Delete Shipment"
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:64
-msgid "Create Shipment"
-msgstr "Kreiraj isporuku"
-
-#: src/tables/sales/SalesOrderShipmentTable.tsx:73
+#: src/tables/sales/SalesOrderShipmentTable.tsx:53
 msgid "Company Name"
 msgstr "Company Name"
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:74
+#: src/tables/sales/SalesOrderShipmentTable.tsx:54
 msgid "Website (Optional)"
 msgstr ""
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:75
+#: src/tables/sales/SalesOrderShipmentTable.tsx:55
 msgid "Tracking Link (Optional)"
 msgstr ""
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:83
-#: src/tables/sales/SalesOrderShipmentTable.tsx:268
+#: src/tables/sales/SalesOrderShipmentTable.tsx:63
 msgid "Add Courier Company"
 msgstr ""
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:129
+#: src/tables/sales/SalesOrderShipmentTable.tsx:94
+msgid "Create Shipment"
+msgstr "Kreiraj isporuku"
+
+#: src/tables/sales/SalesOrderShipmentTable.tsx:144
 msgid "Items"
 msgstr "Stavke"
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:149
+#: src/tables/sales/SalesOrderShipmentTable.tsx:164
 msgid "N/A"
 msgstr ""
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:163
+#: src/tables/sales/SalesOrderShipmentTable.tsx:178
 msgid "Track here"
 msgstr ""
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:188
+#: src/tables/sales/SalesOrderShipmentTable.tsx:203
 msgid "Send Shipment Mail"
 msgstr ""
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:204
+#: src/tables/sales/SalesOrderShipmentTable.tsx:219
 msgid "View Shipment"
 msgstr "Pogledaj isporuku"
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:221
+#: src/tables/sales/SalesOrderShipmentTable.tsx:236
 msgid "Edit shipment"
 msgstr "Izmeni isporuku"
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:229
+#: src/tables/sales/SalesOrderShipmentTable.tsx:244
 msgid "Cancel shipment"
 msgstr "Otkaži isporuku"
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:246
+#: src/tables/sales/SalesOrderShipmentTable.tsx:261
 msgid "Add shipment"
 msgstr "Dodaj isporuku"
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:281
+#: src/tables/sales/SalesOrderShipmentTable.tsx:296
 msgid "Show shipments which have been shipped"
 msgstr "Pokaži isporuke koje su isporučene"
 
-#: src/tables/sales/SalesOrderShipmentTable.tsx:286
+#: src/tables/sales/SalesOrderShipmentTable.tsx:301
 msgid "Show shipments which have been delivered"
 msgstr "Pokaži isporuke koje su dostavljene"
+
+#: src/tables/sales/SalesOrderTable.tsx:98
+#: src/tables/sales/SalesOrderTable.tsx:182
+#~ msgid "No orders selected"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:98
+#: src/tables/sales/SalesOrderTable.tsx:182
+#~ msgid "Please select sales orders first."
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:106
+#~ msgid "Requesting labels..."
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:123
+#~ msgid "Download started"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:124
+#~ msgid "Labels generated"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:124
+#~ msgid "Merged PDF downloaded."
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:128
+#: src/tables/sales/SalesOrderTable.tsx:210
+#~ msgid "Error generating labels"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:190
+#~ msgid "Queueing job..."
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:205
+#~ msgid "Labels downloaded."
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:280
+#~ msgid "Region"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:281
+#~ msgid "Filter by domestic or international sales orders"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:283
+#~ msgid "Match Mode"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:286
+#~ msgid "Include"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:287
+#~ msgid "Exclude"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:411
+#~ msgid "Part Name / SKU"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:412
+#~ msgid "Search sales orders by part name or SKU"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:436
+#~ msgid "Create DTDC Consignment for selected orders"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:438
+#~ msgid "Generate DTDC Consignment"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:453
+#~ msgid "Generate shipping labels for selected orders"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:455
+#~ msgid "Generate Labels"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:533
+#~ msgid "Generating shipping labels..."
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:535
+#~ msgid "Progress:"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2252
+msgid "Include Part"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2253
+msgid "Include or exclude matching parts"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2258
+msgid "Stock Based Completion"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2258
+#~ msgid "Stock Based Status"
+#~ msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2259
+msgid "Filter by sales orders that are complete or pending based on stock"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2268
+msgid "Country Orders"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2269
+msgid "Filter sales orders for customers in a specific country"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2278
+msgid "Gujarat Orders"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2279
+msgid "Filter sales orders for customers in Gujarat"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2284
+msgid "Shipment Delivered"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2285
+msgid "Filter sales orders based on whether their shipments have been delivered"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2290
+msgid "Customer Country"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2291
+msgid "Filter sales orders by the country of the customer"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2296
+msgid "USA Orders"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2297
+msgid "Filter sales orders for customers in the USA"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2303
+msgid "Filter sales orders by batch identifier"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2308
+msgid "Missing Shipment Tracking"
+msgstr ""
+
+#: src/tables/sales/SalesOrderTable.tsx:2309
+msgid "Filter sales orders with shipments missing tracking information"
+msgstr ""
+
+#: src/tables/sales/useSalesOrderLineItemSummary.tsx:25
+msgid "No Orders Selected"
+msgstr ""
+
+#: src/tables/sales/useSalesOrderLineItemSummary.tsx:26
+msgid "Select at least one Sales Order"
+msgstr ""
+
+#: src/tables/sales/useSalesOrderLineItemSummary.tsx:58
+msgid "Line Item Summary (Orders: {orderCount})"
+msgstr ""
+
+#: src/tables/sales/useSalesOrderLineItemSummary.tsx:67
+msgid "Total Qty"
+msgstr ""
 
 #: src/tables/settings/ApiTokenTable.tsx:31
 #: src/tables/settings/ApiTokenTable.tsx:45
@@ -11083,10 +11696,6 @@ msgstr ""
 
 #: src/tables/settings/EmailTable.tsx:62
 msgid "Sent"
-msgstr ""
-
-#: src/tables/settings/EmailTable.tsx:64
-msgid "Failed"
 msgstr ""
 
 #: src/tables/settings/EmailTable.tsx:68
@@ -11534,51 +12143,51 @@ msgstr "Obriši tip lokacije"
 msgid "Icon"
 msgstr "Ikona"
 
-#: src/tables/stock/StockItemTable.tsx:103
+#: src/tables/stock/StockItemTable.tsx:104
 msgid "This stock item is in production"
 msgstr "Ova stavka je u produkciji"
 
-#: src/tables/stock/StockItemTable.tsx:110
+#: src/tables/stock/StockItemTable.tsx:111
 msgid "This stock item has been assigned to a sales order"
 msgstr "Ova stavka je dodeljena narudžbenici"
 
-#: src/tables/stock/StockItemTable.tsx:117
+#: src/tables/stock/StockItemTable.tsx:118
 msgid "This stock item has been assigned to a customer"
 msgstr "Ova stavka je dodeljena mušteriji"
 
-#: src/tables/stock/StockItemTable.tsx:124
+#: src/tables/stock/StockItemTable.tsx:125
 msgid "This stock item is installed in another stock item"
 msgstr "Ova stavka je instalirana u drugu stavku"
 
-#: src/tables/stock/StockItemTable.tsx:131
+#: src/tables/stock/StockItemTable.tsx:132
 msgid "This stock item has been consumed by a build order"
 msgstr "Ova stavka je iskorišćena od strane proizvodnog naloga"
 
-#: src/tables/stock/StockItemTable.tsx:138
+#: src/tables/stock/StockItemTable.tsx:139
 msgid "This stock item is unavailable"
 msgstr "Ova stavka nije na stanju"
 
-#: src/tables/stock/StockItemTable.tsx:147
+#: src/tables/stock/StockItemTable.tsx:148
 msgid "This stock item has expired"
 msgstr "Ovoj stavki je istekao rok trajanja"
 
-#: src/tables/stock/StockItemTable.tsx:151
+#: src/tables/stock/StockItemTable.tsx:152
 msgid "This stock item is stale"
 msgstr "Ova stavka je zastarela"
 
-#: src/tables/stock/StockItemTable.tsx:163
+#: src/tables/stock/StockItemTable.tsx:164
 msgid "This stock item is fully allocated"
 msgstr "Ova stavka je potpuno alocirana"
 
-#: src/tables/stock/StockItemTable.tsx:170
+#: src/tables/stock/StockItemTable.tsx:171
 msgid "This stock item is partially allocated"
 msgstr "Ova stavka je delimično alocirana"
 
-#: src/tables/stock/StockItemTable.tsx:198
+#: src/tables/stock/StockItemTable.tsx:199
 msgid "This stock item has been depleted"
 msgstr "Ova stavka je potrošena"
 
-#: src/tables/stock/StockItemTable.tsx:257
+#: src/tables/stock/StockItemTable.tsx:263
 msgid "No Location"
 msgstr ""
 
@@ -11586,156 +12195,156 @@ msgstr ""
 #~ msgid "Show stock for assmebled parts"
 #~ msgstr "Show stock for assmebled parts"
 
-#: src/tables/stock/StockItemTable.tsx:342
+#: src/tables/stock/StockItemTable.tsx:347
 msgid "Stocktake Date"
 msgstr "Datum inventure"
 
-#: src/tables/stock/StockItemTable.tsx:360
+#: src/tables/stock/StockItemTable.tsx:365
 msgid "Show stock for active parts"
 msgstr "Prikaži zalihe za aktivne delove"
 
-#: src/tables/stock/StockItemTable.tsx:371
+#: src/tables/stock/StockItemTable.tsx:376
 msgid "Show stock for assembled parts"
 msgstr "Prikaži zalihe za sklopljene delove"
 
-#: src/tables/stock/StockItemTable.tsx:376
+#: src/tables/stock/StockItemTable.tsx:381
 msgid "Show items which have been allocated"
 msgstr "Prikaži stavke koje su alocirane"
 
-#: src/tables/stock/StockItemTable.tsx:381
+#: src/tables/stock/StockItemTable.tsx:386
 msgid "Show items which are available"
 msgstr "Prikaži stavke koje su dostupne"
 
-#: src/tables/stock/StockItemTable.tsx:385
+#: src/tables/stock/StockItemTable.tsx:390
 #: src/tables/stock/StockLocationTable.tsx:38
 msgid "Include Sublocations"
 msgstr "Uključi podlokacije"
 
-#: src/tables/stock/StockItemTable.tsx:386
+#: src/tables/stock/StockItemTable.tsx:391
 msgid "Include stock in sublocations"
 msgstr "Uključi zalihe u podlokacijama"
 
-#: src/tables/stock/StockItemTable.tsx:390
+#: src/tables/stock/StockItemTable.tsx:395
 msgid "Depleted"
 msgstr "Potrošeno"
 
-#: src/tables/stock/StockItemTable.tsx:391
+#: src/tables/stock/StockItemTable.tsx:396
 msgid "Show depleted stock items"
 msgstr "Prikaži potrošene stavke"
-
-#: src/tables/stock/StockItemTable.tsx:396
-msgid "Show items which are in stock"
-msgstr "Prikaži stavke koje su na zalihama"
 
 #: src/tables/stock/StockItemTable.tsx:397
 #~ msgid "Serial Number LTE"
 #~ msgstr "Serial Number LTE"
 
 #: src/tables/stock/StockItemTable.tsx:401
-msgid "Show items which are in production"
-msgstr "Prikaži stavke koje su u produkciji"
+msgid "Show items which are in stock"
+msgstr "Prikaži stavke koje su na zalihama"
 
 #: src/tables/stock/StockItemTable.tsx:403
 #~ msgid "Serial Number GTE"
 #~ msgstr "Serial Number GTE"
 
 #: src/tables/stock/StockItemTable.tsx:406
+msgid "Show items which are in production"
+msgstr "Prikaži stavke koje su u produkciji"
+
+#: src/tables/stock/StockItemTable.tsx:411
 msgid "Include stock items for variant parts"
 msgstr "Uključi stavke za varijante delova"
 
-#: src/tables/stock/StockItemTable.tsx:410
+#: src/tables/stock/StockItemTable.tsx:415
 msgid "Consumed"
 msgstr "Iskorišćeno"
 
-#: src/tables/stock/StockItemTable.tsx:411
+#: src/tables/stock/StockItemTable.tsx:416
 msgid "Show items which have been consumed by a build order"
 msgstr "Prikaz stavki koje su iskorišćene proizvodnim nalogom"
 
-#: src/tables/stock/StockItemTable.tsx:416
+#: src/tables/stock/StockItemTable.tsx:421
 msgid "Show stock items which are installed in other items"
 msgstr "Prikaz stavki koje su instalirane u drugim stavkama"
 
-#: src/tables/stock/StockItemTable.tsx:420
+#: src/tables/stock/StockItemTable.tsx:425
 msgid "Sent to Customer"
 msgstr "Pošalji mušteriji"
 
-#: src/tables/stock/StockItemTable.tsx:421
+#: src/tables/stock/StockItemTable.tsx:426
 msgid "Show items which have been sent to a customer"
 msgstr "Prikaži stavke koje su poslate mušteriji"
 
-#: src/tables/stock/StockItemTable.tsx:432
+#: src/tables/stock/StockItemTable.tsx:437
 msgid "Show tracked items"
 msgstr "Prikaži praćene stavke"
 
-#: src/tables/stock/StockItemTable.tsx:436
+#: src/tables/stock/StockItemTable.tsx:441
 msgid "Has Purchase Price"
 msgstr "Ima nabavnu cenu"
 
-#: src/tables/stock/StockItemTable.tsx:437
+#: src/tables/stock/StockItemTable.tsx:442
 msgid "Show items which have a purchase price"
 msgstr "Prikaži stavke koje imaju nabavnu cenu"
 
-#: src/tables/stock/StockItemTable.tsx:442
+#: src/tables/stock/StockItemTable.tsx:447
 msgid "Show items which have expired"
 msgstr "Prikaži stavke čiji rok je istekao"
 
-#: src/tables/stock/StockItemTable.tsx:448
+#: src/tables/stock/StockItemTable.tsx:453
 msgid "Show items which are stale"
 msgstr "Prikaži stavke koje su zastarele"
 
-#: src/tables/stock/StockItemTable.tsx:453
+#: src/tables/stock/StockItemTable.tsx:458
 msgid "Expired Before"
 msgstr "Ističe pre"
 
-#: src/tables/stock/StockItemTable.tsx:454
+#: src/tables/stock/StockItemTable.tsx:459
 msgid "Show items which expired before this date"
 msgstr "Prikaži stavke koje ističu pre ovog datuma"
 
-#: src/tables/stock/StockItemTable.tsx:460
+#: src/tables/stock/StockItemTable.tsx:465
 msgid "Expired After"
 msgstr "Ističe nakon"
 
-#: src/tables/stock/StockItemTable.tsx:461
+#: src/tables/stock/StockItemTable.tsx:466
 msgid "Show items which expired after this date"
 msgstr "Prikaži stavke koje ističu nakon ovog datuma"
 
-#: src/tables/stock/StockItemTable.tsx:467
+#: src/tables/stock/StockItemTable.tsx:472
 msgid "Updated Before"
 msgstr "Ažurirano pre"
 
-#: src/tables/stock/StockItemTable.tsx:468
+#: src/tables/stock/StockItemTable.tsx:473
 msgid "Show items updated before this date"
 msgstr "Prikaži stavke ažurirane pre ovog datuma"
 
-#: src/tables/stock/StockItemTable.tsx:473
+#: src/tables/stock/StockItemTable.tsx:478
 msgid "Updated After"
 msgstr "Ažurirano nakon"
 
-#: src/tables/stock/StockItemTable.tsx:474
+#: src/tables/stock/StockItemTable.tsx:479
 msgid "Show items updated after this date"
 msgstr "Prikaži stavke ažurirane nakon ovog datuma"
 
-#: src/tables/stock/StockItemTable.tsx:479
+#: src/tables/stock/StockItemTable.tsx:484
 msgid "Stocktake Before"
 msgstr "Inventar pre"
 
-#: src/tables/stock/StockItemTable.tsx:480
+#: src/tables/stock/StockItemTable.tsx:485
 msgid "Show items counted before this date"
 msgstr "Prikaži stavke prebrojane pre ovog datuma"
 
-#: src/tables/stock/StockItemTable.tsx:485
+#: src/tables/stock/StockItemTable.tsx:490
 msgid "Stocktake After"
 msgstr "Inventar nakon"
 
-#: src/tables/stock/StockItemTable.tsx:486
+#: src/tables/stock/StockItemTable.tsx:491
 msgid "Show items counted after this date"
 msgstr "Prikaži stavke prebrojane nakon ovog datuma"
 
-#: src/tables/stock/StockItemTable.tsx:491
+#: src/tables/stock/StockItemTable.tsx:496
 msgid "External Location"
 msgstr "Eksterne lokacije"
 
-#: src/tables/stock/StockItemTable.tsx:492
+#: src/tables/stock/StockItemTable.tsx:497
 msgid "Show items in an external location"
 msgstr "Prikaži stavke na eksternim lokacijama"
 
@@ -11743,7 +12352,7 @@ msgstr "Prikaži stavke na eksternim lokacijama"
 #~ msgid "Delete stock items"
 #~ msgstr "Delete stock items"
 
-#: src/tables/stock/StockItemTable.tsx:554
+#: src/tables/stock/StockItemTable.tsx:563
 #: src/tables/stock/StockLocationTable.tsx:105
 #: src/tables/stock/StockLocationTable.tsx:160
 msgid "Add Stock Location"
@@ -11753,13 +12362,13 @@ msgstr "Dodaj lokaciju zaliha"
 #~ msgid "Add a new stock item"
 #~ msgstr "Add a new stock item"
 
-#: src/tables/stock/StockItemTable.tsx:602
-msgid "Order items"
-msgstr ""
-
 #: src/tables/stock/StockItemTable.tsx:604
 #~ msgid "Remove some quantity from a stock item"
 #~ msgstr "Remove some quantity from a stock item"
+
+#: src/tables/stock/StockItemTable.tsx:611
+msgid "Order items"
+msgstr ""
 
 #: src/tables/stock/StockItemTable.tsx:615
 #~ msgid "Move Stock items to new locations"
@@ -11926,11 +12535,6 @@ msgstr "Detalji"
 #: src/tables/stock/StockTrackingTable.tsx:220
 msgid "No user information"
 msgstr "Nema informacije o korisniku"
-
-#: src/tables/stock/TestStatisticsTable.tsx:34
-#: src/tables/stock/TestStatisticsTable.tsx:64
-#~ msgid "Total"
-#~ msgstr "Total"
 
 #: src/views/MobileAppView.tsx:25
 msgid "Mobile viewport detected"

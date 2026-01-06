@@ -79,6 +79,9 @@ export function useTable(tableName: string, idAccessor = 'pk'): TableState {
   // Search term
   const [searchTerm, setSearchTerm] = useState<string>('');
 
+  // Search field - NEW: Added for field-specific search
+  const [searchField, setSearchField] = useState<string>('all');
+
   // Table records
   const [records, setRecords] = useState<any[]>([]);
 
@@ -108,6 +111,18 @@ export function useTable(tableName: string, idAccessor = 'pk'): TableState {
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
+  // NEW: Enhanced setSearchTerm that resets page
+  const handleSetSearchTerm = useCallback((term: string) => {
+    setSearchTerm(term);
+    setPage(1); // Reset to first page when search changes
+  }, []);
+
+  // NEW: Enhanced setSearchField that resets page
+  const handleSetSearchField = useCallback((field: string) => {
+    setSearchField(field);
+    setPage(1); // Reset to first page when field changes
+  }, []);
+
   return {
     tableKey,
     refreshTable,
@@ -126,7 +141,9 @@ export function useTable(tableName: string, idAccessor = 'pk'): TableState {
     clearSelectedRecords,
     hasSelectedRecords,
     searchTerm,
-    setSearchTerm,
+    setSearchTerm: handleSetSearchTerm, // Use enhanced version
+    searchField, // NEW: Add searchField to return
+    setSearchField: handleSetSearchField, // NEW: Add setSearchField to return
     recordCount,
     setRecordCount,
     hiddenColumns,

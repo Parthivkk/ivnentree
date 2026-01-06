@@ -10,7 +10,8 @@ from django.db.models import F, Q
 from django.http.response import JsonResponse
 from django.urls import include, path, re_path
 from django.utils.translation import gettext_lazy as _
-
+from rest_framework import filters
+from django.db.models import Q
 import rest_framework.serializers
 from django_filters import rest_framework as rest_filters
 from django_ical.views import ICalFeed
@@ -47,6 +48,12 @@ from order.status_codes import (
 from part.models import Part
 from users.models import Owner
 
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+
+# Register fonts
+pdfmetrics.registerFont(TTFont("DejaVuSans", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
+pdfmetrics.registerFont(TTFont("DejaVuSans-Bold", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
 
 class GeneralExtraLineList(DataExportViewMixin):
     """General template for ExtraLine API classes."""
@@ -644,15 +651,29 @@ class PurchaseOrderLineItemList(
 
     filterset_class = PurchaseOrderLineItemFilter
 
+    # In your api.py file, around line 655
+
     def create(self, request, *args, **kwargs):
         """Create or update a new PurchaseOrderLineItem object."""
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        data = cast(dict, serializer.validated_data)
+        print("Incoming data:", request.data)  # Log incoming request data
+        
+        try:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            data = cast(dict, serializer.validated_data)
 
-        # possibly merge duplicate items
+            # Log the validated data
+            print("Validated data:", data)
+            
+        except Exception as e:
+            # Log any exception in the validation process
+            print(f"Validation error: {str(e)}")
+            raise  # Re-raise the error to send the response to the user
+        
+        # Continue with the merge or creation process
         line_item = None
         if data.get('merge_items', True):
+            print("Checking for duplicate items...")  # Log when merging items
             other_line = models.PurchaseOrderLineItem.objects.filter(
                 part=data.get('part'),
                 order=data.get('order'),
@@ -661,26 +682,33 @@ class PurchaseOrderLineItemList(
             ).first()
 
             if other_line is not None:
+                print(f"Found duplicate line item: {other_line}")  # Log duplicate item found
                 other_line.quantity += Decimal(data.get('quantity', 0))
                 other_line.save()
 
                 line_item = other_line
+                print("Merged item quantity:", other_line.quantity)  # Log merged item quantity
 
         # otherwise create a new line item
         if line_item is None:
+            print("Creating new line item...")  # Log when creating a new line item
             line_item = serializer.save()
 
         # possibly auto-update pricing based on the supplier part pricing data
         if data.get('auto_pricing', True) and isinstance(
             line_item, models.PurchaseOrderLineItem
         ):
+            print("Updating pricing for line item...")  # Log pricing update
             line_item.update_pricing()
 
         serializer = serializers.PurchaseOrderLineItemSerializer(line_item)
         headers = self.get_success_headers(serializer.data)
+        print("Line item created successfully:", serializer.data)  # Log successful creation
+
         return Response(
             serializer.data, status=status.HTTP_201_CREATED, headers=headers
         )
+
 
     filter_backends = SEARCH_ORDER_FILTER_ALIAS
 
@@ -737,6 +765,64 @@ class PurchaseOrderExtraLineDetail(RetrieveUpdateDestroyAPI):
     serializer_class = serializers.PurchaseOrderExtraLineSerializer
 
 
+def compute_fifo_fulfillment(queryset):
+    """
+    Check sales order fulfillment based on FIFO allocation using
+    actual available stock per part.
+    Only considers pending sales orders.
+    Returns a dict {order_id: fulfilled_boolean}.
+    """
+
+    # Only pending sales orders
+    pending_orders = queryset.filter(status=10)  # 10 = Pending
+
+    # Build available stock per part: total_stock - allocations
+    part_ids = pending_orders.values_list('lines__part', flat=True).distinct()
+    parts = Part.objects.filter(id__in=part_ids)
+    part_stock = {}
+    # inside compute_fifo_fulfillment
+    for p in parts:
+        # Ensure numeric values
+        build_alloc = Decimal(0)
+        sales_alloc = Decimal(0)
+
+        if hasattr(p, 'build_order_allocations') and callable(p.build_order_allocations):
+            val = p.build_order_allocations()
+            if isinstance(val, Decimal):
+                build_alloc = val
+            else:
+                build_alloc = val.aggregate_total() if hasattr(val, 'aggregate_total') else Decimal(0)
+
+        if hasattr(p, 'sales_order_allocations') and callable(p.sales_order_allocations):
+            val = p.sales_order_allocations()
+            if isinstance(val, Decimal):
+                sales_alloc = val
+            else:
+                sales_alloc = val.aggregate_total() if hasattr(val, 'aggregate_total') else Decimal(0)
+
+        part_stock[p.id] = p.total_stock - build_alloc - sales_alloc
+        print("Part ID:", p.id, "Total Stock:", p.total_stock, "Build Alloc:", build_alloc, "Sales Alloc:", sales_alloc, "Available:", part_stock[p.id])
+
+    # Prefetch lines for all pending orders
+    sales_orders = pending_orders.order_by('creation_date').prefetch_related('lines')
+
+    order_status = {}
+    for order in sales_orders:
+        fulfilled = True
+        for line in order.lines.all():
+            if not line.part_id:
+                continue
+            needed = line.quantity
+            available = part_stock.get(line.part_id, Decimal(0))
+            if available >= needed:
+                part_stock[line.part_id] -= needed
+            else:
+                fulfilled = False
+        order_status[order.id] = fulfilled
+
+    return order_status
+
+
 class SalesOrderFilter(OrderFilter):
     """Custom API filters for the SalesOrderList endpoint."""
 
@@ -745,7 +831,19 @@ class SalesOrderFilter(OrderFilter):
 
         model = models.SalesOrder
         fields = ['customer']
-
+    wordpress_order_id = rest_filters.NumberFilter(
+            field_name='wordpress_order_id',
+            lookup_expr='exact',
+            label=_('WordPress Order ID'),
+            help_text=_('Filter by exact WordPress order ID')
+        )
+     # NEW: expose `order_id` parameter which filters the model PK (primary key)
+    order_id = rest_filters.NumberFilter(
+        field_name='pk',            # <--- maps to model primary key
+        lookup_expr='exact',
+        label=_('Order ID'),
+        help_text=_('Filter by database primary key (pk)')
+    )
     include_variants = rest_filters.BooleanFilter(
         label=_('Include Variants'), method='filter_include_variants'
     )
@@ -765,29 +863,33 @@ class SalesOrderFilter(OrderFilter):
 
     @extend_schema_field(OpenApiTypes.INT)
     def filter_part(self, queryset, name, part):
-        """Filter SalesOrder by selected 'part'.
-
-        Note:
-        - If 'include_variants' is set to True, then all variants of the selected part will be included.
-        - Otherwise, just filter by the selected part.
         """
-        include_variants = str2bool(self.data.get('include_variants', False))
+        Filter SalesOrders by selected part
+        Supports:
+        - include_part (include / exclude)
+        - include_variants
+        """
 
-        # Construct a queryset of parts to filter by
+        include_variants = str2bool(self.data.get('include_variants', False))
+        include_part = str2bool(self.data.get('include_part', True))  # ✅ default include
+
+        # Determine parts to match
         if include_variants:
             parts = part.get_descendants(include_self=True)
         else:
             parts = Part.objects.filter(pk=part.pk)
 
-        # Now that we have a queryset of parts, find all the matching sales orders
-        line_items = models.SalesOrderLineItem.objects.filter(part__in=parts)
+        # Find orders containing these parts
+        order_ids = models.SalesOrderLineItem.objects.filter(
+            part__in=parts
+        ).values_list('order_id', flat=True).distinct()
 
-        # Generate a list of ID values for the matching sales orders
-        sales_orders = line_items.values_list('order', flat=True).distinct()
-
-        # Now we have a list of matching IDs, filter the queryset
-        return queryset.filter(pk__in=sales_orders)
-
+        # ✅ Include or Exclude logic
+        if include_part:
+            return queryset.filter(pk__in=order_ids)
+        else:
+            return queryset.exclude(pk__in=order_ids)
+        
     completed_before = InvenTreeDateFilter(
         label=_('Completed Before'), field_name='shipment_date', lookup_expr='lt'
     )
@@ -795,7 +897,360 @@ class SalesOrderFilter(OrderFilter):
     completed_after = InvenTreeDateFilter(
         label=_('Completed After'), field_name='shipment_date', lookup_expr='gt'
     )
+    
+    # --- NEW: Filter by Part Name with include/exclude option ---
+    part_name = rest_filters.CharFilter(
+        method='filter_by_part_name',
+        label='Filter by Part Name',
+        help_text='Find orders that include or exclude a part with this name'
+    )
 
+    include_part = rest_filters.BooleanFilter(
+        method='filter_by_part_name',
+        label='Include Part',
+        help_text='If true, show orders that include the part; if false, show orders without it'
+    )
+
+    def filter_by_part_name(self, queryset, name, value):
+        # Retrieve the value from request (works for both part_name and include_part)
+        part_name = self.data.get('part_name', None)
+        include_part = str2bool(self.data.get('include_part', 'true'))  # default True
+
+        if not part_name:
+            return queryset
+
+        # Find parts matching the name
+        part_ids = Part.objects.filter(name__icontains=part_name).values_list('id', flat=True)
+
+        # Include orders containing these parts
+        if include_part:
+            return queryset.filter(lines__part_id__in=part_ids).distinct()
+        # Exclude orders containing these parts
+        else:
+            return queryset.exclude(lines__part_id__in=part_ids).distinct()
+
+
+    region_type = rest_filters.CharFilter(
+        method='filter_region_type',
+        label=_('Order Region'),
+        help_text=_('Filter sales orders by region: "india" or "international"')
+    )
+
+    def filter_region_type(self, queryset, name, value):
+        """
+        Filter sales orders by region:
+        - If order.address is set → use address.country
+        - Else → fallback to customer's PRIMARY address country
+        """
+
+        if not value:
+            return queryset
+
+        value = value.strip().lower()
+
+        # INDIA condition
+        india_q = (
+            # Case 1: Order has selected address
+            Q(address__country__iexact='India') |
+            Q(address__country__iexact='IN') |
+
+            # Case 2: Order address NOT set → fallback to customer primary address
+            Q(
+                address__isnull=True,
+                customer__addresses__primary=True,
+                customer__addresses__country__iexact='India'
+            ) |
+            Q(
+                address__isnull=True,
+                customer__addresses__primary=True,
+                customer__addresses__country__iexact='IN'
+            )
+        )
+
+        if value == 'india':
+            return queryset.filter(india_q)
+
+        elif value == 'international':
+            return queryset.exclude(india_q)
+
+        return queryset
+
+    fifo_stock_status = rest_filters.CharFilter(
+        method='filter_fifo_stock_status',
+        label=_('FIFO Stock Status'),
+        help_text=_('Filter orders based on stock fulfillment (complete/pending)')
+    )
+
+    def filter_fifo_stock_status(self, queryset, name, value):
+        """
+        Filter sales orders based on FIFO stock allocation.
+        Preserves other applied filters, but computes FIFO globally
+        for all pending orders of the involved parts.
+        """
+        if not value:
+            return queryset
+
+        value = value.strip().lower()
+
+        # Start with the filtered queryset
+        filtered_orders = queryset.filter(status=10)
+
+        if not filtered_orders.exists():
+            return queryset.none()
+
+        # --- Key Fix: Get all parts in the filtered queryset ---
+        part_ids = models.SalesOrderLineItem.objects.filter(order__in=filtered_orders).values_list('part_id', flat=True).distinct()
+
+        # --- Compute FIFO across *all* pending orders that use these parts ---
+        all_pending_for_parts = models.SalesOrder.objects.filter(
+            status=10,
+            lines__part_id__in=part_ids
+        ).distinct()
+
+        order_status = compute_fifo_fulfillment(all_pending_for_parts)
+
+        if value == 'complete':
+            order_ids = [oid for oid, fulfilled in order_status.items() if fulfilled]
+        elif value == 'pending':
+            order_ids = [oid for oid, fulfilled in order_status.items() if not fulfilled]
+        else:
+            return queryset
+
+        # Return only those in the original filtered queryset
+        return queryset.filter(pk__in=order_ids)
+
+    # ✅ NEW: Gujarat filter (statewise orders)
+    gujarat_orders = rest_filters.BooleanFilter(
+        method='filter_gujarat_orders',
+        label=_('Include Gujarat Orders'),
+        help_text=_('If true, show only Gujarat-based orders in India; if false, show only non-Gujarat India orders')
+    )
+
+    def filter_gujarat_orders(self, queryset, name, value):
+        include_gujarat = str(value).lower() in ['1', 'true', 'yes']
+
+        # Include orders even if address is missing, but prefer those in India
+        qs = queryset.filter(
+            Q(customer__addresses__country__icontains='India') 
+        )
+
+        if include_gujarat:
+            return qs.filter(customer__addresses__province__icontains='gujarat')
+        else:
+            return qs.exclude(customer__addresses__province__icontains='gujarat')
+
+    shipment_delivered = rest_filters.BooleanFilter(
+            label='Shipment Delivered',
+            method='filter_shipment_delivered',
+            help_text='Filter orders where the shipment is delivered'
+        )
+    def filter_shipment_delivered(self, queryset, name, value):
+            """Filter orders based on delivery status from DTDC API."""
+
+            # Filter: shipment_date = 2025-11-18 (from SalesOrderShipment)
+            shipment_date_to_filter = datetime(2025, 11, 15).date()
+
+            queryset = queryset.filter(shipments__shipment_date=shipment_date_to_filter)
+
+            print(f"Filtering orders where shipment_date = {shipment_date_to_filter}")
+
+            # DTDC header
+            headers = {
+                "api-key": "ff80cd3ece4fb2c2908530f75eb091"
+            }
+
+            if str2bool(value):
+                # We want to find only orders with delivered shipments
+                delivered_orders = []
+                print("Filtering orders where shipment IS delivered")
+
+                for order in queryset:
+                    shipments = order.shipments.all()
+
+                    for shipment in shipments:
+                        tracking_number = shipment.tracking_number
+                        print(f"Checking tracking number: {tracking_number}")
+
+                        url = f"https://dtdcapi.shipsy.io/api/customer/integration/consignment/track?reference_number={tracking_number}"
+
+                        try:
+                            response = requests.get(url, headers=headers)
+                            print(f"DTDC API Status: {response.status_code}")
+
+                            if response.status_code == 200:
+                                data = response.json()
+                                print(f"API response status: {data.get('status')}")
+
+                                if data.get("status") == "booked_at_hub":
+                                    print(f"DELIVERED → {tracking_number} (Order {order.id})")
+                                    delivered_orders.append(order.id)
+                                    break  # one delivered shipment is enough
+
+                            else:
+                                print(f"API failed for {tracking_number}, Status: {response.status_code}")
+
+                        except Exception as e:
+                            print(f"Error calling DTDC API for {tracking_number}: {e}")
+
+                print(f"Returning {len(delivered_orders)} delivered orders")
+                return queryset.filter(id__in=delivered_orders)
+
+            else:
+                # NOT delivered filter (everything that is not delivered)
+                undelivered_orders = []
+                print("Filtering orders where shipment is NOT delivered")
+
+                for order in queryset:
+                    shipments = order.shipments.all()
+
+                    for shipment in shipments:
+                        tracking_number = shipment.tracking_number
+                        print(f"Checking tracking number: {tracking_number}")
+
+                        url = f"https://dtdcapi.shipsy.io/api/customer/integration/consignment/track?reference_number={tracking_number}"
+
+                        try:
+                            response = requests.get(url, headers=headers)
+                            print(f"DTDC API Status: {response.status_code}")
+
+                            if response.status_code == 200:
+                                data = response.json()
+                                print(f"API response status: {data.get('status')}")
+
+                                # If status is not 'delivered' (consider anything else as undelivered)
+                                if data.get("status") != "delivered":
+                                    print(f"NOT DELIVERED → {tracking_number} (Order {order.id})")
+                                    undelivered_orders.append(order.id)
+                                    break
+
+                            else:
+                                print(f"API failed for {tracking_number}, Status: {response.status_code}")
+
+                        except Exception as e:
+                            print(f"Error calling DTDC API for {tracking_number}: {e}")
+
+                print(f"Returning {len(undelivered_orders)} undelivered orders")
+                return queryset.exclude(id__in=undelivered_orders)
+
+    # 🌍 NEW: Country filter with synonym handling
+    country = rest_filters.CharFilter(
+        method='filter_by_country',
+        label=_('Country'),
+        help_text=_('Filter orders by customer country (supports synonyms like US, USA, United States)')
+    )
+
+    def filter_by_country(self, queryset, name, value):
+        """Filter orders by normalized country name (handles variations like US, USA, United States)."""
+        if not value:
+            return queryset
+
+        # Normalize user input
+        value = value.strip().lower()
+
+        # Define country synonym groups
+        country_map = {
+            'india': ['india', 'in'],
+            'united states': ['united states', 'usa', 'us', 'united states (us)'],
+            'united kingdom': ['united kingdom', 'uk', 'england', 'gb', 'great britain'],
+            'canada': ['canada', 'ca'],
+            'australia': ['australia', 'au'],
+            # add more as needed...
+        }
+
+        # Try to find normalized country
+        normalized = None
+        for key, aliases in country_map.items():
+            if value in aliases:
+                normalized = key
+                break
+
+        # Build filter condition
+        if normalized:
+            variants = country_map[normalized]
+        else:
+            variants = [value]
+
+        # Apply filter for all variants (case-insensitive)
+        q = Q()
+        for variant in variants:
+            q |= Q(customer__addresses__country__iexact=variant)
+
+        return queryset.filter(q)
+    # --- NEW: Filter by USA with include/exclude option ---
+    usa_orders = rest_filters.BooleanFilter(
+        method='filter_by_usa',
+        label='Filter USA Orders',
+        help_text='If true, show only USA orders; if false, show non-USA orders (excluding India)'
+    )
+    
+
+    def filter_by_usa(self, queryset, name, value):
+        """
+        Filter orders by USA country.
+        Matches: 'United States', 'US', 'USA', 'United States (US)'
+        If value is True: return only USA orders
+        If value is False: return non-USA orders (includes India and all other countries)
+        """
+        # Define USA country variations
+        usa_conditions = (
+            Q(customer__addresses__country__iexact='United States') |
+            Q(customer__addresses__country__iexact='US') |
+            Q(customer__addresses__country__iexact='USA') |
+            Q(customer__addresses__country__iexact='United States (US)') |
+            Q(customer__addresses__country__icontains='United States')
+        )
+
+        # Define India conditions
+        india_conditions = (
+            Q(customer__addresses__country__iexact='India') |
+            Q(customer__addresses__country__iexact='IN')
+        )
+
+        if str2bool(value):
+            # Include only USA orders
+            return queryset.filter(usa_conditions).distinct()
+        else:
+            # Exclude both USA and India orders
+            return queryset.exclude(usa_conditions).exclude(india_conditions).distinct()
+        
+    batch = rest_filters.NumberFilter(
+        field_name='batch',
+        label='Batch',
+        help_text='Filter sales orders by batch number'
+    )
+
+    # 🚚 NEW: Shipment Tracking filter (Null / Blank)
+    shipment_tracking_missing = rest_filters.BooleanFilter(
+        method='filter_shipment_tracking_missing',
+        label=_('Missing Tracking No.'),
+        help_text=_('If true, show orders without shipment tracking numbers')
+    )
+
+    def filter_shipment_tracking_missing(self, queryset, name, value):
+        """
+        Filter Sales Orders with missing shipment tracking numbers.
+        TRUE  → Orders where tracking number is NULL or blank or no shipment exists.
+        FALSE → Orders where tracking number is present.
+        """
+
+        # Convert to boolean
+        is_missing = str(value).lower() in ['1', 'true', 'yes']
+
+        # Subquery: Check shipments having VALID tracking number
+        valid_tracking = SalesOrderShipment.objects.filter(
+            order_id=OuterRef('pk'),
+            tracking_number__isnull=False
+        ).exclude(tracking_number__exact='')
+
+        # Annotate queryset: does order have tracking?
+        queryset = queryset.annotate(has_tracking=Exists(valid_tracking))
+
+        if is_missing:
+            # Orders WITHOUT tracking number
+            return queryset.filter(has_tracking=False)
+
+        # Orders WITH tracking number
+        return queryset.filter(has_tracking=True)
 
 class SalesOrderMixin:
     """Mixin class for SalesOrder endpoints."""
@@ -830,6 +1285,54 @@ class SalesOrderMixin:
         return queryset
 
 
+class DynamicSearchFilter(filters.SearchFilter):
+    """
+    Custom search filter that allows searching on specific fields
+    when provided as query parameters, or falls back to global search.
+    """
+    
+    # Define fields that should use exact match instead of icontains
+    EXACT_MATCH_FIELDS = ['wordpress_order_id', 'batch','order_id']
+    
+    def filter_queryset(self, request, queryset, view):
+        search_fields = getattr(view, 'search_fields', [])
+        
+        # Check if any specific field search is provided
+        field_specific_search = False
+        for field in search_fields:
+            # Remove lookup prefixes like '^', '=', '@', '$'
+            clean_field = field.lstrip('^=@$')
+            param_value = request.query_params.get(clean_field)
+            
+            if param_value:
+                field_specific_search = True
+                
+                # Use exact match for numeric/ID fields
+                if clean_field in self.EXACT_MATCH_FIELDS:
+                    try:
+                        # Try to convert to integer for numeric fields
+                        numeric_value = int(param_value)
+                        lookup = f"{clean_field}__exact"
+                        queryset = queryset.filter(**{lookup: numeric_value})
+                    except (ValueError, TypeError):
+                        # If conversion fails, try icontains as fallback
+                        lookup = f"{clean_field}__icontains"
+                        queryset = queryset.filter(**{lookup: param_value})
+                else:
+                    # Use icontains for text fields
+                    lookup = f"{clean_field}__icontains"
+                    queryset = queryset.filter(**{lookup: param_value})
+                
+                # Return immediately to prevent other filters from interfering
+                return queryset
+        
+        # If no field-specific search, use default global search
+        if not field_specific_search:
+            queryset = super().filter_queryset(request, queryset, view)
+        
+        return queryset
+
+
 class SalesOrderList(
     SalesOrderMixin, OrderCreateMixin, DataExportViewMixin, ListCreateAPI
 ):
@@ -841,7 +1344,7 @@ class SalesOrderList(
 
     filterset_class = SalesOrderFilter
 
-    filter_backends = SEARCH_ORDER_FILTER_ALIAS
+    filter_backends = [DynamicSearchFilter] + SEARCH_ORDER_FILTER_ALIAS
 
     ordering_field_aliases = {
         'reference': ['reference_int', 'reference'],
@@ -862,15 +1365,19 @@ class SalesOrderList(
         'line_items',
         'shipment_date',
         'total_price',
-        'project_code',
+        'project_code'
+       
     ]
 
     search_fields = [
         'customer__name',
+        'customer__individual_name',   # 👈 Added
+        'customer__email',             # 👈 Added
         'reference',
         'description',
         'customer_reference',
         'project_code__code',
+       
     ]
 
     ordering = '-reference'
@@ -1322,7 +1829,6 @@ class SalesOrderShipmentMixin:
 
         return queryset
 
-from decimal import Decimal
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
@@ -1351,6 +1857,15 @@ class SalesOrderShipmentList(SalesOrderShipmentMixin, ListCreateAPI):
 
     def create(self, request, *args, **kwargs): 
         print("🟡 Data being submitted:", request.data)
+
+        # ✅ FIX: Convert empty strings to None
+        mutable_data = request.data.copy()
+
+        for field in ['shipment_date', 'delivery_date', 'courier_company']:
+            if mutable_data.get(field) == '':
+                mutable_data[field] = None
+
+        request._full_data = mutable_data  # force DRF to use cleaned data
 
         # Proceed with creation
         response = super().create(request, *args, **kwargs)
@@ -1386,12 +1901,14 @@ class SalesOrderShipmentList(SalesOrderShipmentMixin, ListCreateAPI):
 
                     # Build email data
                     email_data = {
-                        'name': customer.name,
+                        'name': customer.name or customer.individual_name,
                         'email': customer.email,
                         'tracking_number': shipment.tracking_number,
-                        'order_id': order.pk,
+                        'order_id': getattr(order, 'wordpress_order_id', None) or order.pk,
                         'courier_company_detail': {
                             'name': shipment.courier_company.company_name,
+                            'website': shipment.courier_company.website,
+                            'tracking_link': shipment.courier_company.tracking_link,
                         },
                         'part_details': [ 
                             {
@@ -1448,7 +1965,7 @@ class SalesOrderShipmentDetail(SalesOrderShipmentMixin, RetrieveUpdateDestroyAPI
             print("❌ Serializer errors:", getattr(response, 'data', 'No data'))
             return response
 
-        send_email = request.data.get('send_email', False)
+        send_email = request.data.get('send_email', False) 
         print("📩 Send email flag:", send_email)
 
         if str(send_email).lower() == 'true':
@@ -1468,18 +1985,20 @@ class SalesOrderShipmentDetail(SalesOrderShipmentMixin, RetrieveUpdateDestroyAPI
                     for a in alloc_items:
                         print(f" - Allocation ID={a.pk}, Part={a.item.part.name}, Qty={a.quantity}, Sale Price={a.line.sale_price}")
 
-                    if not alloc_items.exists():
-                        print("⚠️ No allocations linked to this order. Skipping email.")
-                        return response
+                    # if not alloc_items.exists():
+                    #     print("⚠️ No allocations linked to this order. Skipping email.")
+                    #     return response
 
                     # Build email data
                     email_data = {
-                        'name': customer.name,
+                        'name': customer.name or customer.individual_name,
                         'email': customer.email,
                         'tracking_number': shipment.tracking_number,
-                        'order_id': order.pk,
+                        'order_id': getattr(order, 'wordpress_order_id', None) or order.pk,
                         'courier_company_detail': {
                             'name': shipment.courier_company.company_name,
+                            'website': shipment.courier_company.website,
+                            'tracking_link': shipment.courier_company.tracking_link,
                         },
                         'part_details': [
                             {
@@ -2017,14 +2536,21 @@ class SalesOrderShippingLabel(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk, *args, **kwargs):
-        # 1) Fetch or 404
         try:
             order = models.SalesOrder.objects.get(pk=pk)
+            order.generate_shipping_label(overwrite=True)
+
+        except ValueError as e:
+            return Response(
+                {
+                    "error": str(e),
+                },
+                status=400,
+                content_type="application/json",
+            )
+
         except models.SalesOrder.DoesNotExist:
             raise Http404("SalesOrder not found")
-
-        # 2) Always rebuild the label
-        order.generate_shipping_label(overwrite=True)
 
         # 3) Stream it back
         fh = order.shipping_label.open("rb")
@@ -2043,9 +2569,197 @@ class SalesOrderShippingLabel(APIView):
 
         return response
 
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from django.http import FileResponse
+from io import BytesIO
+from PyPDF2 import PdfMerger
+from django.core.cache import cache
+import uuid
+import threading
+import os
+from . import models
 
-# order/api.py  – extra imports for label generation
-# ───────────────────────── imports ─────────────────────────
+class SalesOrderBatchShippingLabelStart(APIView):
+    """
+    Start label + invoice generation in background and return task_id.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        order_ids = request.data.get("order_ids", [])
+        if not order_ids:
+            return Response({"error": "No order IDs provided"}, status=400)
+
+        # 🔒 Prevent duplicate running task
+        existing_task = cache.get("active_label_task")
+        if existing_task:
+            return Response({
+                "error": "A label generation task is already running",
+                "task_id": existing_task
+            }, status=409)
+
+        task_id = str(uuid.uuid4())
+
+        # 🔒 mark task as active
+        cache.set("active_label_task", task_id, timeout=3600)
+
+        cache.set(task_id, {
+            "status": "started",
+            "progress": 0,
+            "total": len(order_ids),
+            "finished": False,
+        }, timeout=3600)
+
+        threading.Thread(
+            target=self._generate_pdfs,
+            args=(task_id, order_ids),
+            daemon=True
+        ).start()
+
+        return Response({
+            "task_id": task_id,
+            "message": "Label generation started"
+        })
+    
+    def _generate_pdfs(self, task_id, order_ids):
+        label_merger = PdfMerger()
+        invoice_merger = PdfMerger()
+
+        total = len(order_ids)
+        failed_orders = []
+
+        for i, pk in enumerate(order_ids, start=1):
+            try:
+                order = models.SalesOrder.objects.get(pk=pk)
+                print(f"Processing order {order.pk}...")
+
+                # --------------------------
+                # 1️⃣ Generate and merge label
+                # --------------------------
+                order.generate_shipping_label(overwrite=True)
+                if order.shipping_label:
+                    with order.shipping_label.open("rb") as fh:
+                        label_merger.append(fh)
+                else:
+                    failed_orders.append({
+                        "order_id": pk,
+                        "reference": order.reference,
+                        "error": "Shipping label not generated",
+                    })
+
+
+                # --------------------------
+                # 2️⃣ Merge invoices
+                # --------------------------
+                shipments = models.SalesOrderShipment.objects.filter(order=order)
+                for shipment in shipments:
+                    invoice_number = getattr(shipment, "invoice_number", None)
+                    if not invoice_number:
+                        continue
+
+                    # zoho_pdf = download_zoho_invoice_pdf(invoice_number)
+                    # if zoho_pdf:
+                    #     # ✅ directly append the BytesIO object
+                    #     invoice_merger.append(zoho_pdf)
+                    #     print(f"[ZOHO] Added invoice {invoice_number} for order {order.pk}")
+                    # else:
+                    #     print(f"[ZOHO] Failed to fetch invoice {invoice_number} for order {order.pk}")
+
+            except Exception as e:
+                print(f"[ERROR] Failed processing order {pk}: {e}")
+
+                failed_orders.append({
+                    "order_id": pk,
+                    "reference": getattr(order, "reference", f"SO-{pk}"),
+                    "error": str(e),
+                })
+
+            # --------------------------
+            # 3️⃣ Update cache progress
+            # --------------------------
+            current = cache.get(task_id) or {}
+            if not current.get("finished"):
+                cache.set(task_id, {
+                    "status": "in-progress",
+                    "progress": i,
+                    "total": total,
+                    "failed": failed_orders,
+                }, timeout=3600)
+
+        # --------------------------
+        # 4️⃣ Write output PDFs
+        # --------------------------
+        label_path = f"/tmp/labels_{task_id}.pdf"
+        invoice_path = f"/tmp/invoices_{task_id}.pdf"
+
+        try:
+            if len(label_merger.pages) > 0:
+                with open(label_path, "wb") as f:
+                    label_merger.write(f)
+            label_merger.close()
+
+            if len(invoice_merger.pages) > 0:
+                with open(invoice_path, "wb") as f:
+                    invoice_merger.write(f)
+            invoice_merger.close()
+        except Exception as e:
+            print(f"[ERROR] Writing merged PDFs: {e}")
+
+        # --------------------------
+        # 5️⃣ Update final cache status
+        # --------------------------
+        cache.set(task_id, {
+            "status": "ready",
+            "finished": True,   # 🔒 FINAL FLAG
+            "progress": total,
+            "total": total,
+            "failed": failed_orders,
+            "label_download_url": f"/api/order/so/batch-shipping-label-download/{task_id}/",
+            # "invoice_download_url": f"/api/order/so/batch-invoice-download/{task_id}/"
+        }, timeout=3600)
+
+        # 🔓 release lock
+        cache.delete("active_label_task")
+
+
+class SalesOrderBatchShippingLabelProgress(APIView):
+    """Check label/invoice generation progress"""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, task_id):
+        data = cache.get(task_id)
+        if not data:
+            return Response({"error": "Invalid or expired task ID"}, status=404)
+        return Response(data)
+
+
+class SalesOrderBatchShippingLabelDownload(APIView):
+    """Download the final merged label PDF"""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, task_id):
+        pdf_path = f"/tmp/labels_{task_id}.pdf"
+        try:
+            return FileResponse(open(pdf_path, "rb"), as_attachment=True, filename=f"ShippingLabels_{task_id}.pdf")
+        except FileNotFoundError:
+            return Response({"error": "Label file not found"}, status=404)
+
+
+class SalesOrderBatchInvoiceDownload(APIView):
+    """Download the final merged invoice PDF"""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, task_id):
+        pdf_path = f"/tmp/invoices_{task_id}.pdf"
+        try:
+            return FileResponse(open(pdf_path, "rb"), as_attachment=True, filename=f"Invoices_{task_id}.pdf")
+        except FileNotFoundError:
+            return Response({"error": "Invoice file not found"}, status=404)
+
+
+ 
 # order/api.py  – put this near the top of the file
 # ───────────────────────── imports ─────────────────────────
 import io
@@ -2060,6 +2774,15 @@ from PIL import Image
 import qrcode
 from barcode import Code128
 from barcode.writer import ImageWriter
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+
+# Latin
+LATIN_FONT = "Helvetica"
+
+# Japanese / CJK
+CJK_FONT = "HeiseiMin-W3"
+pdfmetrics.registerFont(UnicodeCIDFont(CJK_FONT))
 
 # ─────────────────── asset helpers ────────────────────────
 ASSET_DIR = Path(settings.BASE_DIR) / "label_assets"      # change if needed
@@ -2072,12 +2795,34 @@ def asset_path(name: str) -> str:
     """Return absolute path string for an asset (useful for logo)."""
     return str(ASSET_DIR / name)
 
+def contains_cjk(text: str) -> bool:
+    """Detect Japanese / CJK characters."""
+    for ch in text:
+        code = ord(ch)
+        if (
+            0x3040 <= code <= 0x309F or  # Hiragana
+            0x30A0 <= code <= 0x30FF or  # Katakana
+            0x4E00 <= code <= 0x9FFF     # Kanji
+        ):
+            return True
+    return False
+
+
+def set_font(canvas, text, size):
+    """Auto-select font based on language."""
+    if contains_cjk(text):
+        canvas.setFont(CJK_FONT, size)
+    else:
+        canvas.setFont(LATIN_FONT, size)
+
 def build_sales_order_label(order) -> str:
     """
-    Build a 13 cm × 11 cm PDF shipping label and return relative media path.
+    Build a 10 cm × 10 cm PDF shipping label and return relative media path.
     The function *only* feeds PIL.Image objects or file-paths to ReportLab.
     """
     from datetime import date
+    from barcode import Code128
+    from barcode.writer import ImageWriter
 
     # ---------- customer & address ------------------------
     cust   = getattr(order, "customer", None)
@@ -2086,11 +2831,24 @@ def build_sales_order_label(order) -> str:
 
     person  = cust.individual_name if is_obj else ""
     company = (cust.name ) if is_obj else (cust or order.customer_name)
-    # print(f"Company: {company}")
-    # print(f"Person: {person}")
 
-    addr = getattr(order, "shipping_address", None) or (cust.primary_address if is_obj else None)
-    # print("address",addr)
+    # ---------- Address Selection Priority ----------
+    addr = None
+
+    # 1️⃣ User-selected address inside SalesOrder (correct field)
+    if getattr(order, "address", None):
+        addr = order.address
+        print("📍 Using Sales Order assigned address")
+
+    # 2️⃣ Fallback to primary customer address
+    elif is_obj and getattr(cust, "primary_address", None):
+        addr = cust.primary_address
+        print("📍 Using customer primary address")
+
+    # 3️⃣ Fallback if nothing exists
+    else:
+        print("⚠ No address found")
+
     if addr:
         country = getattr(addr.country, "name", str(addr.country))
         addr_lines = [
@@ -2098,7 +2856,7 @@ def build_sales_order_label(order) -> str:
             company,
             addr.line1,
             addr.line2 or "",
-            f"{addr.postal_code} {addr.postal_city}".strip(),
+            f"{addr.postal_code} {addr.postal_city} {addr.province}".strip(),
             country,
         ]
     else:
@@ -2130,7 +2888,14 @@ def build_sales_order_label(order) -> str:
         addr_lines.append(f"Email: {email}")
 
     # ---------- images ------------------------------------
-    barcode_img = Code128(order.reference, writer=ImageWriter()).render()     # PIL.Image
+    qr = qrcode.QRCode(
+        version=2,
+        box_size=10,
+        border=1
+    )
+    qr.add_data(order.reference)
+    qr.make(fit=True)
+    barcode_img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
     logo_path   = asset_path("Vicharak Favicon_Black On White.png")           # file path string
     qr_tiles = [
         (load_pil("vicharak.png"),  "Website"),
@@ -2139,17 +2904,13 @@ def build_sales_order_label(order) -> str:
     ]
 
     # ---------- Get the correct shipment date -------------
-    # Get the shipment date from the completed shipments section
     shipment_date = None
     
-    # Add debug logging
     print(f"Debug - Order status: {getattr(order, 'status', 'Unknown')}")
     print(f"Debug - Order has shipments attr: {hasattr(order, 'shipments')}")
     
-    # Try to get shipment date from shipments
     if hasattr(order, "shipments"):
         try:
-            # Use .all() to get the queryset from the RelatedManager
             print(f"Debug - Attempting to access shipments.all()")
             shipments = order.shipments.all()
             print(f"Debug - Found {len(shipments)} shipments")
@@ -2157,13 +2918,9 @@ def build_sales_order_label(order) -> str:
             for shipment in shipments:
                 print(f"Debug - Checking shipment: {shipment.id if hasattr(shipment, 'id') else 'Unknown ID'}")
                 
-                # Try different possible field names for shipment date
                 possible_date_fields = ['date', 'shipment_date', 'completed_date', 'created_date', 'creation_date']
-                
-                # Print all attributes of the shipment object to help debugging
                 print(f"Debug - Shipment attributes: {dir(shipment)}")
                 
-                # Check each possible date field
                 for field_name in possible_date_fields:
                     if hasattr(shipment, field_name) and getattr(shipment, field_name):
                         date_value = getattr(shipment, field_name)
@@ -2171,18 +2928,14 @@ def build_sales_order_label(order) -> str:
                         shipment_date = date_value
                         break
                 
-                # If we found a date, stop looking
                 if shipment_date:
                     break
                     
         except Exception as e:
             print(f"Debug - Error accessing shipments: {e}")
     
-    # If shipments don't have dates, try a different approach - maybe the shipment date is stored elsewhere
     if not shipment_date:
         try:
-            # Based on your screenshot, there might be a direct API or property to get completed shipment dates
-            # Try to access it through a different path
             print("Debug - Trying to access shipment_date through order.completed_shipments")
             if hasattr(order, "completed_shipments") and order.completed_shipments:
                 for shipment in order.completed_shipments.all():
@@ -2193,12 +2946,10 @@ def build_sales_order_label(order) -> str:
         except Exception as e:
             print(f"Debug - Error accessing completed_shipments: {e}")
     
-    # If still no date, check if there's a planned shipment date
     if not shipment_date and hasattr(order, "shipment_date") and order.shipment_date:
         print(f"Debug - Using order.shipment_date: {order.shipment_date}")
         shipment_date = order.shipment_date
     
-    # Last resort - use today's date
     if not shipment_date:
         print("Debug - No shipment date found, using today's date")
         shipment_date = date.today()
@@ -2206,17 +2957,114 @@ def build_sales_order_label(order) -> str:
     
     print(f"Debug - Final shipment date: {shipment_date}")
 
-    # ---------- canvas + layout ---------------------------
-    # ─────────── geometry constants ────────────
-    PAGE_W, PAGE_H, MARGIN = 13*cm, 11*cm, 0.3*cm
-    RIGHT_W                = 4*cm          # width of the 5-box stack
-    STACK_PAD              = 0.2*cm        # 2 mm gap on outer edge
+    # ---------- Get tracking number & invoice from latest shipment ----
+
+    tracking_number = ""
+    invoice_number = ""
+    tracking_barcode_img = None
+
+    shipment = None
+
+    # get most recent shipment (instead of first)
+    if hasattr(order, "shipments"):
+        try:
+            shipments = order.shipments.order_by("-id")  # newest first
+            if shipments.exists():
+                shipment = shipments.first()
+                print(f"💡 Using latest shipment: ID {shipment.id}")
+        except Exception as e:
+            print(f"⚠ Shipment access error: {e}")
+
+    courier_id = None
+
+    if shipment:
+        
+    # ---------- Get courier ID from shipment ----------
+        for field in ["courier", "carrier", "shipping_company", "courier_company"]:
+            if hasattr(shipment, field):
+                courier_obj = getattr(shipment, field)
+                if courier_obj:
+                    courier_id = getattr(courier_obj, "id", courier_obj)
+                    break
+
+        print(f"🚚 Courier ID: {courier_id}")
+
+        # tracking number
+        tracking_fields = ['tracking_number', 'tracking', 'tracking_code', 'carrier_tracking']
+        for field in tracking_fields:
+            if hasattr(shipment, field) and getattr(shipment, field):
+                tracking_number = str(getattr(shipment, field))
+                break
+
+        # invoice
+        invoice_fields = ['invoice_number', 'invoice', 'invoice_reference', 'invoice_id']
+        for field in invoice_fields:
+            if hasattr(shipment, field) and getattr(shipment, field):
+                invoice_number = str(getattr(shipment, field))
+                break
+
+        # fallback to invoice object
+        if not invoice_number and hasattr(shipment, 'invoice') and shipment.invoice:
+            invoice_number = getattr(
+                shipment.invoice, "number",
+                getattr(shipment.invoice, "reference", "")
+            )
+
+    # last fallback: order-level invoice
+    if not invoice_number and hasattr(order, "invoice") and order.invoice:
+        invoice_number = getattr(order.invoice, "number", getattr(order.invoice, "reference", ""))
+
+    print("📦 FINAL TRACKING:", tracking_number)
+    print("🧾 FINAL INVOICE:", invoice_number)
+
+    # ---------- Country check (India only requires tracking) ----------
+    customer_country = ""
+    if addr and getattr(addr, "country", None):
+        customer_country = getattr(addr.country, "name", str(addr.country)).strip().lower()
+
+    is_india = customer_country in ["india", "in"]
+
+    print(f"🌍 Customer country: {customer_country} | India: {is_india}")
+
+    # ❌ BLOCK LABEL GENERATION ONLY FOR INDIA IF TRACKING IS MISSING
+    if is_india and not tracking_number:
+        raise ValueError(
+            f"Cannot generate shipping label for Order {order.reference}: "
+            "Tracking number is required for India shipments."
+        ) 
+    
+    TRACKING_BARCODE_COURIERS = [41,12]  # add more later: [41, 52, 77]
+    
+    # ---------- Generate tracking barcode ONLY for allowed couriers ----------
+    tracking_barcode_img = None
+
+    if tracking_number and courier_id in TRACKING_BARCODE_COURIERS:
+        try:
+            tracking_barcode_img = Code128(
+                tracking_number,
+                writer=ImageWriter()
+            ).render()
+            print("✅ Tracking barcode generated")
+        except Exception as e:
+            print(f"❌ Tracking barcode generation failed: {e}")
+            tracking_barcode_img = None
+    else:
+        print(
+            f"ℹ️ Tracking barcode skipped "
+            f"(tracking={bool(tracking_number)}, courier_id={courier_id})"
+        )
+
+    # ---------- canvas + layout (RESIZED TO 10cm × 10cm) ---------------------------
+    # ─────────── geometry constants (scaled down from 13×11 to 10×10) ────────────
+    PAGE_W, PAGE_H, MARGIN = 10*cm, 10*cm, 0.3*cm
+    RIGHT_W                = 3.0*cm        # width of the 5-box stack (reduced from 4cm)
+    STACK_PAD              = 0.15*cm       # outer edge gap (slightly reduced)
     BARCODE_SCALE          = 0.70          # barcode spans 70 % of header
-    bar_h                  = 2.0*cm        # header height  (keep / change)
-    FOOTER_H               = 0.8*cm        # "Ship From" height
-    QR_ROW_H               = 1.8*cm        # printed QR height
-    LOGO_H                 = 1.8*cm        # printed logo height
-    GAP_HEADER_TO_ADDR     = 0.5*cm        # extra white space you asked for
+    bar_h                  = 1.5*cm        # header height (reduced from 2.0cm)
+    FOOTER_H               = 0.7*cm        # "Ship From" height (reduced from 0.8cm)
+    QR_ROW_H               = 1.3*cm        # printed QR height (reduced from 1.8cm)
+    LOGO_H                 = 1.3*cm        # printed logo height (reduced from 1.8cm)
+    GAP_HEADER_TO_ADDR     = 0.3*cm        # gap after header (reduced from 0.5cm)
 
     # Define key vertical positions with flexible layout
     HEADER_TOP = PAGE_H - MARGIN
@@ -2224,16 +3072,15 @@ def build_sales_order_label(order) -> str:
     ADDRESS_TOP = HEADER_BOTTOM - GAP_HEADER_TO_ADDR
     
     # Fixed minimum heights for various sections
-    MIN_ORDER_INFO_HEIGHT = 1.4*cm  # Minimum height for order info section
-    MIN_BETWEEN_SECTIONS = 0.5*cm   # Minimum space between sections
+    MIN_ORDER_INFO_HEIGHT = 1.0*cm  # Minimum height for order info section (reduced)
+    MIN_BETWEEN_SECTIONS = 0.3*cm   # Minimum space between sections (reduced)
     
     # Fixed positions from bottom
-    BOTTOM_FOOTER_TOP = FOOTER_H + 0.3*cm
-    DIVIDER_LINE_Y = 4.2*cm         # Fixed position from bottom
-    LOGO_QR_SECTION_HEIGHT = 2.6*cm # Height needed for logo/QR section
+    BOTTOM_FOOTER_TOP = FOOTER_H + 0.2*cm
+    DIVIDER_LINE_Y = 3.2*cm         # Fixed position from bottom (adjusted)
+    LOGO_QR_SECTION_HEIGHT = 2.0*cm # Height needed for logo/QR section (reduced)
     
     # Calculate the available space for the address block
-    # (space between header bottom and the minimum space needed for order info + logo/QR)
     MAX_ADDR_BLOCK_HEIGHT = HEADER_BOTTOM - GAP_HEADER_TO_ADDR - (DIVIDER_LINE_Y + MIN_ORDER_INFO_HEIGHT + MIN_BETWEEN_SECTIONS)
     
     buf = io.BytesIO()
@@ -2242,7 +3089,7 @@ def build_sales_order_label(order) -> str:
 
     # ─── 1. grey header (narrow) + barcode ───────────────────────
     HEADER_W_RATIO = 0.75      # grey bar = 75 % of left column width
-    HEADER_PAD_X  = 0.2 * cm   # 2 mm margin between barcode and grey edge
+    HEADER_PAD_X  = 0.15 * cm  # margin between barcode and grey edge (reduced)
     header_h = bar_h
     full_col_w = PAGE_W - RIGHT_W - 2*MARGIN          # width of left column
     header_w   = full_col_w * HEADER_W_RATIO          # shrink to 75 %
@@ -2255,47 +3102,67 @@ def build_sales_order_label(order) -> str:
 
     # barcode dimensions inside the bar
     inner_w = header_w - 2*HEADER_PAD_X
-    inner_h = header_h - 0.4*cm
+    inner_h = header_h - 0.3*cm  # reduced padding
     inner_x = header_x + HEADER_PAD_X
-    inner_y = header_y + 0.2*cm
+    inner_y = header_y + 0.15*cm  # reduced padding
 
     c.drawInlineImage(barcode_img,
                     inner_x, inner_y,
                     inner_w, inner_h,
                     preserveAspectRatio=True)
                     
-    # ─── 2.  right-hand 5-box stack  ────────────────────────────
-    RIGHT_PAD = 1 * cm  # padding on the right side
-    BOX_H = 0.8 * cm
+    # ─── 2.  right-hand box stack (without tracking number) ────────────────────────────
+    RIGHT_PAD = 0.6 * cm  # padding on the right side (reduced)
+    BOX_H = 0.6 * cm  # box height (reduced from 0.8cm)
 
     # Shrink box width to add space on the right
     actual_box_w = RIGHT_W - RIGHT_PAD
 
     right_x, y = PAGE_W - RIGHT_W - STACK_PAD, PAGE_H - MARGIN
     c.setFillColor(colors.black)
-    c.setFont("Helvetica-Bold", 10)
+    c.setFont("Helvetica-Bold", 8)  # reduced font size from 10
 
-    for txt in ("SURAT", "0.5 kg",
-                shipment_date.strftime("%d/%m"),  # Using the corrected shipment date
-                "PREPAID", "BOX 1 of 1"):
+    # Build the box content list with dynamic data (without tracking number)
+    box_contents = [
+        "SURAT",
+        "0.5 kg",
+        shipment_date.strftime("%d/%m"),
+        "PREPAID",
+        "BOX 1 of 1"
+    ]
+    
+    # Add invoice number if available
+    if invoice_number:
+        box_contents.append(f"INV: {invoice_number[:15]}")  # Truncate if too long
+
+    for txt in box_contents:
         y -= BOX_H
-        c.rect(right_x, y, actual_box_w, BOX_H)  # reduced width
-        c.drawCentredString(right_x + actual_box_w / 2,
-                            y + BOX_H / 2 - 4, txt)
+        c.rect(right_x, y, actual_box_w, BOX_H)
+        
+        # Use smaller font if text is long
+        text_width = c.stringWidth(txt, "Helvetica-Bold", 8)
+        if text_width > actual_box_w - 0.1*cm:
+            c.setFont("Helvetica-Bold", 6)  # Use smaller font
+            c.drawCentredString(right_x + actual_box_w / 2,
+                                y + BOX_H / 2 - 2, txt)
+            c.setFont("Helvetica-Bold", 8)  # Reset to normal font
+        else:
+            c.drawCentredString(right_x + actual_box_w / 2,
+                                y + BOX_H / 2 - 3, txt)  # adjusted centering
 
-    # ─── 3.  Ship-To block (with dynamic layout that shows all address lines) ────────
+    # ─── 3.  Ship-To block (with dynamic layout) ────────
     import textwrap
-    MAX_CHARS = 40
+    MAX_CHARS = 35  # reduced from 40 for smaller width
     
     # Start at the fixed position
     text_y = ADDRESS_TOP
-    c.setFont("Helvetica-Bold", 6)
+    c.setFont("Helvetica-Bold", 5)  # reduced font
     c.drawString(MARGIN, text_y, "Ship To:")
-    text_y -= 0.35*cm
-    c.setFont("Helvetica", 6)
+    text_y -= 0.3*cm
+    c.setFont("Helvetica", 5)  # reduced font
 
     # Process address lines with smart handling for long addresses
-    line_height = 0.3*cm
+    line_height = 0.25*cm  # reduced from 0.3cm
     
     # Remove empty lines and separate address from contact info
     addr_lines_clean = []
@@ -2326,32 +3193,29 @@ def build_sales_order_label(order) -> str:
     available_height = PAGE_H - MARGIN - bar_h - GAP_HEADER_TO_ADDR - min_height_needed_below - BOTTOM_FOOTER_TOP
     
     # Adjust font size if necessary to fit the address
-    original_font_size = 8
+    original_font_size = 7  # reduced from 8
     font_size = original_font_size
     
     if total_address_height > available_height and total_lines > 0:
-        # We need to reduce font size to fit all address lines
         reduced_line_height = min(line_height, available_height / total_lines)
         scale_factor = reduced_line_height / line_height
-        font_size = max(4, original_font_size * scale_factor)  # Don't go smaller than 4pt
+        font_size = max(4, original_font_size * scale_factor)
         line_height = reduced_line_height
     
-    c.setFont("Helvetica", font_size)
-    
-    # Render all address lines with possibly adjusted font size
     for raw in addr_lines_clean:
         wrapped_lines = textwrap.wrap(raw, MAX_CHARS)
         for line in wrapped_lines:
+            set_font(c, line, font_size - 1)
             c.drawString(MARGIN, text_y, line)
             text_y -= line_height
     
     # Always show contact information
     for contact_line in contact_info:
+        set_font(c, contact_line, font_size)
         c.drawString(MARGIN, text_y, contact_line)
         text_y -= line_height
     
     # Calculate position for order info based on where the address ended
-    # Ensure minimum space between address and order info
     order_info_y = text_y - MIN_BETWEEN_SECTIONS
     
     # Ensure order info doesn't go too low
@@ -2360,80 +3224,95 @@ def build_sales_order_label(order) -> str:
         order_info_y = min_order_info_y
     
     # ─── 4.  Order ID + date (positioned closer to divider line) ───────────
-    # Calculate position for order info:
-    # - Closer to the divider line 
-    # - But still maintaining some space above the divider
-    
-    # Define spacing between order info and divider line
-    ORDER_INFO_DIVIDER_GAP = 0.7*cm  # Space between order info bottom and divider line
+    ORDER_INFO_DIVIDER_GAP = 0.5*cm  # Space between order info bottom and divider line (reduced)
     
     # Position order info directly above the divider line
     order_info_y = DIVIDER_LINE_Y + ORDER_INFO_DIVIDER_GAP + MIN_ORDER_INFO_HEIGHT
     
     # Check if there's enough space between the end of address and the new order info position
     if text_y - MIN_BETWEEN_SECTIONS > order_info_y:
-        # There's enough space, so we can position the order info closer to the divider
         pass
     else:
-        # Not enough space between address and desired order info position
-        # Position order info right after the address with minimum spacing
         order_info_y = text_y - MIN_BETWEEN_SECTIONS
     
-    c.setFont("Helvetica-Bold", 10)
+    c.setFont("Helvetica-Bold", 8)  # reduced from 10
     c.drawString(MARGIN, order_info_y, f"Order ID: {order.reference}")
-    order_info_y -= 0.4*cm
-    # Use the correct shipment date from completed shipments
+    order_info_y -= 0.35*cm  # reduced spacing
     c.drawString(MARGIN, order_info_y, f"Ship Date: {shipment_date:%d/%m/%Y}")
 
+ # ─── 4.5 Tracking Number Barcode (positioned in empty space on right side) ───────────
+    # ─── 4.5 Tracking Number Barcode (positioned in empty space on right side) ───────────
+    if tracking_barcode_img:
+        try:
+            # Calculate position for tracking barcode on the right side, below invoice box
+            # Use maximum available space for better scanning
+            TRACKING_BARCODE_HEIGHT = 2.5*cm  # Significantly larger height for easier scanning
+            TRACKING_BARCODE_WIDTH = 6.6*cm  # Keep full width
+            RIGHT_MARGIN_SPACE = 3.4*cm  # Space from right edge
+            
+            # Find the bottom of the last box (or invoice box if it exists)
+            last_box_bottom_y = y  # y is the position after drawing all boxes
+            
+            # Position tracking barcode below the boxes with minimal padding to maximize size
+            tracking_barcode_y = last_box_bottom_y - 0.65*cm - TRACKING_BARCODE_HEIGHT
+            tracking_barcode_x = PAGE_W - RIGHT_W - STACK_PAD - RIGHT_MARGIN_SPACE  # Shift left by margin amount
+            
+            # Draw the tracking barcode vertically in the right column with maximum size
+            c.drawInlineImage(tracking_barcode_img,
+                            tracking_barcode_x, 
+                            tracking_barcode_y,
+                            TRACKING_BARCODE_WIDTH, 
+                            TRACKING_BARCODE_HEIGHT,
+                            preserveAspectRatio=False)
+            print(f"Debug - Tracking barcode drawn at x={tracking_barcode_x}, y={tracking_barcode_y}, width={TRACKING_BARCODE_WIDTH}, height={TRACKING_BARCODE_HEIGHT}")
+        except Exception as e:
+            print(f"Debug - Error drawing tracking barcode: {e}")
     # ─── 5. Horizontal divider line (fixed position) ───────────
     c.line(MARGIN, DIVIDER_LINE_Y, PAGE_W - MARGIN, DIVIDER_LINE_Y)
     
-    # ─── 6.  Logo + three QRs (fixed position) ──────────────────────
-    row_y = DIVIDER_LINE_Y - 0.5*cm - QR_ROW_H
-    logo_w = LOGO_H * 1.8  # keep aspect ratio you prefer
+    # ─── 6.  Logo + three QRs (adjusted for smaller label) ──────────────────────
+    row_y = DIVIDER_LINE_Y - 0.4*cm - QR_ROW_H  # reduced gap
+    logo_w = LOGO_H * 1.8  # keep aspect ratio
     qr_sz  = QR_ROW_H
     
     c.drawInlineImage(logo_path, MARGIN, row_y, logo_w, LOGO_H, preserveAspectRatio=True)
     
     # Draw website URL centered below the logo
-    url_font_size = 8
-    url_y = row_y - 0.25*cm  # vertical spacing between logo and URL
-    url_x_center = MARGIN + logo_w / 2  # center of the logo
+    url_font_size = 6  # reduced from 8
+    url_y = row_y - 0.2*cm  # reduced spacing
+    url_x_center = MARGIN + logo_w / 2
     c.setFont("Helvetica", url_font_size)
 
-    # Calculate text width to set the clickable area
     text = "vicharak.in"
     text_width = c.stringWidth(text, "Helvetica", url_font_size)
 
-    # Draw the text
     c.drawCentredString(url_x_center, url_y, text)
 
-    # Add clickable link (rectangle around the text)
     c.linkURL(
         "https://vicharak.in/",
         (url_x_center - text_width/2, url_y, url_x_center + text_width/2, url_y + url_font_size),
         relative=1
     )
  
-    qr_x = MARGIN + logo_w + 2.8*cm
-    c.setFont("Helvetica", 8)
+    qr_x = MARGIN + logo_w + 2.0*cm  # reduced spacing
+    c.setFont("Helvetica", 6)  # reduced from 8
     for img, caption in qr_tiles:
         c.drawInlineImage(img, qr_x, row_y, qr_sz, qr_sz, preserveAspectRatio=True)
-        c.drawCentredString(qr_x + qr_sz/2, row_y - 0.25*cm, caption)
-        qr_x += qr_sz + 0.5*cm
+        c.drawCentredString(qr_x + qr_sz/2, row_y - 0.2*cm, caption)  # reduced spacing
+        qr_x += qr_sz + 0.4*cm  # reduced spacing
 
-    # ─── 7.  Ship-From footer (fixed position) ─────────────────────────
-    bot_y = FOOTER_H - 0.3*cm
+    # ─── 7.  Ship-From footer (adjusted for smaller label) ─────────────────────────
+    bot_y = FOOTER_H - 0.2*cm  # reduced spacing
     c.line(MARGIN, bot_y + FOOTER_H, PAGE_W - MARGIN, bot_y + FOOTER_H)
 
-    footer_y = FOOTER_H + 0.1*cm 
-    c.setFont("Helvetica-Bold", 8)
+    footer_y = FOOTER_H + 0.08*cm  # reduced spacing
+    c.setFont("Helvetica-Bold", 6)  # reduced from 8
     c.drawString(MARGIN, footer_y, "Ship From: VICHARAK COMPUTER PRIVATE LIMITED")
 
     # Add additional lines below the Ship From line
-    c.setFont("Helvetica", 7)
-    c.drawString(MARGIN, footer_y - 10, "Found this parcel but it's not yours?")
-    c.drawString(MARGIN, footer_y - 20, "Drop us a line at contact@vicharak.in and enjoy a special discount on your next order as a thank-you!")
+    c.setFont("Helvetica", 5)  # reduced from 7
+    c.drawString(MARGIN, footer_y - 8, "Found this parcel but it's not yours?")
+    c.drawString(MARGIN, footer_y - 16, "Drop us a line at contact@vicharak.in and enjoy a special discount!")
 
     c.save()
 
@@ -2441,12 +3320,9 @@ def build_sales_order_label(order) -> str:
     rel = f"shipping_labels/SO_{order.pk}.pdf"
     abs_p = Path(settings.MEDIA_ROOT) / rel
     abs_p.parent.mkdir(parents=True, exist_ok=True)
-    abs_p.unlink(missing_ok=True)          # ← always delete the old one
+    abs_p.unlink(missing_ok=True)
     abs_p.write_bytes(buf.getvalue())
-    
-    # Return the relative path string, not the bytes!
-    return rel  # ← FIXED: Return the string path, not buf.getvalue()
-
+    return rel
 
 from django.core.mail import send_mail
 from django.core.mail import EmailMultiAlternatives
@@ -2456,8 +3332,8 @@ from django.conf import settings
 from django.http import JsonResponse
 import json
 import requests
-from .zoho import get_zoho_access_token, get_zoho_customers, create_zoho_customer, get_zoho_items, create_zoho_item, normalize_phone_e164,get_zoho_invoice_details, get_zoho_invoice_pdf,get_customer_invoices,search_invoices_by_number
-
+from .zoho import get_zoho_access_token, get_zoho_customers, get_zoho_customer_by_email, get_zoho_customer_by_name, get_zoho_customer_by_phone, create_zoho_customer, update_zoho_customer, get_zoho_items, create_zoho_item, normalize_phone_e164,get_zoho_invoice_details, get_zoho_invoice_pdf,get_customer_invoices,search_invoices_by_number, create_zoho_invoice, update_zoho_invoice, download_zoho_invoice_pdf, get_zoho_invoice_by_number
+ 
 @csrf_exempt
 def send_shipment_email(request):
     """
@@ -2480,12 +3356,16 @@ def send_shipment_email(request):
         courier_company_detail = data.get('courier_company_detail', {})
         invoice_id = data.get('invoice_id')  # Zoho invoice ID
         print(f"hello{invoice_id}")
-        attach_invoice = data.get('attach_invoice', True)  # Option to attach invoice
+        # attach_invoice = data.get('attach_invoice', True)  # Option to attach invoice
+        attach_invoice = False
         invoice_number=data.get('invoice_number')
         print(f"attach{invoice_number}")
+        # print courier_company_detail
+        print(f"[EMAIL DEBUG] Courier Company Detail: {json.dumps(courier_company_detail, indent=2)}")
         
-        # tracking_link = courier_company_detail.get('tracking_link', '#')
-        tracking_link = f"https://track.aftership.com/dtdc/{tracking_number}" if tracking_number else "#"
+        tracking_link = courier_company_detail.get('tracking_link', '#')
+        print(f"[EMAIL DEBUG] Tracking Link: {tracking_link}")
+        # tracking_link = f"https://track.aftership.com/dtdc/{tracking_number}" if tracking_number else "#"
 
         part_details = data.get('part_details', [])
 
@@ -2493,7 +3373,25 @@ def send_shipment_email(request):
             return JsonResponse({'success': False, 'message': 'Missing required fields'}, status=400)
 
         # Fetch the SalesOrderShipment object using the order_id and tracking_number
-        shipment = SalesOrderShipment.objects.filter(order__id=order_id, tracking_number=tracking_number).first()
+        # --- SMART SHIPMENT LOOKUP FIX ---
+        shipment = None
+
+        # First lookup using tracking number only (most reliable)
+        shipment = SalesOrderShipment.objects.filter(tracking_number=tracking_number).first()
+
+        # If not found, then try using Wordpress order ID if exists
+        if not shipment:
+            shipment = SalesOrderShipment.objects.filter(
+                order__wordpress_order_id=order_id,
+                tracking_number=tracking_number
+            ).first()
+
+        # Final fallback: internal InvenTree order ID
+        if not shipment:
+            shipment = SalesOrderShipment.objects.filter(
+                order__id=order_id,
+                tracking_number=tracking_number
+            ).first()
 
         if not shipment:
             return JsonResponse({'success': False, 'message': 'Shipment not found'}, status=404)
@@ -2519,6 +3417,7 @@ def send_shipment_email(request):
                 sku = part_info.get('name')  # SKU (e.g., V001936)
                 quantity = part.get('quantity', 1)
                 sale_price = float(part.get('sale_price', 0))
+                sale_price_currency = part.get('sale_price_currency', 'INR')
                 description = part_info.get('description', '')
                 internal_image = part_info.get('image', '')
 
@@ -2528,7 +3427,7 @@ def send_shipment_email(request):
 
                 # Fetch product details from WooCommerce using SKU
                 api_url = f"{wc_store_url}/index.php?rest_route=/wc/v3/products&sku={sku}&consumer_key={consumer_key}&consumer_secret={consumer_secret}"
-                response = requests.get(api_url, timeout=10)
+                response = requests.get(api_url, timeout=100)
 
                 if response.status_code == 200:
                     products = response.json()
@@ -2553,10 +3452,12 @@ def send_shipment_email(request):
                             'image': {
                                 'src': wc_image_url if wc_image_url else f"{wc_store_url}{internal_image}"
                             },
-                            'slug': wc_slug
+                            'slug': wc_slug,
+                            'currency': sale_price_currency
                         }
 
                         line_items.append(line_item)
+                        print(f"[DEBUG] Added product: {wc_product_name} (Price: {sale_price} {sale_price_currency or ''})")
                         print(f"[DEBUG] Added product: {wc_product_name} (Price: Rs.{sale_price})")
                     else:
                         print(f"[WARNING] No WooCommerce product found for SKU: {sku} - Skipping")
@@ -2573,45 +3474,75 @@ def send_shipment_email(request):
         invoice_pdf_content = None
         invoice_filename = None
         invoice_details = None
+
+        try:
+            # 🔥 Always use shipment.invoice_number (frontend value is unreliable)
+            invoice_number = shipment.invoice_number
+            print(f"[INVOICE DEBUG] Using invoice_number from shipment: {invoice_number}")
+
+            if not invoice_number:
+                print("[INVOICE ERROR] Shipment has NO invoice_number")
+                invoice_num_clean = None
+            else:
+                invoice_num_clean = str(invoice_number).strip().replace("#", "")
+
+            if invoice_num_clean:
+                invoice_path = f"/home/inventree/data/media/so_files/invoice_{invoice_num_clean}.pdf"
+                print(f"[INVOICE DEBUG] Looking for invoice at: {invoice_path}")
+
+                if os.path.exists(invoice_path):
+                    with open(invoice_path, "rb") as f:
+                        invoice_pdf_content = f.read()
+                        invoice_filename = f"invoice_{invoice_num_clean}.pdf"
+                        print(f"[INVOICE DEBUG] Local invoice found & loaded: {invoice_filename}")
+                else:
+                    print(f"[INVOICE ERROR] Invoice not found at: {invoice_path}")
+
+            else:
+                print("[INVOICE ERROR] invoice_number is EMPTY or INVALID")
+
+        except Exception as e:
+            print(f"[INVOICE ERROR] Failed loading invoice: {e}")
+
         
         # In your views.py, replace the invoice lookup section:
-        if attach_invoice and hasattr(shipment, 'invoice_number') and shipment.invoice_number:
-            try:
-                # Clean the invoice number - remove # and extra spaces
-                invoice_number = shipment.invoice_number.strip().lstrip('#').strip()
-                print(f"[INVOICE DEBUG] Found invoice number in shipment: {shipment.invoice_number}")
-                print(f"[INVOICE DEBUG] Cleaned invoice number: {invoice_number}")
+        # if attach_invoice and hasattr(shipment, 'invoice_number') and shipment.invoice_number:
+        #     try:
+        #         # Clean the invoice number - remove # and extra spaces
+        #         invoice_number = shipment.invoice_number.strip().lstrip('#').strip()
+        #         print(f"[INVOICE DEBUG] Found invoice number in shipment: {shipment.invoice_number}")
+        #         print(f"[INVOICE DEBUG] Cleaned invoice number: {invoice_number}")
                 
-                # Search for invoice by invoice number
-                matching_invoices = search_invoices_by_number(invoice_number)
+        #         # Search for invoice by invoice number
+        #         matching_invoices = search_invoices_by_number(invoice_number)
                 
-                if matching_invoices and len(matching_invoices) > 0:
-                    # Get the first matching invoice
-                    invoice_basic = matching_invoices[0]
-                    invoice_id = invoice_basic.get('invoice_id')
+        #         if matching_invoices and len(matching_invoices) > 0:
+        #             # Get the first matching invoice
+        #             invoice_basic = matching_invoices[0]
+        #             invoice_id = invoice_basic.get('invoice_id')
                     
-                    print(f"[INVOICE DEBUG] Found matching invoice ID: {invoice_id}")
+        #             print(f"[INVOICE DEBUG] Found matching invoice ID: {invoice_id}")
                     
-                    # Get detailed invoice information
-                    invoice_details = get_zoho_invoice_details(invoice_id)
+        #             # Get detailed invoice information
+        #             invoice_details = get_zoho_invoice_details(invoice_id)
                     
-                    if invoice_details:
-                        print(f"[INVOICE DEBUG] Invoice details retrieved successfully")
+        #             if invoice_details:
+        #                 print(f"[INVOICE DEBUG] Invoice details retrieved successfully")
                         
-                        # Download invoice PDF
-                        invoice_pdf_content = get_zoho_invoice_pdf(invoice_id)
-                        if invoice_pdf_content:
-                            invoice_filename = f"Invoice_{invoice_number}.pdf"
-                            print(f"[INVOICE DEBUG] PDF downloaded successfully: {invoice_filename}")
-                        else:
-                            print("[INVOICE WARNING] Failed to download PDF")
-                    else:
-                        print(f"[INVOICE WARNING] Could not get invoice details for ID: {invoice_id}")
-                else:
-                    print(f"[INVOICE WARNING] No invoice found with number: {invoice_number}")
+        #                 # Download invoice PDF
+        #                 invoice_pdf_content = get_zoho_invoice_pdf(invoice_id)
+        #                 if invoice_pdf_content:
+        #                     invoice_filename = f"Invoice_{invoice_number}.pdf"
+        #                     print(f"[INVOICE DEBUG] PDF downloaded successfully: {invoice_filename}")
+        #                 else:
+        #                     print("[INVOICE WARNING] Failed to download PDF")
+        #             else:
+        #                 print(f"[INVOICE WARNING] Could not get invoice details for ID: {invoice_id}")
+        #         else:
+        #             print(f"[INVOICE WARNING] No invoice found with number: {invoice_number}")
                     
-            except Exception as e:
-                print(f"[INVOICE ERROR] Error fetching invoice by number: {str(e)}")
+        #     except Exception as e:
+        #         print(f"[INVOICE ERROR] Error fetching invoice by number: {str(e)}")
 
 
         # Fetch recommended products from WooCommerce (excluding purchased products)
@@ -2619,7 +3550,7 @@ def send_shipment_email(request):
         try:
             # Fetch all products (up to 3 for recommendations)
             rec_api_url = f"{wc_store_url}/index.php?rest_route=/wc/v3/products&consumer_key={consumer_key}&consumer_secret={consumer_secret}&per_page=10"
-            rec_response = requests.get(rec_api_url, timeout=10)
+            rec_response = requests.get(rec_api_url, timeout=100)
             
             # print response status code for debugging
             print(f"[DEBUG] Recommended products API response status: {rec_response.status_code}")
@@ -2662,7 +3593,40 @@ def send_shipment_email(request):
                 print(f"[WARNING] WooCommerce API error for recommended products: {rec_response.status_code}")
         except Exception as e:
             print(f"[ERROR] Error fetching recommended products: {str(e)}")
+        # -------------------- Currency symbol helper & order currency detection --------------------
+        def symbol_for_currency(code):
+            print(f"[CURRENCY DEBUG] Resolving symbol for currency code: {code}")
+            if not code:
+                print(f"[CURRENCY DEBUG] No currency code provided, defaulting to INR")
+                return "Rs."
+            code = str(code).strip().upper()
+            if code == "USD":
+                print(f"[CURRENCY DEBUG] Matched USD code")
+                return "$"
+            if code == "INR":
+                return "Rs."
+            if code == "EUR":
+                return "€"
+            if code == "GBP":
+                return "£"
+            # fallback to the code itself if unknown
+            return code
 
+        # Read SalesOrder currency once (fallback)
+        order_currency = None
+        try:
+            order_obj = getattr(shipment, "order", None)
+            if order_obj:
+                order_currency = (
+                    getattr(order_obj, "currency", None)
+                    or getattr(order_obj, "order_currency", None)
+                    or getattr(order_obj, "order_currency_code", None)
+                )
+                if order_currency:
+                    order_currency = str(order_currency).strip().upper()
+                print(f"[CURRENCY DEBUG] SalesOrder currency: {order_currency}")
+        except Exception as e:
+            print(f"[CURRENCY DEBUG] Error reading SalesOrder currency: {e}")
         # Prepare email subject with invoice info if available
         subject_suffix = ""
         if invoice_details:
@@ -2683,7 +3647,14 @@ def send_shipment_email(request):
             image_url = item['image']['src'] if item.get('image') and item['image'].get('src') else ''
             product_name = item['slug'].replace('-', ' ').upper()
             product_names.append(product_name)
-            total_amount += float(item['total'])
+             # choose currency: prefer part/item-level currency, else order-level, else INR
+            item_currency =  order_currency 
+            currency_symbol = symbol_for_currency(item_currency)
+            print(f"[CURRENCY DEBUG] Item currency for {product_name}: {item_currency} ({currency_symbol})")
+
+            item_total_value = float(item.get('total', 0))
+            print(f"[DEBUG] Item total for {product_name}: {item_total_value} {currency_symbol}")
+            total_amount += item_total_value
 
             product_html += f"""
             <tr>
@@ -2696,8 +3667,8 @@ def send_shipment_email(request):
                 <td style="width: 80px; padding: 15px 10px; text-align: center; font-size: 14px; font-weight: 500; color: #333333;">
                     {item['quantity']} pc{'s' if item['quantity'] != 1 else ''}
                 </td>
-                <td style="width: 100px; padding: 15px 0 15px 10px; text-align: right; font-size: 14px; font-weight: 600; color: #333333;">
-                    Rs. {float(item['total']):,.2f}
+                  <td style="width: 100px; padding: 15px 0 15px 10px; text-align: right; font-size: 14px; font-weight: 600; color: #333333;">
+            {currency_symbol} {item_total_value:,.2f}
                 </td>
             </tr>
             """
@@ -2706,6 +3677,8 @@ def send_shipment_email(request):
 
         # Add total row if invoice details are available
         if invoice_details:
+            inv_currency =  order_currency
+            inv_symbol = symbol_for_currency(inv_currency)
             invoice_total = invoice_details.get('total', total_amount)
             product_html += f"""
             <tr style="border-top: 2px solid #333333;">
@@ -2713,7 +3686,7 @@ def send_shipment_email(request):
                     Total Amount:
                 </td>
                 <td style="width: 100px; padding: 15px 0 15px 10px; text-align: right; font-size: 16px; font-weight: 700; color: #333333;">
-                    Rs. {float(invoice_total):,.2f}
+                     {inv_symbol} {float(invoice_total):,.2f}
                 </td>
             </tr>
             """
@@ -2733,9 +3706,6 @@ def send_shipment_email(request):
                     <div style="background-color: #ffffff; padding: 8px; text-align: left; border-radius: 6px;">
                         <div style="font-size: 12px; font-weight: 500; color: #333333; margin-bottom: 5px; line-height: 1.3;">
                             {item.get('slug', '').replace('-', ' ').title()}
-                        </div>
-                        <div style="font-size: 12px; font-weight: 600; color: #333333;">
-                            ₹{float(item['price']):,.2f}
                         </div>
                     </div>
                 </div>
@@ -2922,7 +3892,7 @@ def send_shipment_email(request):
                                         
                                         <div style="text-align: center; margin-top: 20px;">
                                             <div style="display: inline-block; text-align: center; font-size: 14px; color: #000000; font-weight: 500; border: 1px solid #2B60EB; border-radius: 25px; padding: 10px 15px;">
-                                                ✨ Free shipping on order over ₹500
+                                                ✨ Free shipping on order over ₹3000
                                             </div>
                                         </div>
                                     </div>
@@ -2967,12 +3937,21 @@ def send_shipment_email(request):
         email_msg.attach_alternative(html_content, "text/html")
         
         # Attach invoice PDF if available
+        # if invoice_pdf_content and invoice_filename:
+        #     try:
+        #         email_msg.attach(invoice_filename, invoice_pdf_content, 'application/pdf')
+        #         print(f"[INVOICE DEBUG] Invoice PDF attached: {invoice_filename}")
+        #     except Exception as e:
+        #         print(f"[INVOICE ERROR] Failed to attach PDF: {str(e)}")
         if invoice_pdf_content and invoice_filename:
             try:
                 email_msg.attach(invoice_filename, invoice_pdf_content, 'application/pdf')
                 print(f"[INVOICE DEBUG] Invoice PDF attached: {invoice_filename}")
             except Exception as e:
                 print(f"[INVOICE ERROR] Failed to attach PDF: {str(e)}")
+        else:
+            print("[INVOICE WARNING] No invoice PDF to attach.")
+
 
         # Send the email
         email_msg.send()
@@ -2992,6 +3971,7 @@ def send_shipment_email(request):
         print(f"[EMAIL ERROR] {str(e)}")
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
+
 import json
 import logging
 import traceback
@@ -3000,9 +3980,149 @@ from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import re
-from order.models import SalesOrder
+from order.models import SalesOrder, SalesOrderShipment
 
 logger = logging.getLogger(__name__)
+
+# def create_zoho_invoice_fun(order_id):
+#     try:
+#         if not order_id:
+#             return JsonResponse({'error': 'Missing order_id in request'}, status=400)
+
+#         order = SalesOrder.objects.get(id=order_id)
+        
+#         # print key and value of order
+#         # print("[DEBUG] SalesOrder Fields:")
+#         # for field in order._meta.fields:
+#         #     val = getattr(order, field.name)
+#         #     print(f"  {field.name}: {val}")
+        
+#         customer = order.customer
+#         # print key and value of customer
+#         # print("[DEBUG] Customer Fields:")
+#         # for field in dir(customer):
+#         #     if not field.startswith("_"):
+#         #         try:
+#         #             value = getattr(customer, field)
+#         #             if not callable(value):
+#         #                 print(f"  {field}: {value}")
+#         #         except:
+#         #             pass
+
+#         # ------------------- Customer Check -------------------
+#         zoho_customers = get_zoho_customers()
+#         zoho_customer = None
+
+#         # Try to match by email first
+#         if customer.email:
+#             zoho_customer = next((c for c in zoho_customers if c.get("email", "").lower() == customer.email.lower()), None)
+
+#         # If email not matched, match by normalized international phone
+#         if not zoho_customer and customer.phone:
+#             normalized_customer_phone = normalize_phone_e164(customer.phone)
+
+#             for c in zoho_customers:
+#                 zoho_phone = normalize_phone_e164(c.get("phone", ""))
+#                 zoho_mobile = normalize_phone_e164(c.get("mobile", ""))
+
+#                 print(f"[DEBUG] Comparing with Zoho phone: {zoho_phone} and mobile: {zoho_mobile}")
+
+#                 if normalized_customer_phone:
+#                     if normalized_customer_phone == zoho_phone or normalized_customer_phone == zoho_mobile:
+#                         zoho_customer = c
+#                         print(f"[DEBUG] Match found with contact: {zoho_customer.get('contact_name')}")
+#                         break
+
+#         # Create new Zoho customer if not found
+#         if not zoho_customer:
+#             print("[DEBUG] Customer not found in Zoho. Creating new customer.")
+#             result = create_zoho_customer(customer)
+#             contact_id = result.get("contact_id")
+#             message = result.get("message", "Customer created.")
+#         else:
+#             contact_id = zoho_customer["contact_id"]
+#             message = "Customer already exists in Zoho."
+
+#         print("[DEBUG] Customer ID:", contact_id)
+#         print("[DEBUG] Message:", message)
+
+#         # Prepare the JSON response
+#         if contact_id and contact_id.startswith("2508"):  # Adjust prefix if needed
+#             return JsonResponse({"success": True, "message": message})
+#         else:
+#             return JsonResponse({"success": False, "message": message})
+        
+#     except Exception as e:
+#         tb = traceback.format_exc()
+#         logger.error(f"[ERROR] Exception: {str(e)}\nTraceback:\n{tb}")
+#         return JsonResponse({'error': str(e), 'traceback': tb}, status=400)
+    
+store = settings.WORDPRESS_STORE
+wc_store_url = store['url']
+consumer_key = store['consumer_key']
+consumer_secret = store['consumer_secret']
+
+def get_wordpress_shipping_charge(order_id):
+    api_url = f"{wc_store_url}/index.php?rest_route=/wc/v3/orders/{order_id}&consumer_key={consumer_key}&consumer_secret={consumer_secret}"
+    try:
+        response = requests.get(api_url, timeout=10)
+        response.raise_for_status()
+        data = response.json()
+
+        # WooCommerce shipping_lines is a list of shipping charges
+        shipping_lines = data.get("shipping_lines", [])
+        total_shipping = sum(float(line.get("total", 0)) for line in shipping_lines)
+        return total_shipping
+    except Exception as e:
+        print(f"[ERROR] Could not fetch shipping for WordPress order {order_id}: {e}")
+        return 0.0
+
+
+def find_or_create_zoho_customer(customer):
+    """
+    Returns a tuple: (contact_id, message, source)
+    source: 'email', 'phone', 'name', 'created'
+    """
+    contact_id = None
+    source = None
+
+    # 1️⃣ Check by email
+    if customer.email:
+        print(f"[DEBUG] Searching Zoho customer by email: {customer.email}")
+        zoho_customer = get_zoho_customer_by_email(customer.email)
+        if zoho_customer:
+            contact_id = zoho_customer.get("contact_id")
+            source = "email"
+            update_resp = update_zoho_customer(contact_id, customer)
+            return contact_id, "Customer updated in Zoho", source
+
+    # 2️⃣ Check by phone
+    if customer.phone:
+        print(f"[DEBUG] Searching Zoho customer by phone: {customer.phone}")
+        zoho_customer = get_zoho_customer_by_phone(customer.phone)
+        if zoho_customer:
+            contact_id = zoho_customer.get("contact_id")
+            source = "phone"
+            update_resp = update_zoho_customer(contact_id, customer)
+            return contact_id, "Customer updated in Zoho", source
+
+    # 3️⃣ Check by name
+    search_name = customer.name or customer.individual_name or customer.contact
+    if search_name:
+        print(f"[DEBUG] Searching Zoho customer by name: {search_name}")
+        zoho_customer = get_zoho_customer_by_name(search_name)
+        if zoho_customer:
+            contact_id = zoho_customer.get("contact_id")
+            source = "name"
+            update_resp = update_zoho_customer(contact_id, customer)
+            return contact_id, "Customer updated in Zoho", source
+
+    # 4️⃣ Create new customer if not found
+    result = create_zoho_customer(customer)
+    contact_id = result.get("contact_id")
+    source = "created"
+    message = result.get("message", "Customer created in Zoho.")
+    return contact_id, message, source
 
 def create_zoho_invoice_fun(order_id):
     try:
@@ -3010,78 +4130,328 @@ def create_zoho_invoice_fun(order_id):
             return JsonResponse({'error': 'Missing order_id in request'}, status=400)
 
         order = SalesOrder.objects.get(id=order_id)
-        
-        # print key and value of order
-        # print("[DEBUG] SalesOrder Fields:")
-        # for field in order._meta.fields:
-        #     val = getattr(order, field.name)
-        #     print(f"  {field.name}: {val}")
-        
-        customer = order.customer
-        # print key and value of customer
-        # print("[DEBUG] Customer Fields:")
-        # for field in dir(customer):
-        #     if not field.startswith("_"):
-        #         try:
-        #             value = getattr(customer, field)
-        #             if not callable(value):
-        #                 print(f"  {field}: {value}")
-        #         except:
-        #             pass
+        print(f"[DEBUG] Processing SalesOrder ID: {order.id}, Number of line items: {order.lines.count()}")
 
+
+        # ------------------- 🎯 CHECK FOR BILLABLE (MAIN) ITEM -------------------
+            # Invoice should be created ONLY if at least one line has price > 0
+            # has_billable_item = order.lines.filter(
+            #     sale_price__amount__gt=0
+            # ).exists()
+
+            # if not has_billable_item:
+            #     print("[INFO] No billable items found yet — skipping invoice creation")
+            #     return JsonResponse({
+            #         "success": False,
+            #         "message": "No billable items present"
+            #     })    
         # ------------------- Customer Check -------------------
-        zoho_customers = get_zoho_customers()
-        zoho_customer = None
+        customer = order.customer
+        contact_id, message, source = find_or_create_zoho_customer(customer)
+        print(f"[DEBUG] Using Zoho contact_id: {contact_id} (found via: {source}) for SalesOrder ID: {order.id}")
 
-        # Try to match by email first
-        if customer.email:
-            zoho_customer = next((c for c in zoho_customers if c.get("email", "").lower() == customer.email.lower()), None)
+        # ✅ Skip if order doesn't have WordPress order ID
+        if not getattr(order, "wordpress_order_id", None):
+            print(f"[INFO] Skipping Zoho invoice creation — no WordPress order ID for SalesOrder {order.id}")
+            return JsonResponse({
+                "success": False,
+                "message": f"Skipped Zoho invoice creation — WordPress order ID not found for SalesOrder {order.id}"
+            })
 
-        # If email not matched, match by normalized international phone
-        if not zoho_customer and customer.phone:
-            normalized_customer_phone = normalize_phone_e164(customer.phone)
+        # ------------------- Line Items -------------------
+        zoho_items = get_zoho_items()
+        invoice_line_items = []
 
-            for c in zoho_customers:
-                zoho_phone = normalize_phone_e164(c.get("phone", ""))
-                zoho_mobile = normalize_phone_e164(c.get("mobile", ""))
+        for line in order.lines.all():
+            part = line.part
+            part_name = part.full_name
+            part_name_lower = part_name.lower()
+            print(f"[DEBUG] Processing line item: {part_name}, Qty: {line.quantity}, Unit Price: {line.sale_price}")
 
-                print(f"[DEBUG] Comparing with Zoho phone: {zoho_phone} and mobile: {zoho_mobile}")
+            # Try match by SKU
+            zoho_item = next((i for i in zoho_items if part_name_lower == (i.get("sku") or "").lower()), None)
 
-                if normalized_customer_phone:
-                    if normalized_customer_phone == zoho_phone or normalized_customer_phone == zoho_mobile:
-                        zoho_customer = c
-                        print(f"[DEBUG] Match found with contact: {zoho_customer.get('contact_name')}")
-                        break
+            if not zoho_item:
+                fallback_name = (part.category.name if part.category else part.full_name).lower()
+                zoho_item = next((i for i in zoho_items if (i.get("name") or "").lower() == fallback_name), None)
 
-        # Create new Zoho customer if not found
-        if not zoho_customer:
-            print("[DEBUG] Customer not found in Zoho. Creating new customer.")
-            result = create_zoho_customer(customer)
-            contact_id = result.get("contact_id")
-            message = result.get("message", "Customer created.")
+            if not zoho_item:
+                item_id = create_zoho_item(line)
+                item_name = part.full_name
+                print(f"[DEBUG] Zoho item not found. Created new item: {item_name} (ID: {item_id})")
+            else:
+                item_id = zoho_item.get("item_id")
+                item_name = zoho_item.get("name")
+                print(f"[DEBUG] Found existing Zoho item: {item_name} (ID: {item_id})")
+
+            GST_PERCENT = 18
+
+            inclusive_rate = float(line.sale_price.amount) if line.sale_price else 0.0
+
+            rate = round(
+                inclusive_rate / (1 + GST_PERCENT / 100),
+                2
+            )
+
+            invoice_line_items.append({
+                "item_id": item_id,
+                "name": item_name,
+                "quantity": float(line.quantity),
+                "description": part.description or part.full_name,
+                # "rate": rate,  # ✅ GST-excluded rate
+            })
+
+        # ------------------- Shipping Charge -------------------
+        if getattr(order, "wordpress_order_id", None):
+            shipping_charge = get_wordpress_shipping_charge(order.wordpress_order_id)
+            print(f"[DEBUG] Shipping charge from WordPress: {shipping_charge}")
         else:
-            contact_id = zoho_customer["contact_id"]
-            message = "Customer already exists in Zoho."
+            shipping_charge = 120.0   # ✅ Default changed from 100.0 → 120.0
+            print(f"[DEBUG] Default shipping charge applied: {shipping_charge}")
 
-        print("[DEBUG] Customer ID:", contact_id)
-        print("[DEBUG] Message:", message)
+        # ------------------- Check Existing Invoice -------------------
+        shipment = SalesOrderShipment.objects.filter(order=order).last() 
+        existing_invoice_number = getattr(shipment, "invoice_number", None)
 
-        # Prepare the JSON response
-        if contact_id and contact_id.startswith("2508"):  # Adjust prefix if needed
-            return JsonResponse({"success": True, "message": message})
+        if existing_invoice_number:
+            print(f"[DEBUG] Checking for existing Zoho Invoice by number: {existing_invoice_number}")
+
+            # Try fetching the invoice from Zoho
+            existing_invoice_data = get_zoho_invoice_by_number(existing_invoice_number)
+
+            if existing_invoice_data and existing_invoice_data.get("invoice_id"):
+                existing_invoice_id = existing_invoice_data["invoice_id"]
+                print(f"[DEBUG] Existing Zoho Invoice found (ID: {existing_invoice_id}), updating instead of creating...")
+                invoice_response = update_zoho_invoice(
+                    existing_invoice_id, contact_id, invoice_line_items, shipping_charge
+                )
+            else:
+                print(f"[DEBUG] No Zoho invoice found with number {existing_invoice_number}, creating new one...")
+                invoice_response = {
+                "success": False,
+                "message": f"Invoice number '{existing_invoice_number}' exists in system but not found in Zoho — skipped creation.",
+                "invoice_id": None,
+               }
+
+                # invoice_response = create_zoho_invoice(
+                #     contact_id, invoice_line_items, shipping_charge=shipping_charge
+                # )
         else:
-            return JsonResponse({"success": False, "message": message})
-        
+            print("[DEBUG] No existing invoice number found. Creating new Zoho Invoice...")
+            invoice_response = create_zoho_invoice(
+                contact_id, invoice_line_items, shipping_charge=shipping_charge
+            )
+
+        print(f"[DEBUG] Zoho invoice response:", json.dumps(invoice_response, indent=2))
+
+        # ------------------- Save Invoice Number and ID -------------------
+        if invoice_response.get("success"):
+            invoice_id = invoice_response.get("invoice_id")
+            invoice_data = invoice_response.get("invoice", {})
+            invoice_number = invoice_data.get("invoice_number") or invoice_data.get("invoice_number_display") or ""
+
+            if shipment:
+                shipment.invoice_id = invoice_id
+                shipment.invoice_number = invoice_number
+                shipment.save(update_fields=["invoice_id", "invoice_number"])
+                print(f"[DEBUG] Saved Invoice → ID: {invoice_id}, Number: {invoice_number}")
+            else:
+                print("[DEBUG] No SalesOrderShipment found to update — consider creating one")
+
+        response_data = {
+            "success": invoice_response.get("success", False),
+            "message": invoice_response.get("message", ""),
+            "invoice_id": invoice_response.get("invoice_id"),
+            "customer_id": contact_id,
+            "line_items": invoice_line_items
+        }
+
+        return JsonResponse(response_data)
+
     except Exception as e:
         tb = traceback.format_exc()
         logger.error(f"[ERROR] Exception: {str(e)}\nTraceback:\n{tb}")
         return JsonResponse({'error': str(e), 'traceback': tb}, status=400)
     
+# for test call create_zoho_invoice_fun(282)
+
+# result = create_zoho_invoice_fun(520)
+# print(result.content.decode()) 
+
+
+import threading
+from django.db.models.signals import post_save, post_delete
+from django.dispatch import receiver
+from order.models import SalesOrderLineItem
+from utils.invoice_context import is_invoice_sync_disabled, disable_invoice_sync, enable_invoice_sync
+
+# Store pending timers and processing state
+pending_timers = {}
+processing_orders = set()
+lock = threading.Lock()
+
+def async_create_invoice(order_id):
+    """Actually create the invoice"""
+    with lock:
+        # Check if already processed
+        if order_id in processing_orders:
+            print(f"[DEBUG] Order {order_id} already processed, skipping")
+            return
+        processing_orders.add(order_id)
+        
+        # Remove timer reference
+        if order_id in pending_timers:
+            del pending_timers[order_id]
+    
+    try:
+        print(f"[DEBUG] Creating invoice for order {order_id}")
+        create_zoho_invoice_fun(order_id)
+    except Exception as e:
+        print(f"[ERROR] Failed to sync Zoho invoice for order {order_id}: {e}")
+    finally:
+        with lock:
+            processing_orders.discard(order_id)
+
+def schedule_invoice_creation(order_id):
+    """Schedule invoice creation with debounce"""
+    with lock:
+        # Cancel existing timer if present
+        if order_id in pending_timers:
+            pending_timers[order_id].cancel()
+        
+        # Create new timer (waits 2 seconds)
+        timer = threading.Timer(2.0, async_create_invoice, args=(order_id,))
+        pending_timers[order_id] = timer
+        timer.start()
+        print(f"[DEBUG] Scheduled invoice for order {order_id}")
+
+@receiver([post_save, post_delete], sender=SalesOrderLineItem) 
+def sync_zoho_invoice(sender, instance, **kwargs):
+
+    # ⛔ Skip invoice if scan-and-ship is running
+    if is_invoice_sync_disabled():
+        print("[DEBUG] Invoice sync skipped (scan & ship in progress)")
+        return
+
+    order = instance.order
+    threading.Thread(target=async_create_invoice, args=(order.id,)).start()
+
+    order = instance.order
+    schedule_invoice_creation(order.id)
+     
+# import threading
+# from django.db.models.signals import post_save, post_delete
+# from django.dispatch import receiver
+# from order.models import SalesOrderLineItem
+# from utils.invoice_context import is_invoice_sync_disabled, disable_invoice_sync, enable_invoice_sync
+
+# def async_create_invoice(order_id):
+#     print(f"[INFO] Starting async Zoho invoice creation for order {order_id}") 
+#     try:
+#         create_zoho_invoice_fun(order_id)
+#     except Exception as e:
+#         print(f"[ERROR] Failed to sync Zoho invoice for order {order_id}: {e}")
+
+# @receiver([post_save, post_delete], sender=SalesOrderLineItem)
+# def sync_zoho_invoice(sender, instance, **kwargs):
+    
+#     # ⛔ Skip invoice if scan-and-ship is running
+#     if is_invoice_sync_disabled():
+#         print("[DEBUG] Invoice sync skipped (scan & ship in progress)")
+#         return
+    
+#     order = instance.order
+#     threading.Thread(target=async_create_invoice, args=(order.id,)).start()
+
+     
+def create_zoho_invoices_for_pending_orders(output_file="zoho_invoice_results.json"):
+    """
+    Create/update Zoho invoices for all pending sales orders.
+    Logs each result immediately after processing.
+    """
+    PENDING_STATUS = 10  # adjust according to your SalesOrder status values
+    pending_orders = SalesOrder.objects.filter(status=PENDING_STATUS)
+
+    created_count = 0
+    updated_count = 0
+    failed_count = 0
+    processed_count = 0
+
+    # Open file in write mode and start JSON array
+    with open(output_file, "w") as f:
+        f.write("[\n")
+
+        for index, order in enumerate(pending_orders):
+            try:
+                print(f"[INFO] Processing SalesOrder ID: {order.id}")
+                response = create_zoho_invoice_fun(order.id)
+
+                # 🧠 Convert JsonResponse to dict safely
+                if isinstance(response, JsonResponse):
+                    data = json.loads(response.content.decode())
+                elif isinstance(response, dict):
+                    data = response
+                else:
+                    try:
+                        data = response.json()
+                    except Exception:
+                        data = {"success": False, "message": "Unexpected response type"}
+
+                if data.get("success"):
+                    if "updated" in data.get("message", "").lower():
+                        updated_count += 1
+                        status_text = "updated"
+                    else:
+                        created_count += 1
+                        status_text = "created"
+                else:
+                    failed_count += 1
+                    status_text = "failed"
+
+                record = {
+                    "order_id": order.id,
+                    "status": status_text,
+                    "success": data.get("success", False),
+                    "message": data.get("message", ""),
+                    "invoice_id": data.get("invoice_id")
+                }
+
+            except Exception as e:
+                failed_count += 1
+                record = {
+                    "order_id": order.id,
+                    "status": "failed",
+                    "success": False,
+                    "message": str(e),
+                    "invoice_id": None
+                }
+
+            # ✅ Write the record immediately to file
+            json.dump(record, f, indent=2)
+            processed_count += 1
+
+            # Add comma unless it’s the last record
+            if index < pending_orders.count() - 1:
+                f.write(",\n")
+            else:
+                f.write("\n")
+
+            print(f"[LOGGED] Order {order.id} → {record['status']}")
+
+        # Close JSON array properly
+        f.write("]\n")
+
+    print("\n[INFO] Zoho invoice processing completed.")
+    print(f"Total processed: {processed_count}")
+    print(f"Created invoices: {created_count}")
+    print(f"Updated invoices: {updated_count}")
+    print(f"Failed: {failed_count}")
+    print(f"[INFO] Results written incrementally to: {output_file}")
+    
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from collections import defaultdict
 from datetime import date
-from decimal import Decimal
 from django.db.models import Sum
 from django.core.cache import cache
 
@@ -3092,43 +4462,63 @@ from part.models import Part
 @login_required
 def purchase_order_build_impact(request):
     from time import time
+    from part.models import Part, BomItem
 
     total_start = time()
-    print("⏱️ Started processing build impact")
-    today = date.today()
     cache_key = "build_impact_report"
+
+    print("⏱️ Starting Build Impact Processing...")
+
     cached = cache.get(cache_key)
     if cached:
+        print("🧠 Using cached build impact result.")
         return JsonResponse(cached)
 
     active_po_statuses = [10, 20]
     active_build_statuses = [10, 20]
 
-    # Step 1: Incoming PO Stock
+    # ------------------------ STEP 1: Load Incoming POs ------------------------
     s1 = time()
     incoming_stock = defaultdict(Decimal)
     po_part_ids = set()
+    po_map = defaultdict(list)
 
-    po_qs = PurchaseOrder.objects.filter(status__in=active_po_statuses).prefetch_related('lines__part__part')
+    po_qs = PurchaseOrder.objects.filter(status__in=active_po_statuses).prefetch_related("lines__part__part")
+
     for po in po_qs:
         for line in po.lines.all():
             part = line.part.part if line.part and line.part.part else None
             if part:
                 incoming_stock[part.id] += Decimal(line.quantity)
                 po_part_ids.add(part.id)
-    print(f"✅ Incoming PO stock loaded in {time() - s1:.2f}s")
+                po_map[part.id].append(
+                    {
+                        "id": po.id,
+                        "reference": po.reference,
+                        "supplier": po.supplier.name if po.supplier else "",
+                        "target_date": str(po.target_date) if po.target_date else None,
+                        "received_date": str(po.received_date)
+                        if hasattr(po, "received_date") and po.received_date
+                        else None,
+                        "quantity": float(line.quantity),
+                    }
+                )
 
-    # Step 2: Load BuildLines and related parts
+    print(f"📦 Incoming PO stock processed in {time() - s1:.2f}s")
+
+    # ------------------------ STEP 2: Load Build Lines ------------------------
     s2 = time()
     builds = Build.objects.filter(status__in=active_build_statuses).order_by("target_date", "id")
+
     build_lines = []
     for build in builds:
-        lines = build.build_lines.all() if hasattr(build, 'build_lines') else build.lines.all()
-        for line in lines:
+        items = build.build_lines.all() if hasattr(build, "build_lines") else build.lines.all()
+        for line in items:
             build_lines.append((build, line))
-    print(f"✅ BuildLines with allocations loaded in {time() - s2:.2f}s")
 
-    # Step 3: Load parts only used in builds or POs
+    print(f"📋 Build lines loaded in {time() - s2:.2f}s")
+
+    # ------------------------ STEP 3: Load Parts ------------------------
     s3 = time()
     build_part_ids = {line.part.id for _, line in build_lines if line.part}
     all_part_ids = build_part_ids | po_part_ids
@@ -3137,111 +4527,263 @@ def purchase_order_build_impact(request):
     parts_map = {}
 
     for part in parts_qs:
-        try:
-            stock = Decimal(part.available_stock)  # access @property safely
-        except Exception:
-            stock = Decimal(0)
-        parts_map[part.id] = {
-            "part": part,
-            "name": part.name,
-            "stock": stock
-        }
+        stock = Decimal(getattr(part, "available_stock", 0) or 0)
+        parts_map[part.id] = {"part": part, "stock": stock}
 
     working_available = {pid: data["stock"] for pid, data in parts_map.items()}
     working_incoming = incoming_stock.copy()
-    print(f"✅ Parts loaded in {time() - s3:.2f}s")
 
-    # Step 4: Calculate impact per build
+    for pid in list(parts_map.keys()):
+        if pid not in working_incoming:
+            working_incoming[pid] = Decimal(0)
+        if pid not in working_available:
+            working_available[pid] = Decimal(0)
+
+    print(f"🧱 Parts loaded in {time() - s3:.2f}s")
+
+    # ------------------------ STEP 4: Build Impact Calculation ------------------------
     s4 = time()
     results = []
 
     for build in builds:
+        print("\n=====================================================")
+        print(f"🔨 ANALYZING BUILD: {build.reference}")
+        print("=====================================================")
+
         lines = [line for b, line in build_lines if b.id == build.id]
+
         can_fulfill = True
-        part_data = []
-        possible_counts = []
+        part_rows = []
+        max_possible_counts = []
 
         for item in lines:
             part = item.part
             if not part:
                 continue
 
-            part_id = part.id
-            required = item.quantity
-            allocated = item.allocated_quantity()
+            pid = part.id
+            required = Decimal(item.quantity)
+            allocated = Decimal(item.allocated_quantity())
             need = required - allocated
 
-            avail = min(working_available.get(part_id, Decimal(0)), need)
-            working_available[part_id] -= avail
-            remaining = need - avail
+            print("\n===================== PART CHECK =====================")
+            print(f"Build: {build.reference} | Part: {part.name} (ID {pid})")
 
-            po_stock = working_incoming.get(part_id, Decimal(0))
-            use_po = min(po_stock, remaining)
-            working_incoming[part_id] -= use_po
-            remaining -= use_po
+            used_stock = min(working_available.get(pid, 0), need)
+            working_available[pid] -= used_stock
 
-            total_used = avail + use_po
-            unit_required = required / build.quantity if build.quantity else required
-            possible = total_used // unit_required if unit_required > 0 else 0
-            possible_counts.append(int(possible))
+            remaining = need - used_stock
+            used_po = min(working_incoming.get(pid, 0), remaining)
+            working_incoming[pid] -= used_po
 
-            shortfall = remaining if remaining > 0 else Decimal(0)
-            if shortfall > 0:
+            main_shortfall = max(Decimal(0), need - (used_stock + used_po))
+
+            print(f"➡ Main shortfall BEFORE subs: {main_shortfall}")
+
+            # Find substitutes
+            bom_item = BomItem.objects.filter(part=build.part, sub_part=part).first()
+            bom_subs = bom_item.substitutes.all() if bom_item else []
+
+            sub_usage = {}
+            total_sub_used = Decimal(0)
+            remaining_shortfall = main_shortfall
+
+            if remaining_shortfall > 0 and bom_subs:
+                for s in bom_subs:
+                    s_part = s.part
+                    sid = s_part.id
+
+                    if sid not in working_available:
+                        working_available[sid] = Decimal(0)
+                    if sid not in working_incoming:
+                        working_incoming[sid] = Decimal(0)
+
+                    if sid not in sub_usage:
+                        sub_usage[sid] = {
+                            "sub_part_id": sid,
+                            "name": s_part.name,
+                            "description": getattr(s_part, "description", ""),
+                            "MPN": getattr(s_part, "MPN", ""),
+                            "required": float(required),
+                            "used_available_stock": 0.0,
+                            "available_stock_total": float(parts_map.get(sid, {}).get("stock", 0)),
+                            "used_incoming_stock": 0.0,
+                            "incoming_stock_total": float(incoming_stock.get(sid, 0)),
+                            "virtual_stock": 0.0,
+                            "shortfall": 0.0,
+                            "po_list": po_map.get(sid, []),
+                        }
+
+                    sub_stock = working_available[sid]
+                    use_stock = min(sub_stock, remaining_shortfall)
+                    if use_stock > 0:
+                        working_available[sid] -= use_stock
+                        remaining_shortfall -= use_stock
+                        total_sub_used += use_stock
+                        sub_usage[sid]["used_available_stock"] += float(use_stock)
+                        sub_usage[sid]["virtual_stock"] += float(use_stock)
+
+                    if remaining_shortfall > 0:
+                        sub_po_stock = working_incoming[sid]
+                        use_po = min(sub_po_stock, remaining_shortfall)
+                        if use_po > 0:
+                            working_incoming[sid] -= use_po
+                            remaining_shortfall -= use_po
+                            total_sub_used += use_po
+                            sub_usage[sid]["used_incoming_stock"] += float(use_po)
+                            sub_usage[sid]["virtual_stock"] += float(use_po)
+
+                    if remaining_shortfall <= 0:
+                        break
+
+            # Convert to list
+            sub_list = list(sub_usage.values())
+
+            # REAL final shortfall
+            final_shortfall = max(Decimal(0), main_shortfall - total_sub_used)
+
+            # update sub rows
+            for entry in sub_list:
+                entry["shortfall"] = float(final_shortfall)
+                entry["can_fulfill"] = (final_shortfall == 0)
+
+            # IMPORTANT FIXED BLOCK
+            reported_shortfall = float(final_shortfall)
+            part_can_fulfill = (final_shortfall == 0)
+
+            if not part_can_fulfill:
                 can_fulfill = False
 
-            part_data.append({
-                "part": {
-                    "id": part.id,
-                    "name": part.name,
-                    "IPN": part.IPN,
-                    "description": part.description,
-                },
-                "required": required,
-                "available_stock": avail,
-                "available_stock_total": parts_map[part_id]["stock"],
-                "incoming_stock": use_po,
-                "incoming_stock_total": incoming_stock.get(part_id, Decimal(0)),
-                "virtual_stock": total_used,
-                "shortfall": shortfall,
-                "can_fulfill": shortfall == 0,
-            })
+            virtual_stock = float(used_stock + used_po + total_sub_used)
 
-        max_possible = min(possible_counts) if possible_counts else 0
-        results.append({
-            "build": build.reference,
-            "build_id": build.id,  # Required for form field names
-            "can_fulfill": can_fulfill,
-            "max_build_possible": max_possible,
-            "parts": part_data,
-        })
+            unit_required = required / build.quantity if build.quantity else required
+            max_possible = int((Decimal(used_stock + used_po + total_sub_used)) // unit_required) if unit_required > 0 else 0
+            max_possible_counts.append(max_possible)
 
+            part_rows.append(
+                {
+                    "part": {
+                        "id": pid,
+                        "name": part.name,
+                        "IPN": getattr(part, "IPN", None),
+                        "description": getattr(part, "description", None),
+                        "MPN": getattr(part, "MPN", None),
+                    },
+                    "required": float(required),
+                    "used_available_stock": float(used_stock),
+                    "available_stock_total": float(parts_map.get(pid, {}).get("stock", 0)),
+                    "used_incoming_stock": float(used_po),
+                    "allocated": float(allocated),
 
-    print(f"✅ Build impact processed in {time() - s4:.2f}s")
-    print(f"✅ Total time: {time() - total_start:.2f}s")
+                    "incoming_stock_total": float(incoming_stock.get(pid, 0)),
+                    "virtual_stock": virtual_stock,
+                    "shortfall": reported_shortfall,
+                    "can_fulfill": part_can_fulfill,
+                    "final_shortfall": reported_shortfall,
+                    "po_list": po_map.get(pid, []),
+                    "substitutes_used": sub_list,
+                }
+            )
 
-    pending_pos = PurchaseOrder.objects.filter(status__in=[10, 20]).order_by("target_date")
-    print(f"✅ Pending POs loaded: {pending_pos.count()}")
-    # Compute everything
-    context_results = {
-        "results": results,
-        "pending_pos": list(pending_pos.values("id", "reference", "supplier__name", "target_date")),
-    }
-    # Set only results in cache (it's safe)
-    cache.set(cache_key, context_results, timeout=60)
+        # ---------------- EXPECTED COMPLETION DATE ----------------
+        missing_parts_with_po_date = []
+        missing_parts_with_po_no_date = []
+        missing_parts_with_no_po = []
 
-    # Combine for rendering
-    context = {
-        "results": results,
-        "pending_pos": pending_pos,
-    }
-    # Instead of render
-    return JsonResponse(context_results)
+        part_by_id = {row["part"]["id"]: row for row in part_rows}
+
+        for item in lines:
+            part = item.part
+            if not part:
+                continue
+
+            row = part_by_id.get(part.id)
+            if not row:
+                continue
+
+            final_shortfall = Decimal(str(row["final_shortfall"]))
+
+            if final_shortfall <= 0:
+                continue
+
+            po_entries = po_map.get(part.id, [])
+            if not po_entries:
+                missing_parts_with_no_po.append(part.id)
+                continue
+
+            dated = [p for p in po_entries if p.get("received_date")]
+
+            if dated:
+                dated.sort(key=lambda p: p["received_date"])
+                remaining_need = final_shortfall
+                for po in dated:
+                    remaining_need -= Decimal(str(po["quantity"]))
+                    if remaining_need <= 0:
+                        missing_parts_with_po_date.append(po["received_date"])
+                        break
+                if remaining_need > 0:
+                    missing_parts_with_no_po.append(part.id)
+            else:
+                missing_parts_with_po_no_date.append(part.id)
+
+        sub_po_dates = []
+        for p in part_rows:
+            for s in p["substitutes_used"]:
+                for po in s["po_list"]:
+                    if po.get("received_date"):
+                        sub_po_dates.append(po["received_date"])
+
+        if can_fulfill:
+            expected_completion = "READY"
+        elif missing_parts_with_no_po:
+            expected_completion = "NO_PO"
+        elif missing_parts_with_po_no_date:
+            if missing_parts_with_po_date or sub_po_dates:
+                expected_completion = "PARTIAL_PO_WAITING"
+            else:
+                expected_completion = "WAITING_PO_DATE"
+        elif missing_parts_with_po_date or sub_po_dates:
+            expected_completion = max(missing_parts_with_po_date + sub_po_dates)
+        else:
+            expected_completion = "UNKNOWN"
+
+        if can_fulfill:
+            max_build_possible = build.quantity
+        else:
+            max_build_possible = min(max_possible_counts) if max_possible_counts else 0
+
+        results.append(
+            {
+                "build": build.reference,
+                "build_id": build.id,
+                "description": build.title,
+                "can_fulfill": can_fulfill,
+                "max_build_possible": max_build_possible,
+                "expected_completion_date": expected_completion,
+                "parts": part_rows,
+            }
+        )
+
+    print(f"🚀 Build impact calculated in {time() - s4:.2f}s")
+    print(f"🔥 Total processing time: {time() - total_start:.2f}s")
+
+    pending_pos = list(
+        PurchaseOrder.objects.filter(status__in=active_po_statuses)
+        .order_by("target_date")
+        .values("id", "reference", "supplier__name", "target_date")
+    )
+
+    payload = {"results": results, "pending_pos": pending_pos}
+    cache.set(cache_key, payload, timeout=60)
+
+    print("💾 Result cached.")
+    return JsonResponse(payload)
+
 
 import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
-from decimal import Decimal
 from order.models import PurchaseOrder, PurchaseOrderLineItem
 from part.models import Part, SupplierPart
 from company.models import ManufacturerPart
@@ -3279,6 +4821,10 @@ def assign_shortfalls_to_po(request):
                 build_id, part_id = key.split("::")
                 shortfall_key = f"shortfall_{build_id}_{part_id}"
                 shortfall_qty = Decimal(str(data.get(shortfall_key, 0)).strip())
+                
+                # ✔️ CORRECT — we now know build_id and part_id
+                price_key = f"price_{build_id}_{part_id}"
+                purchase_price = Decimal(str(data.get(price_key, 0)).strip() or "0")
 
                 print(f"➡️ Processing key: {key} → {shortfall_qty}")
 
@@ -3312,14 +4858,18 @@ def assign_shortfalls_to_po(request):
                     part=supplier_part,
                     defaults={
                         "quantity": shortfall_qty,
-                        "purchase_price": Decimal("0.00"),
+                        "purchase_price": purchase_price,
                         "purchase_price_currency": po.currency,
-                        "reference": f"Shortfall from Build {build_id}",
                     }
                 )
 
                 if not created:
                     line_item.quantity += shortfall_qty
+
+                    # Update purchase price only if user provided one
+                    if purchase_price > 0:
+                        line_item.purchase_price = purchase_price
+
                     line_item.save()
 
                 print(f"✅ Assigned {shortfall_qty} of {supplier_part} to PO #{po.reference}")
@@ -3328,6 +4878,7 @@ def assign_shortfalls_to_po(request):
                     "build_id": build_id,
                     "part_id": part_id,
                     "qty": float(shortfall_qty),
+                    "price": float(purchase_price),
                 })
 
             except Exception as e:
@@ -3340,6 +4891,2292 @@ def assign_shortfalls_to_po(request):
     except Exception as e:
         print(f"❌ Fatal error: {e}")
         return JsonResponse({"success": False, "message": str(e)}, status=500)
+
+
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+from django.db import transaction
+from django.utils import timezone
+from order.models import SalesOrder, SalesOrderShipment, SalesOrderAllocation, SalesOrderScanHistory
+from stock.models import StockItem
+from django.db.models import Q
+from django.utils.dateparse import parse_date
+
+def record_scan(barcode, order, shipment, user, status, message, log):
+    SalesOrderScanHistory.objects.create(
+        barcode=barcode,
+        order=order,
+        shipment=shipment,
+        user=user,
+        status=status,
+        message=message,
+        log=log,
+    )
+
+@api_view(['POST']) 
+@permission_classes([IsAuthenticated])
+# def scan_and_ship_order(request, barcode):
+#     print("\n========== [SCAN & SHIP DEBUG START] ==========")
+#     print(f"📦 Scanned Barcode: {barcode}")
+#     user = request.user
+#     print(f"👤 Logged-in User: {user}")
+
+#     # 🔕 Disable invoice sync while we do bulk operations
+#     disable_invoice_sync()
+
+#     allocation_errors = []
+#     shipment_errors = []
+#     debug_log = []
+
+#     try:
+#         # === Step 0: Locate order ===
+#         try:
+#             order = SalesOrder.objects.get(reference=barcode)
+#             print(f"✅ Order Found: {order.reference}")
+#             print(f"   → Status: {order.get_status_display()}")
+#             print(f"   → Customer: {getattr(order.customer, 'name', 'N/A')}")
+#             print(f"   → Lines Count: {order.lines.count()}")
+#         except SalesOrder.DoesNotExist:
+#             print("❌ Order not found in database.")
+#             print("========== [SCAN & SHIP DEBUG END] ==========")
+#             record_scan(barcode, None, None, user, "error", f"Order {barcode} not found.", [])
+#             return Response({
+#                 "status": "error",
+#                 "message": f"Order {barcode} not found.",
+#                 "errors": ["Order not found in system."]
+#             }, status=status.HTTP_404_NOT_FOUND)
+
+#         # === Step 1: Skip if already shipped ===
+#         if order.status in [15, 20, 30]:
+#             print(f"⚠️ Order {order.reference} already shipped or completed. (status={order.status})")
+#             print("========== [SCAN & SHIP DEBUG END] ==========")
+#             record_scan(barcode, order, None, user, "warning", f"Order {order.reference} already shipped or completed.", [])
+#             return Response({
+#                 "status": "warning",
+#                 "message": f"Order {order.reference} already shipped or completed.",
+#                 "order_status": order.get_status_display()
+#             }, status=status.HTTP_400_BAD_REQUEST)
+
+#         print("\n🔒 Starting transaction...")
+#         # =======================
+#         #   TRANSACTION BLOCK
+#         # =======================
+#         with transaction.atomic():
+
+#             # === Step 2: Fetch lines ===
+#             lines = order.lines.all()
+#             print(f"🧾 Processing {lines.count()} line(s)")
+#             debug_log.append(f"Processing {lines.count()} order line(s)")
+
+#             # === Step 3: Find or create shipment ===
+#             shipment = SalesOrderShipment.objects.filter(
+#                 order=order,
+#                 shipment_date__isnull=True
+#             ).first()
+
+#             if shipment:
+#                 print(f"📦 Using existing open shipment: {shipment.reference}")
+#             else:
+#                 existing_count = SalesOrderShipment.objects.filter(order=order).count()
+#                 next_number = existing_count + 1
+
+#                 first_shipment = (
+#                     SalesOrderShipment.objects.filter(order=order)
+#                     .exclude(invoice_number__isnull=True)
+#                     .exclude(invoice_number__exact="")
+#                     .order_by("id")
+#                     .first()
+#                 )
+
+#                 first_invoice_number = getattr(first_shipment, "invoice_number", None)
+#                 first_company = getattr(first_shipment, "courier_company_id", None)
+
+#                 print(f"📦 Creating new Shipment: {next_number}")
+#                 shipment = SalesOrderShipment.objects.create(
+#                     order=order,
+#                     reference=str(next_number),
+#                     notes="Auto-created via scan_and_ship_order",
+#                     checked_by=user,
+#                     invoice_number=first_invoice_number,
+#                     courier_company_id=first_company,
+#                 )
+#                 print(f"✅ Shipment Created: {shipment.reference}")
+
+#             # === Step 4: Allocate stock ===
+#             for line in lines:
+#                 part = line.part
+#                 part_code = getattr(part, "IPN", None) or getattr(part, "name", "UnknownPart")
+
+#                 # 🔹 Already allocated qty (ANY shipment)
+#                 allocated_qty = (
+#                     SalesOrderAllocation.objects
+#                     .filter(line=line)
+#                     .aggregate(total=Sum('quantity'))
+#                     .get('total') or 0
+#                 )
+
+#                 # 🔹 Already allocated to THIS shipment
+#                 allocated_this_shipment = (
+#                     SalesOrderAllocation.objects
+#                     .filter(line=line, shipment=shipment)
+#                     .aggregate(total=Sum('quantity'))
+#                     .get('total') or 0
+#                 )
+
+#                 # 🔹 Correct remaining qty
+#                 required_qty = float(
+#                     line.quantity
+#                     - line.shipped
+#                     - allocated_qty
+#                 )
+
+#                 print(f"\n➡️ Line {line.pk}: {part_code}")
+#                 print(f"   Ordered: {line.quantity}")
+#                 print(f"   Shipped: {line.shipped}")
+#                 print(f"   Allocated (total): {allocated_qty}")
+#                 print(f"   Allocated (this shipment): {allocated_this_shipment}")
+#                 print(f"   Remaining to allocate: {required_qty}")
+
+#                 # ✅ Nothing left to allocate
+#                 if required_qty <= 0:
+#                     print("   ✅ Already fully allocated/shipped, skipping.")
+#                     continue
+
+#                 # ✅ Prevent duplicate allocation for same shipment
+#                 if allocated_this_shipment > 0:
+#                     print("   🔁 Allocation already exists for this shipment, skipping.")
+#                     continue
+
+#                 # 🔹 Find stock
+#                 available_stock = StockItem.objects.filter(
+#                     part=part,
+#                     quantity__gte=required_qty,
+#                     sales_order=None
+#                 ).first()
+
+#                 if not available_stock:
+#                     msg = f"Not enough stock available for {part_code}"
+#                     print(f"   ❌ {msg}")
+#                     allocation_errors.append(msg)
+#                     continue
+
+#                 alloc_kwargs = dict(
+#                     line=line,
+#                     item=available_stock,
+#                     quantity=required_qty,
+#                     shipment=shipment
+#                 )
+
+#                 alloc_fields = [f.name for f in SalesOrderAllocation._meta.get_fields()]
+#                 if "user" in alloc_fields:
+#                     alloc_kwargs["user"] = user
+#                 elif "created_by" in alloc_fields:
+#                     alloc_kwargs["created_by"] = user
+
+#                 allocation = SalesOrderAllocation.objects.create(**alloc_kwargs)
+
+#                 print(f"   ✅ Allocation created (ID={allocation.pk})")
+#                 debug_log.append(f"Allocated {required_qty}x {part_code}")
+
+#             # If ANY allocation failed → rollback transaction
+#             if allocation_errors:
+#                 print("⚠️ Allocation Errors Detected, rolling back...")
+#                 record_scan(barcode, order, shipment, user, "partial_error", "Allocation failed.", debug_log)
+#                 return Response({
+#                     "status": "partial_error",
+#                     "message": "Allocation failed for one or more items.",
+#                     "errors": allocation_errors,
+#                     "log": debug_log
+#                 }, status=status.HTTP_207_MULTI_STATUS)
+
+#             # We do NOT call complete_shipment() here anymore.
+#             # Just ensure shipment + allocations are saved by committing this transaction.
+
+#         # ===========================
+#         #   AFTER TRANSACTION COMMIT
+#         # ===========================
+#         print("\n✅ Allocation transaction committed.")
+#         print(f"📦 Completing shipment {shipment.reference} OUTSIDE transaction...")
+
+#         try:
+
+#             # === Step 4.5: Issue the order if not already issued ===
+#             if not order.issue_date:
+#                 print("📄 Issuing order since it hasn't been issued yet...")
+#                 if hasattr(order, "issue_order"):
+#                     try:
+#                         order.issue_order()
+#                         order.refresh_from_db()
+#                         print(f"✅ Order issued on {order.issue_date}")
+#                         debug_log.append(f"Order issued on {order.issue_date}")
+#                     except Exception as e:
+#                         print(f"❌ Failed to issue order: {str(e)}")
+#                         debug_log.append(f"Issue order error: {str(e)}")
+
+#             if hasattr(shipment, "complete_shipment"):
+#                 shipment.complete_shipment(user)
+#                 shipment.refresh_from_db()
+#                 order.refresh_from_db()
+
+#                 print(f"✅ Shipment {shipment.reference} completed.")
+#                 print(f"   → shipment_date: {shipment.shipment_date}")
+#                 debug_log.append(f"Shipment {shipment.reference} completed with date {shipment.shipment_date}")
+
+#                 # === Step 5.1 Email (non-blocking) ===
+#                 try:
+#                     import threading
+
+#                     print("📧 Preparing shipment email payload...")
+
+#                     part_details = [{
+#                         "quantity": float(line.quantity),
+#                         "sale_price": float(
+#                             getattr(line.sale_price, "amount", line.sale_price or 0)
+#                         ),
+#                         "part_detail": {
+#                             "name": line.part.name or getattr(line.part, "IPN", None) or "UnknownPart",
+#                             "description": getattr(line.part, "description", ""),
+#                             "image": getattr(line.part, "get_image_url", lambda: "")()
+#                                 if hasattr(line.part, "get_image_url") else ""
+#                         }
+#                     } for line in order.lines.all()]
+
+#                     email_payload = {
+#                         "name": getattr(order.customer, "name", None)
+#                                 or getattr(order.customer, "individual_name", "Customer"),
+#                         "email": getattr(order.customer, "email", None),
+#                         "tracking_number": shipment.tracking_number,
+#                         "order_id": getattr(order, "wordpress_order_id", None) or order.id,
+#                         "courier_company_detail": {
+#                                     "name": getattr(shipment.courier_company, "company_name", None),
+#                                     "website": getattr(shipment.courier_company, "website", None),
+#                                     "tracking_link": getattr(shipment.courier_company, "tracking_link", None),
+                                    
+#                                 },
+#                         "invoice_id": getattr(shipment, "invoice_number", None),
+#                         "attach_invoice": True,
+#                         "invoice_number": getattr(shipment, "invoice_number", None),
+#                         "part_details": part_details,
+#                     }
+
+#                     # async_send_shipment_email must be defined somewhere
+#                     threading.Thread(
+#                         target=async_send_shipment_email,
+#                         args=(email_payload,)
+#                     ).start()
+
+#                     print("🚀 Email task started in background")
+
+#                 except Exception as e:
+#                     print(f"❌ Error sending shipment email: {e}")
+#                     debug_log.append(f"Email error: {e}")
+
+#             else:
+#                 print("⚠️ complete_shipment() not found — leaving shipment open.")
+#                 shipment_errors.append("complete_shipment() method not found")
+
+#         except Exception as e:
+#             msg = f"Shipment completion failed: {str(e)}"
+#             print(f"❌ {msg}")
+#             shipment_errors.append(msg)
+
+#         # === Step 6: If shipment errors ===
+#         if shipment_errors:
+#             record_scan(barcode, order, shipment, user, "partial_error", "Shipment errors.", debug_log)
+#             return Response({
+#                 "status": "partial_error",
+#                 "message": "Shipment completed with some errors.",
+#                 "errors": shipment_errors,
+#                 "log": debug_log
+#             }, status=status.HTTP_207_MULTI_STATUS)
+
+#         # === Step 7: Update Order Status ===
+#         if order.status < 15:
+#             order.status = 15
+#             order.save()
+#             print("🔄 Order marked as In Progress")
+
+#         # === Final Response ===
+#         print("\n✅ All steps executed successfully.")
+#         print("========== [SCAN & SHIP DEBUG END] ==========")
+
+#         record_scan(barcode, order, shipment, user, "success", f"Order {order.reference} shipped successfully.", debug_log)
+
+#         return Response({
+#             "status": "success",
+#             "message": f"Order {order.reference} allocated and shipped successfully.",
+#             "data": {
+#                 "order_reference": order.reference,
+#                 "order_status": order.get_status_display(),
+#                 "shipment_reference": getattr(shipment, "reference", None),
+#                 "lines": order.lines.count()
+#             },
+#             "log": debug_log
+#         }, status=status.HTTP_200_OK)
+
+#     finally:
+#         # ✅ Always re-enable invoice sync, even if something fails
+#         try:
+#             enable_invoice_sync()
+#             print("🔔 Invoice sync re-enabled")
+#         except Exception as e:
+#             print(f"⚠️ Failed to re-enable invoice sync: {e}")
+
+def scan_and_ship_order(request, barcode):
+    print("\n========== [SCAN & SHIP DEBUG START] ==========")
+    print(f"📦 Scanned Barcode: {barcode}")
+    user = request.user
+    print(f"👤 Logged-in User: {user}")
+
+    # 🔕 Disable invoice sync while we do bulk operations
+    disable_invoice_sync()
+
+    allocation_errors = []
+    shipment_errors = []
+    debug_log = []
+
+    try:
+        # === Step 0: Locate order ===
+        try:
+            order = SalesOrder.objects.get(reference=barcode)
+            print(f"✅ Order Found: {order.reference}")
+            print(f"   → Status: {order.get_status_display()}")
+            print(f"   → Customer: {getattr(order.customer, 'name', 'N/A')}")
+            print(f"   → Lines Count: {order.lines.count()}")
+        except SalesOrder.DoesNotExist:
+            print("❌ Order not found in database.")
+            print("========== [SCAN & SHIP DEBUG END] ==========")
+            record_scan(barcode, None, None, user, "error", f"Order {barcode} not found.", [])
+            return Response({
+                "status": "error",
+                "message": f"Order {barcode} not found.",
+                "errors": ["Order not found in system."]
+            }, status=status.HTTP_404_NOT_FOUND)
+
+        if order.status in [15, 20, 30]:
+            print(f"⚠️ Order {order.reference} already shipped or completed. (status={order.status})")
+            print("========== [SCAN & SHIP DEBUG END] ==========")
+            record_scan(barcode, order, None, user, "warning", f"Order {order.reference} already shipped or completed.", [])
+            return Response({
+                "status": "warning",
+                "message": f"Order {order.reference} already shipped or completed.",
+                "order_status": order.get_status_display()
+            }, status=status.HTTP_400_BAD_REQUEST)
+            
+        # === NEW Step 1.5: Issue order BEFORE allocation ===
+        if order.can_issue:
+            print("📄 Issuing order...")
+            order.issue_order()
+            order.refresh_from_db()
+            debug_log.append(f"Order issued on {order.issue_date}")
+
+        # === Step 1: Skip if already shipped ===
+
+        print("\n🔒 Starting transaction...")
+        # =======================
+        #   TRANSACTION BLOCK
+        # =======================
+        with transaction.atomic():
+
+            # === Step 2: Fetch lines ===
+            lines = order.lines.all()
+            print(f"🧾 Processing {lines.count()} line(s)")
+            debug_log.append(f"Processing {lines.count()} order line(s)")
+
+            # === Step 3: Find or create shipment ===
+            shipment = SalesOrderShipment.objects.filter(
+                order=order,
+                shipment_date__isnull=True
+            ).first()
+
+            if shipment:
+                print(f"📦 Using existing open shipment: {shipment.reference}")
+            else:
+                existing_count = SalesOrderShipment.objects.filter(order=order).count()
+                next_number = existing_count + 1
+
+                first_shipment = (
+                    SalesOrderShipment.objects.filter(order=order)
+                    .exclude(invoice_number__isnull=True)
+                    .exclude(invoice_number__exact="")
+                    .order_by("id")
+                    .first()
+                )
+
+                first_invoice_number = getattr(first_shipment, "invoice_number", None)
+                first_company = getattr(first_shipment, "courier_company_id", None)
+
+                print(f"📦 Creating new Shipment: {next_number}")
+                shipment = SalesOrderShipment.objects.create(
+                    order=order,
+                    reference=str(next_number),
+                    notes="Auto-created via scan_and_ship_order",
+                    checked_by=user,
+                    invoice_number=first_invoice_number,
+                    courier_company_id=first_company,
+                )
+                print(f"✅ Shipment Created: {shipment.reference}")
+
+            # === Step 4: Allocate stock ===
+            for line in lines:
+                part = line.part
+                part_code = getattr(part, "IPN", None) or getattr(part, "name", "UnknownPart")
+
+                required_qty = float(line.quantity - line.allocated_quantity())
+                
+                print(f"\n➡️ Line {line.pk}: {part_code}")
+                print(f"   Ordered: {line.quantity}")
+                print(f"   Shipped: {line.shipped}")
+                print(f"   Remaining to allocate: {required_qty}")
+
+                # ✅ Nothing left to allocate
+                if required_qty <= 0:
+                    print("   ✅ Already fully allocated/shipped, skipping.")
+                    continue
+
+                remaining_qty = required_qty
+
+                stock_items = (
+                    StockItem.objects
+                    .filter(StockItem.IN_STOCK_FILTER, part=part)
+                    .order_by('expiry_date', 'pk')
+                )
+
+                for item in stock_items:
+                    if remaining_qty <= 0:
+                        break
+
+                    available_qty = float(item.unallocated_quantity())
+
+                    if available_qty <= 0:
+                        continue
+
+                    alloc_qty = min(available_qty, remaining_qty)
+
+                    SalesOrderAllocation.objects.create(
+                        line=line,
+                        item=item,
+                        quantity=alloc_qty,
+                        shipment=shipment
+                    )
+
+                    remaining_qty -= alloc_qty
+                    debug_log.append(f"Allocated {alloc_qty}x {part_code}")
+
+                if remaining_qty > 0:
+                    msg = f"Not enough stock available for {part_code}"
+                    allocation_errors.append(msg)
+
+            # If ANY allocation failed → rollback transaction
+            if allocation_errors:
+                print("⚠️ Allocation Errors Detected, rolling back...")
+                record_scan(barcode, order, shipment, user, "partial_error", "Allocation failed.", debug_log)
+                return Response({
+                    "status": "partial_error",
+                    "message": "Allocation failed for one or more items.",
+                    "errors": allocation_errors,
+                    "log": debug_log
+                }, status=status.HTTP_207_MULTI_STATUS)
+
+            # We do NOT call complete_shipment() here anymore.
+            # Just ensure shipment + allocations are saved by committing this transaction.
+
+        # ===========================
+        #   AFTER TRANSACTION COMMIT
+        # ===========================
+        print("\n✅ Allocation transaction committed.")
+        print(f"📦 Completing shipment {shipment.reference} OUTSIDE transaction...")
+
+        try:
+
+            # === Step 4.5: Issue the order if not already issued ===
+
+            if hasattr(shipment, "complete_shipment"):
+
+                if shipment.allocations.count() == 0:
+                    shipment_errors.append("No allocations found for shipment")
+                    raise Exception("Shipment has no allocations")
+
+                shipment.complete_shipment(user)
+
+                shipment.refresh_from_db()
+                order.refresh_from_db()
+
+                print(f"✅ Shipment {shipment.reference} completed.")
+                print(f"   → shipment_date: {shipment.shipment_date}")
+                debug_log.append(f"Shipment {shipment.reference} completed with date {shipment.shipment_date}")
+
+                # # === Step 5.1 Email (non-blocking) ===
+                try:
+                    import threading
+
+                    print("📧 Preparing shipment email payload...")
+
+                    part_details = [{
+                        "quantity": float(line.quantity),
+                        "sale_price": float(
+                            getattr(line.sale_price, "amount", line.sale_price or 0)
+                        ),
+                        "part_detail": {
+                            "name": line.part.name or getattr(line.part, "IPN", None) or "UnknownPart",
+                            "description": getattr(line.part, "description", ""),
+                            "image": getattr(line.part, "get_image_url", lambda: "")()
+                                if hasattr(line.part, "get_image_url") else ""
+                        }
+                    } for line in order.lines.all()]
+
+                    email_payload = {
+                        "name": getattr(order.customer, "name", None)
+                                or getattr(order.customer, "individual_name", "Customer"),
+                        "email": getattr(order.customer, "email", None),
+                        "tracking_number": shipment.tracking_number,
+                        "order_id": getattr(order, "wordpress_order_id", None) or order.id,
+                        "courier_company_detail": {
+                                    "name": getattr(shipment.courier_company, "company_name", None),
+                                    "website": getattr(shipment.courier_company, "website", None),
+                                    "tracking_link": getattr(shipment.courier_company, "tracking_link", None),
+                                    
+                                },
+                        "invoice_id": getattr(shipment, "invoice_number", None),
+                        "attach_invoice": True,
+                        "invoice_number": getattr(shipment, "invoice_number", None),
+                        "part_details": part_details,
+                    }
+
+                    # async_send_shipment_email must be defined somewhere
+                    threading.Thread(
+                        target=async_send_shipment_email,
+                        args=(email_payload,)
+                    ).start()
+
+                    print("🚀 Email task started in background")
+
+                except Exception as e:
+                    print(f"❌ Error sending shipment email: {e}")
+                    debug_log.append(f"Email error: {e}")
+
+            else:
+                print("⚠️ complete_shipment() not found — leaving shipment open.")
+                shipment_errors.append("complete_shipment() method not found")
+
+        except Exception as e:
+            msg = f"Shipment completion failed: {str(e)}"
+            print(f"❌ {msg}")
+            shipment_errors.append(msg)
+
+        # === Step 6: If shipment errors ===
+        if shipment_errors:
+            record_scan(barcode, order, shipment, user, "partial_error", "Shipment errors.", debug_log)
+            return Response({
+                "status": "partial_error",
+                "message": "Shipment completed with some errors.",
+                "errors": shipment_errors,
+                "log": debug_log
+            }, status=status.HTTP_207_MULTI_STATUS)
+
+        # === Final Response ===
+        print("\n✅ All steps executed successfully.")
+        print("========== [SCAN & SHIP DEBUG END] ==========")
+
+        record_scan(barcode, order, shipment, user, "success", f"Order {order.reference} shipped successfully.", debug_log)
+
+        return Response({
+            "status": "success",
+            "message": f"Order {order.reference} allocated and shipped successfully.",
+            "data": {
+                "order_reference": order.reference,
+                "order_status": order.get_status_display(),
+                "shipment_reference": getattr(shipment, "reference", None),
+                "lines": order.lines.count()
+            },
+            "log": debug_log
+        }, status=status.HTTP_200_OK)
+
+    finally:
+        # ✅ Always re-enable invoice sync, even if something fails
+        try:
+            enable_invoice_sync()
+            print("🔔 Invoice sync re-enabled")
+        except Exception as e:
+            print(f"⚠️ Failed to re-enable invoice sync: {e}")
+
+
+import threading, json
+from django.test import RequestFactory
+
+
+def async_send_shipment_email(payload):
+    try:
+        print("📧 Starting async email send...")
+
+        factory = RequestFactory()
+        req = factory.post(
+            "/api/order/so/send-shipment-email/",
+            data=json.dumps(payload),
+            content_type="application/json"
+        )
+
+        send_shipment_email(req)
+        print("📩 Shipment email sent successfully (async)")
+    except Exception as e:
+        print("❌ Async email error:", e) 
+
+from django.core.paginator import Paginator
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def scan_history_list(request):
+    print("\n========== [SCAN HISTORY API DEBUG START] ==========")
+    print(f"👤 User: {request.user}")
+    print(f"📡 Query Params: {request.query_params}")
+
+    history = SalesOrderScanHistory.objects.all().select_related(
+        'order', 'shipment', 'user'
+    )
+
+    search_query = request.query_params.get('search')
+    status_filter = request.query_params.get('status')
+    created_after = request.query_params.get('created_after')
+    created_before = request.query_params.get('created_before')
+
+    if search_query:
+        history = history.filter(
+            Q(barcode__icontains=search_query) |
+            Q(order__reference__icontains=search_query)
+        )
+
+    if status_filter:
+        history = history.filter(status=status_filter)
+
+    if created_after:
+        d = parse_date(created_after)
+        if d:
+            history = history.filter(created_at__date__gte=d)
+
+    if created_before:
+        d = parse_date(created_before)
+        if d:
+            history = history.filter(created_at__date__lte=d)
+
+    # --- ORDERING ---
+    ordering = request.query_params.get('ordering')
+
+    allowed_fields = [
+        "barcode",
+        "order_reference",
+        "status",
+        "created_at"
+    ]
+
+    if ordering:
+        field = ordering.lstrip('-')
+
+        if field in allowed_fields:
+            ordering_map = {
+                "order_reference": "order__reference",
+                "created_at": "created_at",
+                "barcode": "barcode",
+                "status": "status",
+            }
+
+            mapped = ordering_map.get(field, field)
+
+            if ordering.startswith('-'):
+                mapped = '-' + mapped
+
+            print(f"🔽 Applying ordering: {mapped}")
+            history = history.order_by(mapped)
+    else:
+        # default sort
+        history = history.order_by("-created_at")
+
+    # --- PAGINATION ---
+    try:
+        limit = int(request.query_params.get('limit', 25))
+        offset = int(request.query_params.get('offset', 0))
+    except ValueError:
+        limit = 25
+        offset = 0
+
+    total_count = history.count()
+    paginated = history[offset: offset + limit]
+
+    print(f"📊 Total records matching filters: {total_count}")
+    print(f"📦 Returning {paginated.count()} records for this page")
+    print("========== [SCAN HISTORY API DEBUG END] ==========\n")
+
+    results = [
+        {
+            "id": h.id,
+            "barcode": h.barcode,
+            "order_reference": getattr(h.order, "reference", None),
+            "shipment_reference": getattr(h.shipment, "reference", None),
+            "status": h.status,
+            "message": h.message,
+            "user": getattr(h.user, "username", None),
+            "created_at": h.created_at,
+        }
+        for h in paginated
+    ]
+
+    return Response({
+        "count": total_count,
+        "results": results
+    })
+
+
+# class SalesOrderGenerateDTDC(APIView):
+#     """
+#     Generate DTDC consignment AWB numbers for one or multiple Sales Orders.
+#     Creates NEW shipment records for each AWB generation, maintaining shipment history.
+#     """
+
+#     permission_classes = [IsAuthenticated]
+
+#     def post(self, request, *args, **kwargs):
+#         import json, traceback
+#         from django.http import JsonResponse
+
+#         order_ids = request.data.get("order_ids", [])
+#         print("📦 Received order_ids:", order_ids)
+
+#         if not order_ids:
+#             return Response({"success": False, "error": "No order IDs provided"}, status=400)
+
+#         created_shipments, errors = [], []
+
+#         for order_id in order_ids:
+#             try:
+#                 print(f"\n🔹 Processing Sales Order ID: {order_id}")
+#                 order = models.SalesOrder.objects.get(pk=order_id)
+#                 print(f"   ➤ Order Reference: {order.reference}")
+                
+#                 # ---------------- Check Active Shipment Status ----------------
+#                 # Get the most recent active shipment (not delivered/cancelled)
+#                 existing_shipments = models.SalesOrderShipment.objects.filter(
+#                     order=order
+#                 ).order_by('-id')  # Get most recent first (by ID)
+
+#                 active_shipment = None
+#                 for shipment in existing_shipments:
+#                     if not shipment.tracking_number:
+#                         continue  # ⛔ skip shipments without AWB
+
+#                     # tracking_response = self.get_shipment_tracking(shipment.tracking_number)
+
+#                     # print(f"   🚚 Checking tracking: {shipment.tracking_number} - Status: {tracking_response.get('status')}")
+                    
+#                     # # Check if shipment is still active (not in final state)
+#                     # if tracking_response.get('status') in ['pickup_scheduled', 'in_transit', 'out_for_delivery', 'not_delivered']:
+#                     #     active_shipment = shipment
+#                     #     break
+#                     active_shipment = existing_shipments.filter(
+#                     tracking_number__isnull=False
+#                 ).exclude(tracking_number="").first()
+
+
+#                 if active_shipment:
+#                     print(f"⚠️ Active shipment exists for Order {order.reference} — Status: {tracking_response.get('status')}")
+#                     print(f"   Cannot create new AWB while shipment is in progress.")
+#                     created_shipments.append({
+#                         "order_id": order.id,
+#                         "reference": order.reference,
+#                         "tracking_number": active_shipment.tracking_number,
+#                         "courier": active_shipment.courier_company.company_name
+                       
+#                     })
+#                     continue  # Skip to the next order
+#                 else:
+#                     print(f"   ✅ No active shipment found. Creating NEW shipment line.")
+                    
+#                 # ---------- Customer & Address Selection ----------
+#                 cust = getattr(order, "customer", None)
+#                 is_obj = hasattr(cust, "primary_address")
+
+#                 addr = None
+
+#                 # 1️⃣ Sales Order specified address (preferred)
+#                 if getattr(order, "address", None):
+#                     addr = order.address
+#                     print("📍 Using Sales Order assigned address")
+
+#                 # 2️⃣ Fallback to shipping_address field (legacy)
+#                 elif getattr(order, "shipping_address", None):
+#                     addr = order.shipping_address
+#                     print("📍 Using Sales Order.shipping_address")
+
+#                 # 3️⃣ Customer primary address fallback
+#                 elif is_obj and getattr(cust, "primary_address", None):
+#                     addr = cust.primary_address
+#                     print("📍 Using Customer primary address")
+
+#                 # 4️⃣ No address found
+#                 else:
+#                     print("⚠️ No usable address found for this order")
+#                     errors.append({
+#                         "order_id": order.id,
+#                         "reference": order.reference,
+#                         "error": "No valid address available for DTDC booking"
+#                     })
+#                     continue
+
+#                 individual_name = getattr(cust, "individual_name", "") or ""
+#                 company_name = getattr(cust, "name", "") or ""
+
+#                 if individual_name and company_name:
+#                     full_name = f"{individual_name} ({company_name})"
+#                 elif individual_name:
+#                     full_name = individual_name
+#                 elif company_name:
+#                     full_name = company_name
+#                 else:
+#                     full_name = str(cust) or "Unknown Customer"
+
+#                 print(f"   👤 Full Recipient Name: {full_name}")
+
+#                 # ---------------- Address Logic (like label) ----------------
+#                 addr_lines = [full_name, addr.line1, addr.line2 or "", f"{addr.postal_code} {addr.postal_city}".strip(), addr.country]
+
+#                 print(f"   🏠 Address lines: {addr_lines}")
+
+#                 # ---------------- Contact Info ----------------
+#                 def first_nonempty(*vals):
+#                     return next((v for v in vals if v), "")
+
+#                 contact = getattr(order, "contact", None)
+#                 phone_raw = first_nonempty(
+#                     getattr(contact, "phone", None) if contact else None,
+#                     getattr(cust, "phone", None),
+#                     getattr(addr, "phone", None),
+#                 )
+#                 email_raw = first_nonempty(
+#                     getattr(contact, "email", None) if contact else None,
+#                     getattr(cust, "email", None),
+#                     getattr(addr, "email", None),
+#                 )
+
+#                 phone = phone_raw.strip() if phone_raw else "9999999999"
+#                 email = email_raw.strip().lower() if email_raw else ""
+
+#                 print(f"   📞 Phone: {phone}")
+#                 print(f"   📧 Email: {email}")
+
+#                 # ---------------- Declared Value ----------------
+#                 declared_value = order.total_price.amount if hasattr(order.total_price, "amount") else order.total_price
+#                 declared_value = float(declared_value or 0)
+#                 print(f"   💰 Declared Value: {declared_value}")
+
+#                 # ---------------- Prepare Line Items ----------------
+#                 pieces_details = []
+#                 total_weight = 0.0
+
+#                 for line_item in order.lines.all():
+#                     piece_weight = 0.5
+#                     total_weight += piece_weight
+
+#                     line_price = line_item.total_line_price
+#                     price_value = 0.0
+
+#                     if line_price is None:
+#                         print(f"⚠️ Line price is None → Order {order.reference}, Line {line_item.id}")
+
+#                     elif hasattr(line_price, "amount") and line_price.amount is not None:
+#                         price_value = float(line_price.amount)
+
+#                     else:
+#                         try:
+#                             price_value = float(
+#                                 str(line_price)
+#                                 .replace("₹", "")
+#                                 .replace(",", "")
+#                                 .strip()
+#                             )
+#                         except (ValueError, TypeError):
+#                             print(f"⚠️ Invalid price '{line_price}' → Order {order.reference}, Line {line_item.id}")
+
+#                     if price_value <= 0:
+#                         print(f"⚠️ Skipping zero-value piece → Order {order.reference}, Line {line_item.id}")
+#                         continue
+
+#                     pieces_details.append({
+#                         "description": line_item.part.description if line_item.part else "Sales Order Item",
+#                         "declared_value": str(price_value),
+#                         "weight": piece_weight,
+#                         "height": 5,
+#                         "length": 10,
+#                         "width": 15
+#                     })
+
+                    
+#                 print(f"   📦 Total Pieces: {len(pieces_details)}")
+
+#                 # ---------------- Build Payload ----------------
+#                 payload = {
+#                     "consignments": [
+#                         {
+#                             "customer_code": "AO4896",
+#                             "service_type_id": "B2C PRIORITY",
+#                             "load_type": "NON-DOCUMENT",
+#                             "description": order.description or "Sales Order Dispatch",
+#                             "consignment_type": "FORWARD",
+#                             "commodity_id": "General Goods",
+#                             "customer_reference_number": str(order.reference),
+#                             "declared_value": declared_value,
+#                             "dimension_unit": "cm",
+#                             "length": 10,
+#                             "width": 15,
+#                             "height": 5,
+#                             "weight_unit": "kg",
+#                             "weight": total_weight,
+#                             "num_pieces": str(len(pieces_details)),
+#                             "origin_details": {
+#                                 "name": "Vicharak Warehouse",
+#                                 "phone": "+919773432774",
+#                                 "address_line_1": "OFFICE NO. T-18, THIRD FLOOR, SHREE NILKANTH BUSINESS HUB, SINGANPORE, CAUSEWAY ROAD",
+#                                 "pincode": 395004,
+#                                 "city": "Surat",
+#                                 "state": "Gujarat"
+#                             },
+#                             "destination_details": {
+#                                 "name": full_name,
+#                                 "phone": phone_raw,
+#                                 "address_line_1": addr.line1,
+#                                 "address_line_2": addr.line2 or "",
+#                                 "pincode": addr.postal_code,
+#                                 "city": addr.postal_city,
+#                                 "state": addr.province,
+#                             },
+#                             "pieces_detail": pieces_details,
+#                         }
+#                     ]
+#                 }
+
+#                 print("📤 Sending payload to DTDC API:")
+#                 print(json.dumps(payload, indent=2))
+
+#                 # Sending to the API
+#                 headers = {"Content-Type": "application/json", "api-key": "ff80cd3ece4fb2c2908530f75eb091"}
+#                 response = requests.post("https://dtdcapi.shipsy.io/api/customer/integration/consignment/softdata", headers=headers, data=json.dumps(payload), timeout=30)
+
+#                 print(f"📨 DTDC API Response Status: {response.status_code}")
+#                 print(f"📨 DTDC API Response Body: {response.text}")
+
+#                 if response.status_code != 200:
+#                     errors.append({
+#                         "order_id": order_id,
+#                         "error": f"DTDC API Error: {response.status_code} {response.text}"
+#                     })
+#                     continue
+
+#                 res_data = response.json()
+#                 entry = res_data.get("data", [{}])[0]
+#                 if not entry.get("success", False):
+#                     errors.append({
+#                         "order_id": order.id,
+#                         "reference": order.reference,
+#                         "error": entry.get("message", "Unknown DTDC error")
+#                     })
+#                     continue
+#                 awb_number = entry.get("reference_number") 
+#                 print(f"   🚚 Received AWB Number: {awb_number}")
+
+#                 # 🔍 Find existing shipment without tracking number
+#                 from django.db.models import Q
+
+#                 pending_shipment = models.SalesOrderShipment.objects.filter(
+#                     order=order
+#                 ).filter(
+#                     Q(tracking_number__isnull=True) | Q(tracking_number="")
+#                 ).order_by('id').first()
+
+
+
+#                 # ---------------- Create NEW Shipment Record ----------------
+#                 # Get or create courier company
+#                 courier, _ = models.CourierCompany.objects.get_or_create(
+#                     company_name="DTDC", 
+#                     defaults={
+#                         "website": "https://www.dtdc.in", 
+#                         "tracking_link": "https://www.dtdc.com/in/"
+#                     }
+#                 )
+
+#                 # Generate a unique reference for this shipment
+#                 from django.utils import timezone
+
+#                 if pending_shipment:
+#                     # ✅ UPDATE existing shipment (FIRST ROW)
+#                     print(f"✏️ Updating existing shipment ID {pending_shipment.id}")
+
+#                     pending_shipment.tracking_number = awb_number
+#                     pending_shipment.courier_company = courier
+                  
+#                     pending_shipment.save()
+
+#                     created_shipments.append({
+#                         "order_id": order.id,
+#                         "reference": order.reference,
+#                         "tracking_number": awb_number,
+#                         "courier": courier.company_name,
+#                         "shipment_id": pending_shipment.id,
+#                         "updated": True
+#                     })
+
+#                 else:
+#                     # ➕ No empty shipment → create new row (fallback)
+#                     shipment_count = models.SalesOrderShipment.objects.filter(order=order).count()
+#                     unique_reference = f"{order.reference}-{shipment_count + 1}"
+
+#                     latest_old_shipment = existing_shipments.first()
+#                     invoice_number = latest_old_shipment.invoice_number if latest_old_shipment else None
+
+#                     new_shipment = models.SalesOrderShipment.objects.create(
+#                         order=order,
+#                         reference=unique_reference,
+#                         tracking_number=awb_number,
+#                         courier_company=courier,
+                     
+#                         invoice_number=invoice_number,
+#                     )
+
+#                     created_shipments.append({
+#                         "order_id": order.id,
+#                         "reference": order.reference,
+#                         "tracking_number": awb_number,
+#                         "courier": courier.company_name,
+#                         "shipment_id": new_shipment.id,
+#                         "created": True
+#                     })
+
+
+
+#                 print(f"✅ Shipment processed → Order: {order.reference}, AWB: {awb_number}")
+
+
+#                 # created_shipments.append({
+#                 #     "order_id": order.id,
+#                 #     "reference": order.reference,
+#                 #     "tracking_number": new_shipment.tracking_number,
+#                 #     "courier": courier.company_name,
+#                 #     "shipment_id": new_shipment.id
+                   
+#                 # })
+
+#             except Exception as e:
+#                 tb = traceback.format_exc()
+#                 print(f"💥 Error processing order {order_id}: {e}\n{tb}")
+#                 errors.append({
+#                     "order_id": order_id,
+#                     "reference": order.reference,   # <<< add this
+#                     "error": str(e)
+#                 })
+
+#         # ---------------- Summary + Response ----------------
+#         print("\n✅ Summary:")
+#         print(f"   Successful Shipments: {len(created_shipments)}")
+#         print(f"   Errors: {len(errors)}")
+
+#         return Response({
+#             "success": len(created_shipments) > 0,
+#             "created_shipments": created_shipments,
+#             "errors": errors
+#         })
+
+#     def get_shipment_tracking(self, tracking_number):
+#         """Helper function to fetch shipment tracking details from the API."""
+#         url = f"https://dtdcapi.shipsy.io/api/customer/integration/consignment/track?reference_number={tracking_number}"
+#         headers = {"api-key": "ff80cd3ece4fb2c2908530f75eb091"}
+
+#         try:
+#             response = requests.get(url, headers=headers, timeout=10)
+#             if response.status_code == 200:
+#                 return response.json()
+#             else:
+#                 return {"status": "error", "message": "Failed to fetch tracking info"}
+#         except Exception as e:
+#             print(f"⚠️ Error fetching tracking: {e}")
+#             return {"status": "error", "message": str(e)}
+import re
+
+def get_valid_destination_name(order):
+    """
+    DTDC requires destination name with min length = 3.
+    This function guarantees a valid name or raises ValueError.
+    """
+
+    cust = getattr(order, "customer", None)
+
+    candidates = []
+
+    if cust:
+        candidates.extend([
+            getattr(cust, "individual_name", None),
+            getattr(cust, "name", None),
+        ])
+
+    # Also try contact name if available
+    contact = getattr(order, "contact", None)
+    if contact:
+        candidates.append(getattr(contact, "name", None))
+
+    # Final fallback
+    candidates.append(f"Customer {order.reference}")
+
+    for name in candidates:
+        if not name:
+            continue
+
+        # Clean name: remove brackets, extra spaces, symbols
+        clean = re.sub(r"[^\w\s]", "", str(name)).strip()
+
+        if len(clean) >= 3:
+            return clean
+
+    raise ValueError("Invalid destination name (minimum 3 characters required)")
+
+
+
+def generate_dtdc_for_order(order_id):
+    print(f"\n🚀 [DTDC] Starting DTDC generation for order_id={order_id}")
+
+    order = models.SalesOrder.objects.select_related(
+        "customer"
+    ).prefetch_related(
+        "lines",
+        "shipments"
+    ).get(pk=order_id)
+
+    print(f"📦 [DTDC] Order reference: {order.reference}")
+
+    existing_shipments = order.shipments.all()
+    print(f"📦 [DTDC] Existing shipments count: {existing_shipments.count()}")
+
+    cust = order.customer
+    addr = order.address or getattr(cust, "primary_address", None)
+
+    if not addr:
+        raise ValueError("No address found")
+
+    pieces = []
+    total_weight = 0.0
+
+    for line in order.lines.all():
+        price = line.total_line_price
+        if not price:
+            continue
+
+        value = float(price.amount) if hasattr(price, "amount") else float(str(price))
+        if value <= 0:
+            continue
+
+        pieces.append({
+            "description": line.part.description if line.part else "Sales Order Item",
+            "declared_value": str(value),
+            "weight": 0.5,
+            "height": 5,
+            "length": 10,
+            "width": 15,
+        })
+        total_weight += 0.5
+
+    if not pieces:
+        raise ValueError("No valid order lines")
+
+    destination_name = get_valid_destination_name(order)
+
+    payload = {
+        "consignments": [{
+            "customer_code": "AO4896",
+            "service_type_id": "B2C PRIORITY",
+            "load_type": "NON-DOCUMENT",
+            "description": order.description or "Sales Order Dispatch",
+            "consignment_type": "FORWARD",
+            "commodity_id": "General Goods",
+            "customer_reference_number": order.reference,
+            "declared_value": float(order.total_price.amount),
+            "dimension_unit": "cm",
+            "length": 10,
+            "width": 15,
+            "height": 5,
+            "weight_unit": "kg",
+            "weight": total_weight,
+            "num_pieces": str(len(pieces)),
+            "origin_details": {
+                "name": "Vicharak Warehouse",
+                "phone": "+919773432774",
+                "address_line_1": "OFFICE NO. T-18, THIRD FLOOR, SHREE NILKANTH BUSINESS HUB",
+                "pincode": 395004,
+                "city": "Surat",
+                "state": "Gujarat",
+            },
+            "destination_details": {
+                "name": destination_name,
+                "phone": cust.phone,
+                "address_line_1": addr.line1,
+                "address_line_2": addr.line2 or "",
+                "pincode": addr.postal_code,
+                "city": addr.postal_city,
+                "state": addr.province,
+            },
+            "pieces_detail": pieces,
+        }]
+    }
+
+    headers = {
+        "Content-Type": "application/json",
+        "api-key": "ff80cd3ece4fb2c2908530f75eb091",
+    }
+
+    res = requests.post(
+        "https://dtdcapi.shipsy.io/api/customer/integration/consignment/softdata",
+        headers=headers,
+        data=json.dumps(payload),
+        timeout=30,
+    )
+
+    # print res data
+    print(f"📨 [DTDC] API Response Content: {res.json()}")
+    
+    if res.status_code != 200:
+        raise RuntimeError(res.text)
+
+    data = res.json()["data"][0]
+    if not data.get("success"):
+        raise RuntimeError(data.get("message"))
+
+    awb = data["reference_number"]
+    print(f"🚚 [DTDC] AWB generated: {awb}")
+
+    courier, _ = models.CourierCompany.objects.get_or_create(company_name="DTDC")
+
+    # 🔁 UPDATE EMPTY SHIPMENT IF EXISTS
+    pending_shipment = existing_shipments.filter(
+        Q(tracking_number__isnull=True) | Q(tracking_number="")
+    ).order_by("id").first()
+
+    if pending_shipment:
+        pending_shipment.tracking_number = awb
+        pending_shipment.courier_company = courier
+        pending_shipment.save()
+
+        shipment = pending_shipment
+        shipment_ref = shipment.reference
+
+        print(f"✏️ [DTDC] Updated existing shipment | {shipment_ref}")
+
+    else:
+        # 🔍 Find previous shipment WITH invoice number
+        previous_shipment = existing_shipments.filter(
+            invoice_number__isnull=False
+        ).exclude(invoice_number="").order_by("-id").first()
+
+        invoice_number = (
+            previous_shipment.invoice_number if previous_shipment else None
+        )
+
+        # ➕ CREATE NEW SHIPMENT
+        next_index = existing_shipments.count() + 1
+        shipment_ref = f"{order.reference}-S{next_index}"
+
+        shipment = models.SalesOrderShipment.objects.create(
+            order=order,
+            reference=shipment_ref,
+            tracking_number=awb,
+            courier_company=courier,
+            invoice_number=invoice_number,  # ✅ reused safely
+        )
+
+        print(
+            f"➕ [DTDC] New shipment created | {shipment_ref} | invoice={invoice_number}"
+        )
+
+    return {
+        "order_id": order.id,
+        "shipment_id": shipment.id,
+        "shipment_reference": shipment_ref,
+        "tracking_number": awb,
+        "status": "created",
+    }
+
+
+def generate_dtdc_background(task_id, order_ids):
+    total = len(order_ids)
+    created = []
+    errors = []
+
+    for idx, oid in enumerate(order_ids, start=1):
+        try:
+            result = generate_dtdc_for_order(oid)
+            created.append(result)
+        except Exception as e:
+            # 🔥 Load reference safely
+            try:
+                order_ref = models.SalesOrder.objects.only("reference").get(pk=oid).reference
+            except Exception:
+                order_ref = None
+
+            errors.append({
+                "order_id": oid,
+                "reference": order_ref,
+                "error": str(e),
+            })
+
+        cache.set(
+            f"dtdc_progress_{task_id}",
+            {
+                "status": "in-progress",
+                "progress": idx,
+                "total": total,
+            },
+            timeout=3600,
+        )
+
+    cache.set(
+        f"dtdc_progress_{task_id}",
+        {
+            "status": "ready",
+            "finished": True,   # 🔥 ADD THIS
+            "created": created,
+            "errors": errors,
+        },
+        timeout=3600,
+    )
+
+class SalesOrderGenerateDTDC(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        order_ids = request.data.get("order_ids", [])
+
+        if not order_ids:
+            return Response({"error": "No order IDs provided"}, status=400)
+
+        task_id = str(uuid.uuid4())
+
+        cache.set(
+            f"dtdc_progress_{task_id}",
+            {
+                "status": "pending",
+                "progress": 0,
+                "total": len(order_ids),
+            },
+            timeout=3600,
+        )
+
+        thread = threading.Thread(
+            target=generate_dtdc_background,
+            args=(task_id, order_ids),
+            daemon=True,
+        )
+        thread.start()
+
+        return Response({
+            "task_id": task_id,
+            "status": "started",
+        })
+class SalesOrderBatchDTDCProgress(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, task_id):
+        data = cache.get(f"dtdc_progress_{task_id}")
+
+        if not data:
+            return Response({"status": "unknown"}, status=404)
+
+        return Response(data)
+
+from django.http import HttpResponse, JsonResponse
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_RIGHT
+from io import BytesIO
+from datetime import datetime
+import urllib.request
+import traceback
+from order import models
+from num2words import num2words
+
+def render_qty_cell(item):
+    if item.get('is_shipping'):
+        return "\n"  # keeps row height same without visible text
+    return f"{item['qty']:.2f}\n{item['unit']}"
+
+class SalesOrderGenerateInvoice(APIView):
+    """
+    Generate PDF invoices for one or multiple Sales Orders.
+    For international orders (country != India):
+      - Item name fixed to "Shrike-lite PCB Sample Free 0.4$ Rate."
+      - Rate $0.40 per pcs, amount = qty * 0.40
+      - No IGST and No shipping charge
+      - Currency in $
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    # ---------- helper to load logo from URL (class method, not nested) ----------
+    def _logo_flowable_from_url(self, url, max_w=40*mm, max_h=25*mm):
+        """
+        Load logo from URL or fall back to spacer.
+        Supports HTTPS with relaxed SSL and User-Agent header.
+        """
+        import ssl
+        import urllib.request
+        from io import BytesIO
+        from reportlab.platypus import Image, Spacer
+
+        try:
+            ssl_ctx = ssl._create_unverified_context()
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": "Mozilla/5.0 (ReportLab PDF Generator)"}
+            )
+            with urllib.request.urlopen(req, context=ssl_ctx, timeout=10) as resp:
+                img_data = resp.read()
+            if not img_data:
+                raise ValueError("Empty image data")
+            buf = BytesIO(img_data)
+            img = Image(buf)
+            img._restrictSize(max_w, max_h)
+            print(f"✅ Logo loaded successfully from {url} ({len(img_data)} bytes)")
+            return img
+        except Exception as e:
+            print(f"❌ Logo load failed: {e}")
+            return Spacer(1, 1)
+
+    def post(self, request, *args, **kwargs):
+        """
+        Generate and return a single merged PDF of all selected invoices.
+        """
+        order_ids = request.data.get("order_ids", [])
+        print("📄 Received order_ids for batch invoice generation:", order_ids)
+
+        if not order_ids:
+            return Response({"success": False, "error": "No order IDs provided"}, status=400)
+
+        merger = PdfMerger()
+        generated = []
+        errors = []
+
+        for oid in order_ids:
+            try:
+                order = models.SalesOrder.objects.get(pk=oid)
+                print(f"🧾 Generating invoice for order {order.reference}...")
+                invoice_data = self.prepare_invoice_data(order)
+                pdf_buf = self.generate_invoice_pdf(invoice_data)
+
+                merger.append(pdf_buf)  # ✅ merge each PDF buffer
+                generated.append(order.reference)
+
+            except Exception as e:
+                print(f"❌ Failed for order {oid}: {e}")
+                errors.append({"order_id": oid, "error": str(e)})
+
+        if not generated:
+            return Response({"success": False, "error": "No invoices generated", "errors": errors}, status=500)
+
+        # Merge complete
+        output_buf = BytesIO()
+        merger.write(output_buf)
+        merger.close()
+        output_buf.seek(0)
+
+        filename = f"invoices_batch_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+
+        response = HttpResponse(output_buf.getvalue(), content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+
+        print(f"✅ Combined invoice PDF created for {len(generated)} orders")
+        return response
+    
+    def get(self, request, *args, **kwargs):
+        """
+        Download a single invoice PDF.
+        URL: /api/so/generate-invoice/?order_id=123
+        """
+        order_id = request.GET.get("order_id")
+
+        if not order_id:
+            return JsonResponse({"error": "order_id parameter required"}, status=400)
+
+        try:
+            order = models.SalesOrder.objects.get(pk=order_id)
+            invoice_data = self.prepare_invoice_data(order)
+            pdf_buffer = self.generate_invoice_pdf(invoice_data)
+            if not pdf_buffer:
+                raise RuntimeError("PDF buffer is empty")
+
+            response = HttpResponse(pdf_buffer.getvalue(), content_type='application/pdf')
+            response['Content-Disposition'] = f'attachment; filename="invoice_{order.reference}.pdf"'
+
+            print(f"✅ Invoice PDF downloaded for Order {order.reference}")
+            return response
+
+        except models.SalesOrder.DoesNotExist:
+            return JsonResponse({"error": f"Sales Order {order_id} not found"}, status=404)
+        except Exception as e:
+            tb = traceback.format_exc()
+            print(f"💥 Error: {e}\n{tb}")
+            return JsonResponse({"error": str(e)}, status=500)
+
+    def prepare_invoice_data(self, order):
+        print(f"   📋 Preparing invoice data for Order: {order.reference}")
+
+        # ---------------- Fetch Invoice Number & Date from SalesOrderShipment ----------------
+        try:
+            shipment = order.shipments.first()  # Get the first shipment
+            if shipment:
+                # Use invoice_number field from shipment, fallback to shipment reference, then order reference
+                invoice_number = shipment.invoice_number or shipment.reference or order.reference
+                
+                # Use shipment_date for invoice date
+                if shipment.shipment_date:
+                    invoice_date = shipment.shipment_date.strftime('%d-%b-%Y')
+                elif order.creation_date:
+                    invoice_date = order.creation_date.strftime('%d-%b-%Y')
+                else:
+                    invoice_date = 'N/A'
+                
+                print(f"   📦 Shipment: {shipment.reference}, Invoice#: {invoice_number}, Date: {invoice_date}")
+            else:
+                # Fallback to order reference if no shipment exists
+                invoice_number = order.reference
+                invoice_date = order.creation_date.strftime('%d-%b-%Y') if order.creation_date else 'N/A'
+                print(f"   ⚠️ No shipment found, using order data: {invoice_number}, Date: {invoice_date}")
+        except Exception as e:
+            print(f"   ❌ Error fetching shipment: {e}")
+            invoice_number = order.reference
+            invoice_date = order.creation_date.strftime('%d-%b-%Y') if order.creation_date else 'N/A'
+
+        # ---------------- Company Details ----------------
+        company_data = {
+            'name': 'Vicharak',
+            'address': 'PL 44, GR FL MARUTI IND-1, AT LASKANA, KAMREJ, Laskana',
+            'city': 'Surat Gujarat 395004',
+            'country': 'India',
+            'phone': '9727813180',
+            'email': 'sales@vicharak.in',
+            'website': 'https://vicharak.in/',
+            'gstin': '24AAJCV8134E1ZB',
+        }
+
+        # ---------------- Customer Details ----------------
+        cust = getattr(order, "customer", None)
+        if not cust:
+            print(f"❌ Customer not found for order {order.reference}")
+            return None
+
+        is_obj = hasattr(cust, "primary_address")
+
+        try:
+            full_name = get_valid_destination_name(order)
+        except ValueError as e:
+            raise ValueError(f"DTDC validation failed: {str(e)}")
+
+
+        print(f"   👤 Customer Name: {full_name}")
+
+        # ---------------- Address Details ----------------
+        addr = None
+
+        # 1️⃣ SAID BY YOU: Address manually selected in Sales Order
+        if getattr(order, "address", None):
+            addr = order.address
+            print("📍 Using Sales Order assigned address")
+
+        # 2️⃣ Fallback: Customer primary address
+        elif is_obj and getattr(cust, "primary_address", None):
+            addr = cust.primary_address
+            print("📍 Using customer primary address")
+
+        else:
+            print(f"⚠ No address found for order {order.reference}")
+
+        if addr:
+            bill_to_data = {
+                'name': full_name,
+                'address': getattr(addr, "line1", ""),
+                'address_line2': getattr(addr, "line2", ""),
+                'city': getattr(addr, "postal_city", ""),
+                'pincode': getattr(addr, "postal_code", ""),
+                'state': getattr(addr, "province", ""),
+                'country': getattr(addr.country, "name", str(addr.country)) if addr.country else "India",
+            }
+
+            ship_to_data = {
+                'address': getattr(addr, "line1", ""),
+                'address_line2': getattr(addr, "line2", ""),
+                'city': getattr(addr, "postal_city", ""),
+                'pincode': getattr(addr, "postal_code", ""),
+                'state': getattr(addr, "province", ""),
+                'country': getattr(addr.country, "name", str(addr.country)) if addr.country else "India"
+            }
+        else:
+            print(f"❌ Shipping address not found for order {order.reference}")
+            return None
+
+        # ---------------- Contact Info ----------------
+        def first_nonempty(*vals):
+            return next((v for v in vals if v), "")
+
+        contact = getattr(order, "contact", None)
+        phone_raw = first_nonempty(
+            getattr(contact, "phone", None) if contact else None,
+            getattr(cust, "phone", None),
+            getattr(addr, "phone", None) if addr else None,
+        )
+        email_raw = first_nonempty(
+            getattr(contact, "email", None) if contact else None,
+            getattr(cust, "email", None),
+            getattr(addr, "email", None) if addr else None,
+        )
+
+        phone = phone_raw.strip() if phone_raw else "N/A"
+        email = email_raw.strip().lower() if email_raw else "N/A"
+
+        print(f"   📞 Phone: {phone}, 📧 Email: {email}")
+
+        # ---------------- Determine if International ----------------
+        ship_country = (bill_to_data.get('country') or '').strip()
+        is_international = ship_country.lower() != 'india'
+        ship_state = (bill_to_data.get('state') or '').strip().lower()
+
+        is_gujarat = (ship_state == 'gujarat')
+
+        # ---------------- Line Items + Currency / International ----------------
+        items = []
+        subtotal = 0.0
+        
+        # Always define GST totals to avoid missing-variable errors
+        cgst_total = 0.0
+        sgst_total = 0.0
+        igst_total = 0.0
+        shipping = 0.0
+        shipping_base = 0.0
+        shipping_gst = 0.0
+        currency_symbol = '₹'
+
+        if is_international:
+            # 🌍 INTERNATIONAL ORDER LOGIC
+            FIXED_NAME = "Shrike-lite PCB Sample Free 0.4$ Rate."
+            FIXED_RATE = 0.40  # USD per pcs
+
+            for line_item in order.lines.all() or []:
+                qty = float(line_item.quantity or 1)
+                amount = round(qty * FIXED_RATE, 2)
+
+                items.append({
+                    'name': FIXED_NAME,
+                    'description': FIXED_NAME,  # Use fixed name as description too
+                    'hsn': '84715000',
+                    'qty': qty,
+                    'unit': 'pcs',
+                    'rate': FIXED_RATE,
+                    'amount': amount,
+                })
+                subtotal += amount
+
+            # No GST, No Shipping for international orders
+            igst_total = 0.0
+            shipping = 0.0
+            shipping_base = 0.0
+            shipping_gst = 0.0
+            total = subtotal
+
+            currency_symbol = '$'
+
+            print(f"   🌍 International invoice: {ship_country}")
+            print(f"   💰 Subtotal: ${subtotal:.2f}, Total: ${total:.2f}")
+
+        else:
+            # 🇮🇳 DOMESTIC (INDIA) ORDER LOGIC
+            for line_item in order.lines.all() or []:
+                line_price = line_item.total_line_price
+
+                if hasattr(line_price, "amount"):
+                    total_incl_gst = float(line_price.amount)
+                else:
+                    price_str = str(line_price).replace("₹", "").replace(",", "").strip()
+                    try:
+                        total_incl_gst = float(price_str)
+                    except:
+                        total_incl_gst = 0.0
+
+                qty = float(line_item.quantity or 1)
+                inclusive_unit_price = round(total_incl_gst / qty, 2)
+                
+                if is_gujarat:
+                    cgst_rate = 9.0
+                    sgst_rate = 9.0
+                    igst_rate = 0.0
+                else:
+                    cgst_rate = 0.0
+                    sgst_rate = 0.0
+                    igst_rate = 18.0
+
+                # Exclusive price
+                exclusive_unit_price = round(inclusive_unit_price / (1 + (cgst_rate + sgst_rate + igst_rate) / 100), 2)
+
+                # GST per unit
+                cgst_amount_per_unit = round(exclusive_unit_price * (cgst_rate / 100), 2)
+                sgst_amount_per_unit = round(exclusive_unit_price * (sgst_rate / 100), 2)
+                igst_amount_per_unit = round(exclusive_unit_price * (igst_rate / 100), 2)
+
+                # Total GST per line
+                total_cgst = cgst_amount_per_unit * qty
+                total_sgst = sgst_amount_per_unit * qty
+                total_igst = igst_amount_per_unit * qty
+                amount_inclusive = round(inclusive_unit_price * qty, 2)
+
+
+                # 🇮🇳 INDIA SPECIAL RULE FOR PART 12803
+                if line_item.part and line_item.part.id == 12803:
+                    item_name = "Shrike Lite"
+                    item_description = "Shrike Lite"
+                else:
+                    item_name = line_item.part.name if line_item.part else "Item"
+                    item_description = line_item.part.description if line_item.part else "Sales Order Item"
+
+                item_data = {
+                    'name': item_name,
+                    'description': item_description,
+                    'hsn': '84715000',
+                    'qty': qty,
+                    'unit': 'pcs',
+                    'rate': exclusive_unit_price,
+                    'amount': round(exclusive_unit_price * qty, 2),
+                    'amount_incl_gst': amount_inclusive,
+                    'cgst_rate': cgst_rate,
+                    'sgst_rate': sgst_rate,
+                    'igst_rate': igst_rate,
+                    'cgst_amount': total_cgst,
+                    'sgst_amount': total_sgst,
+                    'igst_amount': total_igst,
+                }
+
+
+                items.append(item_data)
+                subtotal += item_data['amount']  # EXCLUSIVE ONLY
+
+            # Fetch WooCommerce Shipping
+            try:
+                shipping = float(get_wordpress_shipping_charge(order.wordpress_order_id))
+                shipping_gst_rate = 18.0
+                shipping_base = round(shipping / (1 + shipping_gst_rate / 100), 2)
+                shipping_gst = round(shipping - shipping_base, 2)
+                print(f"   🚚 WooCommerce Shipping Charge: ₹{shipping}")
+            except Exception as e:
+                print(f"   ⚠️ Error fetching WooCommerce shipping: {e}")
+                shipping = 0.0
+                shipping_base = 0.0
+                shipping_gst = 0.0
+
+            if shipping_base > 0:
+                shipping_item = {
+                    'name': 'Shipping Charges',
+                    'description': 'Shipping Charges',
+                    'hsn': '',
+                    'qty': 1,
+                    'unit': '',
+                    'rate': shipping_base,
+                    'amount': shipping_base,
+                    'cgst_amount': shipping_gst / 2 if is_gujarat else 0.0,
+                    'sgst_amount': shipping_gst / 2 if is_gujarat else 0.0,
+                    'igst_amount': shipping_gst if not is_gujarat else 0.0,
+                    'is_shipping': True,
+                }
+
+                items.append(shipping_item)
+                subtotal += shipping_base
+
+            cgst_total = sum(item.get('cgst_amount', 0.0) for item in items)
+            sgst_total = sum(item.get('sgst_amount', 0.0) for item in items)
+            igst_total = sum(item.get('igst_amount', 0.0) for item in items)
+                    
+            total_gst = cgst_total + sgst_total + igst_total
+            total = subtotal + total_gst
+            
+            print(f"   💰 Subtotal: ₹{subtotal:.2f}, IGST: ₹{igst_total:.2f}, Shipping: ₹{shipping:.2f}, Total: ₹{total:.2f}")
+
+        # ---------------- Build Final Invoice Data ----------------
+        invoice_data = {
+            'invoice_number': invoice_number,
+            'invoice_date': invoice_date,
+            'company': company_data,
+            'bill_to': bill_to_data,
+            'ship_to': ship_to_data,
+            'contact': {
+                'phone': phone,
+                'email': email,
+            },
+            'place_of_supply': ship_to_data['state'] or ship_to_data['country'],
+            'items': items,
+            'subtotal': round(subtotal, 2),
+            'igst_total': round(igst_total, 2),
+            'shipping': round(shipping, 2),
+            'shipping_base': round(shipping_base, 2),
+            'shipping_gst': round(shipping_gst, 2),
+            'total': round(total, 2),
+            'currency_symbol': currency_symbol,
+            'is_international': is_international,
+            'in_gujarat': is_gujarat,
+            'cgst_total': round(cgst_total, 2),
+            'sgst_total': round(sgst_total, 2),
+            'notes': 'Thank you for your business!',
+        }
+
+        print(f"   ✅ Invoice data prepared successfully")
+        return invoice_data
+    
+    
+    def generate_invoice_pdf(self, invoice_data):
+        from reportlab.lib.enums import TA_CENTER, TA_RIGHT, TA_LEFT
+        
+        print(f"   🖨️ Generating PDF for Invoice: {invoice_data['invoice_number']}")
+
+        buffer = BytesIO()
+        doc = SimpleDocTemplate(
+            buffer, pagesize=A4,
+            rightMargin=15*mm, leftMargin=15*mm,
+            topMargin=5*mm, bottomMargin=25*mm
+        )
+
+        styles = getSampleStyleSheet()
+
+        style_small = ParagraphStyle(
+            'Small',
+            parent=styles['Normal'],
+            fontName='DejaVuSans',
+            fontSize=9
+        )
+
+        style_normal = ParagraphStyle(
+            'NormalUnicode',
+            parent=styles['Normal'],
+            fontName='DejaVuSans',
+            fontSize=10
+        )
+
+        elements = []
+
+        # ---------------- Header Section (Logo LEFT, Invoice Title RIGHT) ----------------
+        from django.conf import settings
+        import os
+        from reportlab.platypus import Image, Spacer
+
+        # Static local logo path
+        logo_path = os.path.join(settings.STATIC_ROOT, "img", "Vicharak_logo.png")
+
+        if os.path.exists(logo_path):
+            logo = Image(logo_path)
+            logo._restrictSize(50*mm, 30*mm)
+            print("✅ Using static logo:", logo_path)
+        else:
+            print("❌ Static logo NOT found:", logo_path)
+            logo = Spacer(1, 1)
+
+        currency = invoice_data.get('currency_symbol', '₹')
+
+
+        # Left side: Company Name + Logo (side by side)
+        company_name_para = Paragraph(
+            f"<font name='DejaVuSans-Bold' size='16'>{invoice_data['company']['name']}</font>",
+            ParagraphStyle(
+                'CompanyName',
+                parent=style_small,
+                fontName="DejaVuSans-Bold",   # 🔥 REQUIRED FIX
+                fontSize=16,
+                alignment=TA_LEFT,
+                spaceBefore=8,
+            )
+        )
+
+        left_stack = Table([[logo, company_name_para]], colWidths=[50*mm, 30*mm])
+        left_stack.setStyle(TableStyle([
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),  # Center vertically
+            ('ALIGN', (0, 0), (0, 0), 'LEFT'),        # Logo left
+            ('ALIGN', (1, 0), (1, 0), 'LEFT'),        # Company name right of logo
+            ('LEFTPADDING', (0, 0), (-1, -1), 0),
+            ('RIGHTPADDING', (0, 0), (0, 0), 0),      # ✅ No padding on logo right
+            ('LEFTPADDING', (1, 0), (1, 0), 2),       # ✅ Minimal left padding on company name (60% reduction)
+            ('RIGHTPADDING', (1, 0), (1, 0), 0),
+            ('TOPPADDING', (0, 0), (-1, -1), 0),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
+        ]))
+        
+        # Right side: TAX INVOICE + Invoice Number + Invoice Date
+        right_header = Paragraph(
+            f"<b><font size=26>TAX INVOICE</font></b><br/>"
+            f"<font size=11>#{invoice_data['invoice_number']}</font><br/>"
+            f"<font size=9>Invoice Date: {invoice_data['invoice_date']}</font>",
+            ParagraphStyle(
+                'InvoiceHeader',
+                parent=style_small,
+                alignment=TA_RIGHT,
+                leading=18,
+                spaceBefore=0,
+                spaceAfter=0,
+            )
+        )
+
+        # Header table with logo left and invoice details right
+        header_table = Table([[left_stack, right_header]], colWidths=[90*mm, 90*mm])
+        header_table.setStyle(TableStyle([
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('ALIGN', (0, 0), (0, 0), 'LEFT'),
+            ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 0),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+            ('TOPPADDING', (0, 0), (-1, -1), 0),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
+        ]))
+        elements.append(header_table)
+        elements.append(Spacer(1, 6*mm))
+
+        # ---------------- Bill To / Ship To ----------------
+        bill_to = invoice_data['bill_to']
+        ship_to = invoice_data['ship_to']
+
+        address_data = [
+            [
+                Paragraph(
+                    f"<b>Bill To</b><br/>"
+                    f"{bill_to['name']}<br/>"
+                    f"{self.wrap_address(bill_to['address'])}<br/>"
+                    f"{bill_to['city']}<br/>"
+                    f"{bill_to['pincode']} {bill_to['state']}<br/>"
+                    f"{bill_to['country']}<br/>"
+                    f"<b>Phone:</b> {invoice_data['contact']['phone']}<br/>"
+                    f"<b>Email:</b> {invoice_data['contact']['email']}",
+                    style_small
+                ),
+                Paragraph(
+                    f"<b>Ship To</b><br/>"
+                    f"{self.wrap_address(ship_to['address'])}<br/>"
+                    f"{ship_to['city']}<br/>"
+                    f"{ship_to['pincode']} {ship_to['state']}<br/>"
+                    f"{ship_to['country']}<br/>"
+                    f"<b>Phone:</b> {invoice_data['contact']['phone']}<br/>"
+                    f"<b>Email:</b> {invoice_data['contact']['email']}<br/><br/>"
+                    f"<b>Place Of Supply:</b> {invoice_data['place_of_supply']}",
+                    style_small
+                )
+            ]
+        ]
+
+
+        address_table = Table(
+            address_data,
+            colWidths=[90*mm, 90*mm]  # match header width
+        )
+
+        address_table.setStyle(TableStyle([
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('ALIGN', (0,0), (-1,-1), 'LEFT'),
+            ('LEFTPADDING', (0,0), (-1,-1), 0),
+            ('RIGHTPADDING', (0,0), (-1,-1), 0),
+            ('TOPPADDING', (0,0), (-1,-1), 0),
+            ('BOTTOMPADDING', (0,0), (-1,-1), 2),
+        ]))
+
+        elements.append(address_table)
+        elements.append(Spacer(1, 6*mm))
+
+        desc_style = ParagraphStyle(
+            'ItemDesc',
+            parent=style_small,
+            fontName='DejaVuSans',
+            fontSize=8,
+            leading=10,
+            wordWrap='CJK',   # ✅ critical: forces wrap inside cell
+        )
+
+        # ---------------- Items Table ----------------
+        items_data = []
+
+        if invoice_data.get('is_international'):
+            items_data.append(['#', 'Item & Description', 'HSN/SAC', 'Qty', 'Rate', 'Amount'])
+            for idx, item in enumerate(invoice_data['items'], 1):
+                items_data.append([
+                    str(idx),
+                    Paragraph(item.get('description', ''), desc_style),
+                    item['hsn'],
+                    render_qty_cell(item),
+                    f"{currency}{item['rate']:.2f}",
+                    f"{currency}{item['amount']:.2f}",
+                ])
+            col_widths = [10*mm, 70*mm, 25*mm, 20*mm, 25*mm, 30*mm]  # total ≈ 180mm
+
+        else:
+            if invoice_data['in_gujarat']:
+                # 8 column table for Gujarat
+                items_data.append(['#', 'Item & Description', 'HSN', 'Qty', 'Rate', 'CGST(9%)', 'SGST(9%)', 'Amount'])
+
+                for idx, item in enumerate(invoice_data['items'], 1):
+                    items_data.append([
+                        str(idx),
+                        Paragraph(item.get('description', ''), desc_style),
+                        item['hsn'],
+                        render_qty_cell(item),
+                        f"{currency}{item['rate']:.2f}",
+                        f"{currency}{item['cgst_amount']:.2f}",
+                        f"{currency}{item['sgst_amount']:.2f}",
+                        f"{currency}{item['amount']:.2f}",
+                    ])
+
+                col_widths = [10*mm, 55*mm, 20*mm, 15*mm, 20*mm, 20*mm, 20*mm, 20*mm]  # total = 180mm
+
+            else:
+                # Standard IGST 7-column domestic invoice
+                items_data.append(['#', 'Item & Description', 'HSN/SAC', 'Qty', 'Rate', 'IGST(18%)', 'Amount'])
+
+                for idx, item in enumerate(invoice_data['items'], 1):
+                    items_data.append([
+                        str(idx),
+                        Paragraph(item.get('description', ''), desc_style),
+                        item['hsn'],
+                        render_qty_cell(item),
+                        f"{currency}{item['rate']:.2f}",
+                        f"{currency}{item['igst_amount']:.2f}",
+                        f"{currency}{item['amount']:.2f}",
+                    ])
+
+                col_widths = [10*mm, 60*mm, 25*mm, 20*mm, 25*mm, 20*mm, 20*mm]  # total = 180mm
+
+        items_table = Table(items_data, colWidths=col_widths)
+
+
+        items_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#444444")),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+            ('GRID', (0, 0), (-1, -1), 0.6, colors.HexColor("#444444")),
+            ('BOX', (0, 0), (-1, -1), 0.8, colors.HexColor("#444444")),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+            ('ALIGN', (1, 1), (1, -1), 'LEFT'),
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('FONTNAME', (0, 0), (-1, -1), 'DejaVuSans'),
+            ('FONTSIZE', (0, 0), (-1, 0), 9),
+            ('FONTSIZE', (0, 1), (-1, -1), 8),
+            ('TOPPADDING', (0, 0), (-1, -1), 5),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('WORDWRAP', (1, 1), (1, -1), 'CJK'),
+        ]))
+        
+        elements.append(items_table)
+        elements.append(Spacer(1, 5*mm))
+
+        # ---------------- Summary Section ----------------
+        subtotal = invoice_data['subtotal']
+        currency = invoice_data['currency_symbol']
+
+        summary_data = [
+            ['', '', 'Sub Total', f"{currency}{subtotal:.2f}"],
+        ]
+
+        if invoice_data['is_international']:
+            summary_data.append(
+                ['', '', 'Grand Total', f"{currency}{invoice_data['total']:.2f}"]
+            )
+
+        elif invoice_data['in_gujarat']:
+            summary_data.extend([
+                ['', '', 'CGST(9%)', f"{currency}{invoice_data['cgst_total']:.2f}"],
+                ['', '', 'SGST(9%)', f"{currency}{invoice_data['sgst_total']:.2f}"],
+                ['', '', 'Grand Total', f"{currency}{invoice_data['total']:.2f}"],
+            ])
+        else:
+            summary_data.extend([
+                ['', '', 'IGST(18%)', f"{currency}{invoice_data['igst_total']:.2f}"],
+                ['', '', 'Grand Total', f"{currency}{invoice_data['total']:.2f}"],
+            ])
+
+
+
+        summary_table = Table(summary_data, colWidths=[80*mm, 40*mm, 30*mm, 30*mm])
+        summary_table.setStyle(TableStyle([
+            ('ALIGN', (2, 0), (3, -1), 'RIGHT'),
+            ('FONTNAME', (0, 0), (-1, -1), 'DejaVuSans'),
+            ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ('FONTNAME', (2, -1), (3, -1), 'DejaVuSans'),
+            ('FONTSIZE', (2, -1), (3, -1), 11),
+            ('LINEABOVE', (2, -1), (3, -1), 1, colors.black),
+            ('TOPPADDING', (2, 0), (3, -1), 4),
+            ('BOTTOMPADDING', (2, 0), (3, -1), 4),
+        ]))
+        elements.append(summary_table)
+        elements.append(Spacer(1, 3*mm))
+
+        # ---------------- Total in Words ----------------
+        elements.append(Paragraph(
+            f"<b>Total In Words:</b><br/>{self.amount_to_words(invoice_data['total'], currency, invoice_data.get('is_international', False))}",
+            style_small
+        ))
+        elements.append(Spacer(1, 3*mm))
+
+        # ---------------- Notes ----------------
+        elements.append(Paragraph(f"<b>Note</b><br/>{invoice_data['notes']}", style_small))
+
+        # ---------------- FOOTER with Company Details ----------------
+        def add_footer(canvas, doc):
+            canvas.saveState()
+            
+            # Footer positioned at bottom
+            footer_y = 20*mm
+            
+            # Company details in footer (centered)
+            footer_text = (
+                # f"{invoice_data['company']['name']}\n"
+                f"{invoice_data['company']['address']}, {invoice_data['company']['city']}, {invoice_data['company']['country']}\n"
+                f"Email: {invoice_data['company']['email']} | Website: {invoice_data['company']['website']} | Contact: {invoice_data['company']['phone']}\n"
+                # f"GSTIN: {invoice_data['company']['gstin']}"
+            )
+            
+            # Draw footer text centered
+            text_object = canvas.beginText()
+            text_object.setTextOrigin(A4[0]/2, footer_y)
+            text_object.setFont('DejaVuSans', 8)
+            
+            # Center align each line
+            for line in footer_text.split('\n'):
+                text_width = canvas.stringWidth(line, 'DejaVuSans', 8)
+                text_object.setTextOrigin((A4[0] - text_width) / 2, text_object.getY())
+                text_object.textLine(line)
+            
+            canvas.drawText(text_object)
+            canvas.restoreState()
+
+        # Build PDF with footer
+        doc.build(elements, onFirstPage=add_footer, onLaterPages=add_footer)
+        buffer.seek(0)
+        print(f"   ✅ PDF generated successfully")
+        save_dir = os.path.join(settings.MEDIA_ROOT, "so_files")
+        os.makedirs(save_dir, exist_ok=True)
+
+        file_path = os.path.join(
+            save_dir,
+            f"invoice_{invoice_data['invoice_number']}.pdf"
+        )
+
+        with open(file_path, "wb") as f:
+            f.write(buffer.getvalue())
+
+        print("📁 Invoice saved at:", file_path)
+        return buffer
+
+    def amount_to_words(self, amount, currency_symbol='₹', is_international=False):
+        dollars = int(amount)
+        cents = int(round((amount - dollars) * 100))
+
+        dollar_words = num2words(dollars, lang='en').replace("-", " ").capitalize()
+
+        if is_international:
+            if cents > 0:
+                cent_words = num2words(cents, lang='en').replace("-", " ")
+                return f"{dollar_words} US Dollar{'s' if dollars != 1 else ''} and {cent_words} Cents Only"
+            return f"{dollar_words} US Dollar{'s' if dollars != 1 else ''} Only"
+
+        return f"{dollar_words} Indian Rupees Only"
+
+
+    def wrap_address(self, text, limit=40):
+        if not text:
+            return ""
+        return "<br/>".join(text[i:i+limit] for i in range(0, len(text), limit))
+
+from rest_framework.response import Response
+from django.db.models import Sum, DecimalField
+from django.db.models.functions import Coalesce
+
+class SalesOrderLineItemSummary(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        order_ids = request.data.get('order_ids', [])
+
+        if not order_ids:
+            return Response(
+                {"error": "order_ids is required"},
+                status=400
+            )
+
+        summary = (
+            SalesOrderLineItem.objects
+            .filter(order_id__in=order_ids)
+            .values(
+                'part__pk',
+                'part__name',
+                'part__description'
+            )
+            .annotate(
+                total_qty=Coalesce(
+                    Sum('quantity'),
+                    0,
+                    output_field=DecimalField()
+                )
+            )
+            .order_by('part__name')
+        )
+
+        return Response({
+            "order_count": len(order_ids),
+            "line_item_summary": list(summary)
+        })
+
+class SalesOrderCheckExistingShipments(APIView):
+    """
+    Check if selected orders already have shipments with tracking numbers.
+    Returns list of orders that will get NEW shipments (not updates).
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        order_ids = request.data.get("order_ids", [])
+
+        if not order_ids:
+            return Response({"error": "No order IDs provided"}, status=400)
+
+        orders_with_tracking = []
+
+        for order_id in order_ids:
+            try:
+                order = models.SalesOrder.objects.prefetch_related("shipments").get(pk=order_id)
+                
+                # Check if there's a pending shipment (empty tracking)
+                has_pending = order.shipments.filter(
+                    Q(tracking_number__isnull=True) | Q(tracking_number="")
+                ).exists()
+
+                # If no pending shipment, check if there are shipments WITH tracking
+                if not has_pending:
+                    has_tracking = order.shipments.filter(
+                        tracking_number__isnull=False
+                    ).exclude(tracking_number="").exists()
+
+                    if has_tracking:
+                        # This order will get a NEW shipment created
+                        orders_with_tracking.append({
+                            "order_id": order.id,
+                            "reference": order.reference,
+                            "existing_shipments": order.shipments.filter(
+                                tracking_number__isnull=False
+                            ).exclude(tracking_number="").count(),
+                        })
+
+            except models.SalesOrder.DoesNotExist:
+                continue
+
+        return Response({
+            "orders_with_tracking": orders_with_tracking,
+            "will_create_new": len(orders_with_tracking) > 0,
+        })
 
 
 order_api_urls = [
@@ -3433,11 +7270,33 @@ order_api_urls = [
                 '', PurchaseOrderExtraLineList.as_view(), name='api-po-extra-line-list'
             ),
         ]),
-    ),
+    ), 
     # API endpoints for sales ordesr
     path(
         'so/',
-        include([
+        include([ 
+            path('batch-shipping-label/', SalesOrderBatchShippingLabelStart.as_view()),
+              # ✅ Check for existing shipments BEFORE generation
+            path(
+                'check-existing-shipments/', 
+                SalesOrderCheckExistingShipments.as_view(), 
+                name='api-so-check-existing-shipments'
+            ),
+             # ✅ Generate DTDC AWB and store in SalesOrderShipment
+            path('generate-dtdc/', SalesOrderGenerateDTDC.as_view(), name='api-so-generate-dtdc'),
+                # 🔥 DTDC progress polling
+            path(
+                'batch-dtdc-progress/<str:task_id>/',
+                SalesOrderBatchDTDCProgress.as_view(),
+                name='api-so-batch-dtdc-progress'
+            ),
+            path('batch-shipping-label-progress/<uuid:task_id>/', SalesOrderBatchShippingLabelProgress.as_view()),
+            path('batch-shipping-label-download/<uuid:task_id>/', SalesOrderBatchShippingLabelDownload.as_view()),
+            path('batch-invoice-download/<uuid:task_id>/', SalesOrderBatchInvoiceDownload.as_view()),
+            path('generate-invoice/', SalesOrderGenerateInvoice.as_view(), name='api-so-generate-invoice'),
+            path('scan-ship/<str:barcode>/', scan_and_ship_order, name='api-so-scan-ship'),
+            path('scan-history/', scan_history_list, name='api-so-scan-history'),
+            # API endpoints for sales order shipments
             path(
                 'shipment/',
                 include([
@@ -3511,6 +7370,11 @@ order_api_urls = [
                 {StatusView.MODEL_REF: SalesOrderStatus},
                 name='api-so-status-codes',
             ),
+            path(
+                'line-item-summary/',
+                SalesOrderLineItemSummary.as_view(),
+                name='api-so-line-item-summary'
+            ), 
             # Sales order list view
             path('', SalesOrderList.as_view(), name='api-so-list'),
         ]),

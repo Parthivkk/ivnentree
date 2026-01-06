@@ -34,7 +34,7 @@ import { TableHoverCard } from '../TableHoverCard';
 import { cancelEvent } from '@lib/functions/Events';
 import { Link } from 'react-router-dom';
 import { partCategoryFields } from '../../forms/PartForms';
-
+import { isUserAllowedToSeePrice } from '../../config/allowedUsers';
 
 /**
  * Construct a list of columns for the part table
@@ -89,9 +89,9 @@ function partTableColumns(): TableColumn[] {
 
         return (
           <Anchor component={Link} to={url} title={category.pathstring}>
-            <Text size="sm" c="blue">
+            {/* <Text size="sm" c="blue"> */}
               {category.pathstring}
-            </Text>
+            {/* </Text> */}
           </Anchor>
         );
       },
@@ -392,12 +392,22 @@ export function PartListTable({
   console.log("Rendering PartListTable with props:", props);
   console.log("Default part data:", defaultPartData);
   console.log("Params:", props.params);
-  const tableColumns = useMemo(() => partTableColumns(), []);
   const tableFilters = useMemo(() => partTableFilters(), []);
 
   const table = useTable('part-list');
   const user = useUserState();
+  const currentUsername = user?.username ? user.username() : '';
+  const canSeePrice = isUserAllowedToSeePrice(currentUsername);
+  console.log("User:", currentUsername, "Can see price:", canSeePrice);
 
+  // Build columns and remove price_range column if user cannot see price
+  const tableColumns = useMemo(() => {
+    const cols = partTableColumns();
+    if (!canSeePrice) {
+      return cols.filter((c) => c.accessor !== 'price_range');
+    }
+    return cols;
+  }, [canSeePrice]);
   const initialPartData = useMemo(() => {
     return defaultPartData ?? props.params ?? {};
   }, [defaultPartData, props.params]);
@@ -509,119 +519,226 @@ export function PartListTable({
     ];
   }, [user, table.hasSelectedRecords]);
   // Add console.log here to inspect the 'record' data.
+  // const partTableColumnsWithLogging = useMemo(() => {
+  //   const columns = partTableColumns();
+  //   columns.forEach(column => {
+  //     if (column.accessor === 'total_in_stock') {
+  //       column.render = (record: any) => {
+  //         // Log the record to inspect it
+  //         console.log("Record for total_in_stock column:", record);
+
+  //         const extra: ReactNode[] = [];
+  //         const stock = record?.total_in_stock ?? 0;
+  //         const allocated =
+  //           (record?.allocated_to_build_orders ?? 0) +
+  //           (record?.allocated_to_sales_orders ?? 0);
+  //         const available = Math.max(0, stock - allocated);
+  //         const min_stock = record?.minimum_stock ?? 0;
+
+  //         let text = String(stock);
+  //         let color: string | undefined = undefined;
+
+  //         if (min_stock > stock) {
+  //           extra.push(
+  //             <Text key='min-stock' c='orange'>
+  //               {`${t`Minimum stock`}: ${min_stock}`}
+  //             </Text>
+  //           );
+  //           color = 'orange';
+  //         }
+
+  //         if (record.ordering > 0) {
+  //           extra.push(
+  //             <Text key='on-order'>{`${t`On Order`}: ${record.ordering}`}</Text>
+  //           );
+  //         }
+
+  //         if (record.building) {
+  //           extra.push(
+  //             <Text key='building'>{`${t`Building`}: ${record.building}`}</Text>
+  //           );
+  //         }
+
+  //         if (record.allocated_to_build_orders > 0) {
+  //           extra.push(
+  //             <Text key='bo-allocations'>
+  //               {`${t`Build Order Allocations`}: ${record.allocated_to_build_orders}`}
+  //             </Text>
+  //           );
+  //         }
+
+  //         if (record.allocated_to_sales_orders > 0) {
+  //           extra.push(
+  //             <Text key='so-allocations'>
+  //               {`${t`Sales Order Allocations`}: ${record.allocated_to_sales_orders}`}
+  //             </Text>
+  //           );
+  //         }
+
+  //         if (available !== stock) {
+  //           extra.push(
+  //             <Text key='available'>
+  //               {t`Available`}: {available}
+  //             </Text>
+  //           );
+  //         }
+
+  //         if (record.external_stock > 0) {
+  //           extra.push(
+  //             <Text key='external'>
+  //               {t`External stock`}: {record.external_stock}
+  //             </Text>
+  //           );
+  //         }
+
+  //         if (stock <= 0) {
+  //           color = 'red';
+  //           text = t`No stock`;
+  //         } else if (available <= 0) {
+  //           color = 'orange';
+  //         } else if (available < min_stock) {
+  //           color = 'yellow';
+  //         }
+  //          const url = `/part/${record.pk}/stock`;
+
+  //         return (
+  //           <Anchor component={Link} to={url}>
+  //             <Group gap="xs" justify="left" wrap="nowrap">
+  //               <Text c={color}>{text}</Text>
+  //               {record.units && (
+  //                 <Text size="xs" c={color}>
+  //                   [{record.units}]
+  //                 </Text>
+  //               )}
+  //             </Group>
+  //           </Anchor>
+  //           // <TableHoverCard
+  //           //   value={
+  //           //     <Group gap='xs' justify='left' wrap='nowrap'>
+  //           //       <Text c={color}>{text}</Text>
+  //           //       {record.units && (
+  //           //         <Text size='xs' c={color}>
+  //           //           [{record.units}]
+  //           //         </Text>
+  //           //       )}
+  //           //     </Group>
+  //           //   }
+  //           //   title={t`Stock Information`}
+  //           //   extra={extra}
+  //           // />
+  //         );
+  //       };
+  //     }
+  //   });
+  //   return columns;
+  // }, []);
+
+  // Build the final columns (use the filtered tableColumns so price_range is removed when needed)
   const partTableColumnsWithLogging = useMemo(() => {
-    const columns = partTableColumns();
-    columns.forEach(column => {
-      if (column.accessor === 'total_in_stock') {
-        column.render = (record: any) => {
-          // Log the record to inspect it
-          console.log("Record for total_in_stock column:", record);
+    // clone and map so we don't mutate originals
+    return tableColumns.map((col) => {
+      // add debug / custom render for total_in_stock column
+      if (col.accessor === 'total_in_stock') {
+        return {
+          ...col,
+          render: (record: any) => {
+            console.log("Record for total_in_stock column:", record);
 
-          const extra: ReactNode[] = [];
-          const stock = record?.total_in_stock ?? 0;
-          const allocated =
-            (record?.allocated_to_build_orders ?? 0) +
-            (record?.allocated_to_sales_orders ?? 0);
-          const available = Math.max(0, stock - allocated);
-          const min_stock = record?.minimum_stock ?? 0;
+            const extra: ReactNode[] = [];
+            const stock = record?.total_in_stock ?? 0;
+            const allocated =
+              (record?.allocated_to_build_orders ?? 0) +
+              (record?.allocated_to_sales_orders ?? 0);
+            const available = Math.max(0, stock - allocated);
+            const min_stock = record?.minimum_stock ?? 0;
 
-          let text = String(stock);
-          let color: string | undefined = undefined;
+            let text = String(stock);
+            let color: string | undefined = undefined;
 
-          if (min_stock > stock) {
-            extra.push(
-              <Text key='min-stock' c='orange'>
-                {`${t`Minimum stock`}: ${min_stock}`}
-              </Text>
+            if (min_stock > stock) {
+              extra.push(
+                <Text key='min-stock' c='orange'>
+                  {`${t`Minimum stock`}: ${min_stock}`}
+                </Text>
+              );
+              color = 'orange';
+            }
+
+            if (record.ordering > 0) {
+              extra.push(
+                <Text key='on-order'>{`${t`On Order`}: ${record.ordering}`}</Text>
+              );
+            }
+
+            if (record.building) {
+              extra.push(
+                <Text key='building'>{`${t`Building`}: ${record.building}`}</Text>
+              );
+            }
+
+            if (record.allocated_to_build_orders > 0) {
+              extra.push(
+                <Text key='bo-allocations'>
+                  {`${t`Build Order Allocations`}: ${record.allocated_to_build_orders}`}
+                </Text>
+              );
+            }
+
+            if (record.allocated_to_sales_orders > 0) {
+              extra.push(
+                <Text key='so-allocations'>
+                  {`${t`Sales Order Allocations`}: ${record.allocated_to_sales_orders}`}
+                </Text>
+              );
+            }
+
+            if (available !== stock) {
+              extra.push(
+                <Text key='available'>
+                  {t`Available`}: {available}
+                </Text>
+              );
+            }
+
+            if (record.external_stock > 0) {
+              extra.push(
+                <Text key='external'>
+                  {t`External stock`}: {record.external_stock}
+                </Text>
+              );
+            }
+
+            if (stock <= 0) {
+              color = 'red';
+              text = t`No stock`;
+            } else if (available <= 0) {
+              color = 'orange';
+            } else if (available < min_stock) {
+              color = 'yellow';
+            }
+
+            const url = `/part/${record.pk}/stock`;
+
+            return (
+              <Anchor component={Link} to={url}>
+                <Group gap="xs" justify="left" wrap="nowrap">
+                  <Text c={color}>{text}</Text>
+                  {record.units && (
+                    <Text size="xs" c={color}>
+                      [{record.units}]
+                    </Text>
+                  )}
+                </Group>
+              </Anchor>
             );
-            color = 'orange';
           }
-
-          if (record.ordering > 0) {
-            extra.push(
-              <Text key='on-order'>{`${t`On Order`}: ${record.ordering}`}</Text>
-            );
-          }
-
-          if (record.building) {
-            extra.push(
-              <Text key='building'>{`${t`Building`}: ${record.building}`}</Text>
-            );
-          }
-
-          if (record.allocated_to_build_orders > 0) {
-            extra.push(
-              <Text key='bo-allocations'>
-                {`${t`Build Order Allocations`}: ${record.allocated_to_build_orders}`}
-              </Text>
-            );
-          }
-
-          if (record.allocated_to_sales_orders > 0) {
-            extra.push(
-              <Text key='so-allocations'>
-                {`${t`Sales Order Allocations`}: ${record.allocated_to_sales_orders}`}
-              </Text>
-            );
-          }
-
-          if (available !== stock) {
-            extra.push(
-              <Text key='available'>
-                {t`Available`}: {available}
-              </Text>
-            );
-          }
-
-          if (record.external_stock > 0) {
-            extra.push(
-              <Text key='external'>
-                {t`External stock`}: {record.external_stock}
-              </Text>
-            );
-          }
-
-          if (stock <= 0) {
-            color = 'red';
-            text = t`No stock`;
-          } else if (available <= 0) {
-            color = 'orange';
-          } else if (available < min_stock) {
-            color = 'yellow';
-          }
-           const url = `/part/${record.pk}/stock`;
-
-          return (
-            <Anchor component={Link} to={url}>
-              <Group gap="xs" justify="left" wrap="nowrap">
-                <Text c={color}>{text}</Text>
-                {record.units && (
-                  <Text size="xs" c={color}>
-                    [{record.units}]
-                  </Text>
-                )}
-              </Group>
-            </Anchor>
-            // <TableHoverCard
-            //   value={
-            //     <Group gap='xs' justify='left' wrap='nowrap'>
-            //       <Text c={color}>{text}</Text>
-            //       {record.units && (
-            //         <Text size='xs' c={color}>
-            //           [{record.units}]
-            //         </Text>
-            //       )}
-            //     </Group>
-            //   }
-            //   title={t`Stock Information`}
-            //   extra={extra}
-            // />
-          );
         };
       }
+
+      // default: return the column unchanged
+      return col;
     });
-    return columns;
-  }, []);
+  }, [tableColumns]);
   return (
     <>
       {newPart.modal}

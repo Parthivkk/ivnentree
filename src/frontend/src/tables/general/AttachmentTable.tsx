@@ -229,6 +229,7 @@ export function AttachmentTable({
       },
       attachment: {},
       link: {},
+
       comment: {}
     };
 

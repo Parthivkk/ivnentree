@@ -49,6 +49,7 @@ import {
 } from '../RowActions';
 import RowExpansionIcon from '../RowExpansionIcon';
 import { TableHoverCard } from '../TableHoverCard';
+import { PrintingActions } from '../../components/buttons/PrintingActions';
 
 /**
  * Render a sub-table of allocated stock against a particular build line.
@@ -645,6 +646,14 @@ export default function BuildLineTable({
     const canEdit = user.hasChangeRole(UserRoles.build);
     const visible = production && canEdit;
     return [
+    /* 🔹 PRINT SELECTED PARTS */
+      <PrintingActions
+        key="print-parts"
+        modelType={ModelType.part}
+        items={table.selectedRecords.map((r) => r.part)}
+        enableReports
+        enableLabels
+      />,
       <ActionButton
         key='auto-allocate'
         icon={<IconWand />}

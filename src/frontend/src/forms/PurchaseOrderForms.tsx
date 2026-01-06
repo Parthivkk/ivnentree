@@ -23,6 +23,7 @@
 	  IconSitemap,
 	  IconUser,
 	  IconUsers,
+	  IconBox,
 	  IconSearch
 	} from '@tabler/icons-react';
 	import { useEffect, useMemo, useState } from 'react';
@@ -95,23 +96,37 @@
 			},
 			disabled: true
 		  },
-		  part: {
-			filters: {
-			  part_detail: true,
-			  supplier_detail: true,
-			  active: true,
-			  part_active: true
+		...(create
+		? {
+			// 🟢 CREATE → show Internal Part
+			base_part: {
+				required: true,
 			},
-			onValueChange: (value, record) => {
-			  setPart(record?.part_detail ?? {});
-			},
-			adjustFilters: (adjust: ApiFormAdjustFilterType) => {
-			  return {
+
+			// hide supplier part
+			part: {
+				hidden: true
+			}
+			}
+		: {
+			// ✏ EDIT → show Supplier Part
+			part: {
+				filters: {
+				part_detail: true,
+				supplier_detail: true,
+				active: true,
+				part_active: true
+				},
+				onValueChange: (value, record) => {
+				setPart(record?.part_detail ?? {});
+				},
+				adjustFilters: (adjust: ApiFormAdjustFilterType) => ({
 				...adjust.filters,
 				supplier: supplierId
-			  };
+				})
 			}
-		  },
+			}),
+
 		  internal_part: {
 			value: null,
 			hidden: true  // Hide it from the form UI since it's auto-filled
@@ -144,6 +159,10 @@
 			  part: part?.pk
 			}
 		  },
+		  case_and_package: {
+			icon: <IconBox />,
+			label: t`Case / Package`,
+		  }, 
 		  notes: {
 			icon: <IconNotes />
 		  },
@@ -214,14 +233,17 @@
 		  },
 		  shipping_charge: {
 			icon: <IconCurrencyDollar />,
-			field_type: 'decimal',
-			label: t`Shipping Charge`,
-			description: t`Shipping charge for this order`
+		  },
+		  tracking_number: {
+			icon: <IconSearch />,
 		  },
 		  start_date: {
 			icon: <IconCalendar />
 		  },
 		  target_date: {
+			icon: <IconCalendar />
+		  },
+		  received_date: {
 			icon: <IconCalendar />
 		  },
 		  destination: {
@@ -247,6 +269,19 @@
 				company: value.data.supplier
 			  };
 			}
+		  },
+		  bank_transfer_inr: {
+			icon: <IconCurrencyDollar />,
+			label: t`Bank Transfer (INR)`,		  
+		  },
+		  total_tax_inr: {
+			icon: <IconCurrencyDollar />,
+			label: t`Total Tax (INR)`,
+		  },
+		  exchange_rate: {
+			icon: <IconCurrencyDollar />,
+			label: t`Exchange Rate`,
+			disabled: true   // 🔒 makes it read-only
 		  },
 		  responsible: {
 			filters: {

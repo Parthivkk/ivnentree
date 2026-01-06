@@ -79,6 +79,8 @@ export type InvenTreeTableProps<T = any> = {
   enableSearch?: boolean;
   enablePagination?: boolean;
   enableRefresh?: boolean;
+  enableAdvancedSearch?: boolean;
+  searchFields?: Array<{ value: string; label: string }>;
   enableColumnSwitching?: boolean;
   enableColumnCaching?: boolean;
   enableLabels?: boolean;
@@ -152,7 +154,8 @@ export function InvenTreeTable<T extends Record<string, any>>({
   } = useStoredTableState();
 
   const [fieldNames, setFieldNames] = useState<Record<string, string>>({});
-
+  // In the InvenTreeTable component, add state for search field
+  const [searchField, setSearchField] = useState<string>('all');
   const api = useApi();
   const navigate = useNavigate();
   const { showContextMenu } = useContextMenu();
@@ -397,10 +400,12 @@ export function InvenTreeTable<T extends Record<string, any>>({
   }, [dataColumns, tableColumns.columnsOrder]);
 
   // Reset the pagination state when the search term changes
+  // useEffect(() => {
+  //   tableState.setPage(1);
+  // }, [tableState.searchTerm]);
   useEffect(() => {
     tableState.setPage(1);
-  }, [tableState.searchTerm]);
-
+  }, [tableState.searchField]); // ← NEW: Add this effect
   // Data Sorting
   const [sortStatus, setSortStatus] = useState<DataTableSortStatus<T>>({
     columnAccessor: tableProps.defaultSortColumn ?? '',
@@ -429,8 +434,17 @@ export function InvenTreeTable<T extends Record<string, any>>({
       }
 
       // Add custom search term
+      // if (tableState.searchTerm) {
+      //   queryParams.search = tableState.searchTerm;
+      // }
       if (tableState.searchTerm) {
-        queryParams.search = tableState.searchTerm;
+        if (tableState.searchField === 'all' || !tableState.searchField) {
+          // Global search across all fields
+          queryParams.search = tableState.searchTerm;
+        } else {
+          // Field-specific search
+          queryParams[tableState.searchField] = tableState.searchTerm;
+        }
       }
 
       // Pagination
@@ -459,7 +473,10 @@ export function InvenTreeTable<T extends Record<string, any>>({
       tableState.filterSet.activeFilters,
       tableState.queryFilters,
       tableState.searchTerm,
-      getOrderingTerm
+      tableState.searchField,
+      getOrderingTerm,
+      tableState.page,
+      searchField
     ]
   );
 
@@ -576,7 +593,8 @@ export function InvenTreeTable<T extends Record<string, any>>({
       sortStatus.direction,
       tableState.tableKey,
       tableState.filterSet.activeFilters,
-      tableState.searchTerm
+      tableState.searchTerm,
+      tableState.searchField // ← NEW: Add this to query key
     ],
     retry: 5,
     retryDelay: (attempt: number) => (1 + attempt) * 250,

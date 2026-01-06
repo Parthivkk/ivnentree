@@ -552,6 +552,46 @@ class Address(InvenTree.models.InvenTreeModel):
         max_length=2000,
     )
 
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from django.apps import apps
+
+from .utils import update_wc_order_address
+
+@receiver(post_save, sender=Address)
+def sync_address_to_wc_orders(sender, instance, created, **kwargs):
+    # Only updates
+    if created:
+        return
+
+    company = instance.company
+    if not company or not company.is_customer:
+        return
+
+    # Lazy-load to avoid circular import
+    SalesOrder = apps.get_model("order", "SalesOrder")
+
+    # ✅ CORRECT FIELD: address (NOT shipping_address)
+    sales_orders = SalesOrder.objects.filter(
+        customer=company,
+        address=instance,                    # ✅ THIS IS THE FIX
+        wordpress_order_id__isnull=False
+    )
+
+    if not sales_orders.exists():
+        return
+
+    for so in sales_orders:
+        print(
+            f"🔄 Syncing WC order #{so.wordpress_order_id} "
+            f"from SalesOrder {so.reference}"
+        )
+
+        update_wc_order_address(
+            order_id=so.wordpress_order_id,
+            company=company,
+            address=instance
+        )
 
 class ManufacturerPart(
     InvenTree.models.InvenTreeAttachmentMixin,

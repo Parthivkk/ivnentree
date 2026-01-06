@@ -45,11 +45,41 @@ export default function SalesOrderShipmentTable({
   const table = useTable('sales-order-shipment');
 
 
+  // ⭐ ADD: Track the newly created courier company
+  const [newCourierData, setNewCourierData] = useState<any>(null);
+  // Define Modal for adding a new Courier Company
+  const newCourierCompanyFields = useMemo(() => {
+    return {
+      company_name: { type: 'text', label: t`Company Name` },
+      website: { type: 'url', label: t`Website (Optional)` },
+      tracking_link: { type: 'url', label: t`Tracking Link (Optional)` },
+    };
+  }, []);
+
+
+  const newCourierCompany = useCreateApiFormModal({
+    url: ApiEndpoints.courier_company_list,
+    fields: newCourierCompanyFields,
+    title: t`Add Courier Company`,
+    table: table,
+    // ⭐ FIX: Immediately pass the new company data
+    onFormSuccess: (response) => {
+      // Set the new courier company data immediately
+      setNewCourierData(response);
+    }
+  });
+
 
   const [selectedShipment, setSelectedShipment] = useState<any>({});
 
 
-  const newShipmentFields = useSalesOrderShipmentFields({});
+  // ⭐ FIX: Pass the refresh key to force re-fetch
+  const newShipmentFields = useSalesOrderShipmentFields({
+    modals: {
+      courierCompany: newCourierCompany,
+    },
+    newCourierCompany: newCourierData  // ⭐ Pass the new company data
+  });
 
 
   const editShipmentFields = useSalesOrderShipmentFields({});
@@ -67,22 +97,7 @@ export default function SalesOrderShipmentTable({
       order: orderId
     }
   });
-  // Define Modal for adding a new Courier Company
-  const newCourierCompanyFields = useMemo(() => {
-    return {
-      company_name: { type: 'text', label: t`Company Name` },
-      website: { type: 'url', label: t`Website (Optional)` },
-      tracking_link: { type: 'url', label: t`Tracking Link (Optional)` },
-    };
-  }, []);
 
-
-  const newCourierCompany = useCreateApiFormModal({
-    url: ApiEndpoints.courier_company_list,
-    fields: newCourierCompanyFields,
-    title: t`Add Courier Company`,
-    table: table,
-  });
   const deleteShipment = useDeleteApiFormModal({
     url: ApiEndpoints.sales_order_shipment_list,
     pk: selectedShipment.pk,
@@ -257,7 +272,7 @@ export default function SalesOrderShipmentTable({
             newCourierCompany.open(); // Open the courier company modal
           }}
         /> */}
-        <Button
+        {/* <Button
           key="add-courier-company"
           hidden={!user.hasAddRole(UserRoles.sales_order)}
           leftSection={<IconPlus size={16} />}   // 👈 icon on the left
@@ -266,7 +281,7 @@ export default function SalesOrderShipmentTable({
           }}
         >
           {t`Add Courier Company`}
-        </Button>
+        </Button> */}
 
       </>
     ];

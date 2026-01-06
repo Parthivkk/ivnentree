@@ -2,7 +2,7 @@
  * Common rendering functions for table column data.
  */
 import { t } from '@lingui/core/macro';
-import { Anchor, Group, Skeleton, Text, Tooltip } from '@mantine/core';
+import { ActionIcon,Anchor, Group, Skeleton, Text, Tooltip } from '@mantine/core';
 import {
   IconBell,
   IconExclamationCircle,
@@ -23,6 +23,8 @@ import { resolveItem } from '../functions/conversion';
 import { useGlobalSettingsState } from '../states/SettingsStates';
 import type { TableColumn, TableColumnProps } from './Column';
 import { ProjectCodeHoverCard, TableHoverCard } from './TableHoverCard';
+import { api } from '../App';
+import { notifications } from '@mantine/notifications';
 
 // Render a Part instance within a table
 export function PartColumn({
@@ -64,22 +66,59 @@ export function PartColumn({
 
 export function ShippingLabelColumn(props: TableColumnProps): TableColumn {
   return {
-    accessor: 'shipping_label_url', 
+    accessor: 'shipping_label_url',
     title: t`Shipping Label`,
     sortable: false,
     switchable: true,
     render: (record: any) => {
-      const url = `/api/order/so/${record.pk}/shipping-label/`;
+      const downloadLabel = async () => {
+        try {
+          const res = await api.get(
+            `/api/order/so/${record.pk}/shipping-label/`,
+            { responseType: 'blob' }
+          );
+
+          const blob = new Blob([res.data], {
+            type: 'application/pdf',
+          });
+
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `SO_${record.reference}_label.pdf`;
+          a.click();
+          window.URL.revokeObjectURL(url);
+
+        } catch (err: any) {
+          let backendError = '';
+
+          if (err?.response?.data instanceof Blob) {
+            try {
+              const text = await err.response.data.text();
+              const json = JSON.parse(text);
+              backendError = json.error;
+            } catch {
+              backendError = err.message;
+            }
+          }
+
+          notifications.show({
+            title: `Label Failed (${record.reference})`,
+            message: backendError,
+            color: 'red',
+          });
+        }
+      };
 
       return (
-        <Anchor
-          href={url}
-          // target="_blank"
-          rel="noopener noreferrer"
+        <ActionIcon
+          color="blue"
+          variant="light"
+          onClick={downloadLabel}
           title={t`Download shipping label`}
         >
-          <IconFileDownload size={26} />
-        </Anchor>
+          <IconFileDownload size={22} />
+        </ActionIcon>
       );
     },
     ...props,

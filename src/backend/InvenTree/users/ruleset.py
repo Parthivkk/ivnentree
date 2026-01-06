@@ -177,6 +177,8 @@ def get_ruleset_models() -> dict:
             'order_salesorderlineitem',
             'order_salesorderextraline',
             'order_salesordershipment',
+            'order_couriercompany',   # 👈 ADD THIS LINE
+
         ],
         RuleSetEnum.RETURN_ORDER: [
             'company_company',

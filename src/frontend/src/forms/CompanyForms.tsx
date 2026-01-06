@@ -126,6 +126,8 @@ export function companyFields(): ApiFormFieldSet {
     email: {
       icon: <IconAt />
     },
+    gst_number: {},
+    country: {},
     is_supplier: {},
     is_manufacturer: {},
     is_customer: {},

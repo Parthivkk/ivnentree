@@ -1137,7 +1137,7 @@ if DEBUG:
         'http://*localhost:8000',
         'http://*localhost:4173',
         'http://*localhost:5173',
-        'http://192.168.1.122:3000',  # ✅ Add your dev IP here
+        'http://192.168.1.80:3000',  # ✅ Add your dev IP here
     ]:
         if origin not in CSRF_TRUSTED_ORIGINS:
             CSRF_TRUSTED_ORIGINS.append(origin)
@@ -1522,6 +1522,7 @@ SPECTACULAR_SETTINGS = {
 if SITE_URL and not TESTING:
     SPECTACULAR_SETTINGS['SERVERS'] = [{'url': SITE_URL}]
 
+# test
 # ZOHO_BOOKS = {
 #     'client_id': '1000.YZTI9E52V8CBKVK0BC1LHLYXC4YNCU',
 #     'client_secret': '8777db0dd963b552ad026032ede17582a470ff652c',

@@ -309,6 +309,19 @@ class AbstractExtraLineMeta:
         'link',
     ]
 
+from rest_framework import serializers
+
+class NullableDateField(serializers.DateField):
+    """
+    DRF DateField that accepts:
+    - ""
+    - None
+    - valid YYYY-MM-DD
+    """
+    def to_internal_value(self, value):
+        if value in ('', None):
+            return None
+        return super().to_internal_value(value)
 
 @register_importer()
 class PurchaseOrderSerializer(
@@ -319,7 +332,11 @@ class PurchaseOrderSerializer(
     InvenTreeModelSerializer,
 ):
     """Serializer for a PurchaseOrder object."""
-
+ # ✅ ADD THESE LINES
+    start_date = NullableDateField(required=False, allow_null=True)
+    target_date = NullableDateField(required=False, allow_null=True)
+    received_date = NullableDateField(required=False, allow_null=True)
+    complete_date = NullableDateField(required=False, allow_null=True)
     class Meta:
         """Metaclass options."""
 
@@ -334,7 +351,13 @@ class PurchaseOrderSerializer(
             'total_price',
             'order_currency',
             'destination',
-            'shipping_charge'
+            'shipping_charge',
+            'bank_transfer_inr',  # New field
+            'total_tax_inr',      # New field
+            'exchange_rate',      # New field
+            'received_date',   # ⭐ NEW
+            'tracking_number',   # 👈 ADDED HERE
+
         ])
 
         read_only_fields = ['issue_date', 'complete_date', 'creation_date']
@@ -393,7 +416,6 @@ class PurchaseOrderSerializer(
     supplier_detail = CompanyBriefSerializer(
         source='supplier', many=False, read_only=True, allow_null=True
     )
-
 
 class OrderAdjustSerializer(serializers.Serializer):
     """Generic serializer class for adjusting the status of an order."""
@@ -477,6 +499,8 @@ class PurchaseOrderIssueSerializer(OrderAdjustSerializer):
         self.order.place_order()
 
         
+from part.models import Part, SupplierPart
+
 @register_importer()
 class PurchaseOrderLineItemSerializer(
     DataImportExportSerializerMixin,
@@ -490,7 +514,10 @@ class PurchaseOrderLineItemSerializer(
         model = order.models.PurchaseOrderLineItem
         fields = [
             'pk',
+            'mpn',
+            'internal_part',
             'part',
+            'base_part',   # ✅ ADD
             'quantity',
             'reference',
             'notes',
@@ -513,10 +540,10 @@ class PurchaseOrderLineItemSerializer(
             'merge_items',
             'sku',
             'description',  # Added description field
-            'mpn',
             'ipn',
-            'internal_part',
+            
             'internal_part_name',
+            'case_and_package',
         ]
 
     def __init__(self, *args, **kwargs):
@@ -588,13 +615,29 @@ class PurchaseOrderLineItemSerializer(
         )
         
         return queryset
-
+    mpn = serializers.CharField(
+            allow_null=True,
+            required=False,
+            write_only=True,   # ✅ import-only
+            label=_('MPN'),
+            help_text=_('Manufacturer Part Number from file')
+        )  
     part = serializers.PrimaryKeyRelatedField(
         queryset=part_models.SupplierPart.objects.all(),
         many=False,
         required=False,  # Changed to False to allow internal part creation
         allow_null=True,
         label=_('Supplier Part'),
+    )
+
+    base_part = serializers.PrimaryKeyRelatedField(
+        queryset=part_models.Part.objects.all(),
+        many=False,
+        required=False,
+        allow_null=True,
+        write_only=True,
+        label=_('Part'),
+        help_text=_('Internal part to add to this purchase order'),
     )
 
     quantity = serializers.FloatField(min_value=0, required=True)
@@ -610,7 +653,7 @@ class PurchaseOrderLineItemSerializer(
         if purchase_order.status not in PurchaseOrderStatusGroups.OPEN:
             raise ValidationError(_('Order is not open'))
         return purchase_order
-
+     
     received = serializers.FloatField(default=0, read_only=True)
     overdue = serializers.BooleanField(read_only=True, allow_null=True)
     total_price = serializers.FloatField(read_only=True)
@@ -681,12 +724,16 @@ class PurchaseOrderLineItemSerializer(
         help_text=_('SKU from file upload, will be set on supplier part')
     )
     
-    mpn = serializers.CharField(
-        source='part.manufacturer_part.MPN',
-        read_only=True,
-        allow_null=True,
-        label=_('MPN'),
+    base_part = serializers.PrimaryKeyRelatedField(
+    queryset=part_models.Part.objects.all(),
+    required=False,
+    allow_null=True,
+    write_only=True,
+    label=_('Base Part'),
+    help_text=_('Internal part selected from UI')
     )
+
+
     
     ipn = serializers.CharField(
         source='part.part.IPN',
@@ -698,7 +745,7 @@ class PurchaseOrderLineItemSerializer(
     # Changed to CharField to accept part name/IPN from file uploads
     internal_part = serializers.CharField(
         allow_null=True,
-        required=True,
+        required=False,
         write_only=True,  # Only for input, not output
         label=_('Internal Part'),
         help_text=_('Internal part name or IPN')
@@ -706,6 +753,14 @@ class PurchaseOrderLineItemSerializer(
     
     internal_part_name = serializers.CharField(
         source='part.part.name', read_only=True, label=_('Internal Part Name')
+    )
+ 
+    case_and_package = serializers.CharField(
+        allow_blank=True,
+        allow_null=True,
+        required=False,
+        label=_('Case / Package'),
+        help_text=_('Case and package information'),
     )
 
     def get_internal_part_by_identifier(self, identifier):
@@ -735,6 +790,73 @@ class PurchaseOrderLineItemSerializer(
             part = part_models.Part.objects.filter(description__icontains=identifier).first()
         
         return part
+    def get_internal_part_by_mpn(self, mpn):
+        """
+        Resolve internal Part using:
+        - Part.MPN
+        - ManufacturerPart.MPN
+        """
+        if not mpn:
+            return None
+
+        mpn = mpn.strip()
+
+        parts_qs = part_models.Part.objects.none()
+
+        # 1️⃣ Match Part.MPN (✅ correct field name)
+        parts_qs = parts_qs | part_models.Part.objects.filter(
+            MPN__iexact=mpn
+        )
+
+        # 2️⃣ Match ManufacturerPart.MPN
+        mp_part_ids = part_models.ManufacturerPart.objects.filter(
+            MPN__iexact=mpn
+        ).values_list('part_id', flat=True)
+
+        parts_qs = parts_qs | part_models.Part.objects.filter(
+            id__in=mp_part_ids
+        )
+
+        parts_qs = parts_qs.distinct()
+
+        if parts_qs.count() > 1:
+            raise ValidationError({
+                'mpn': _(f'Multiple internal parts found for MPN "{mpn}"')
+            })
+
+        return parts_qs.first()
+
+
+    def validate_mpn_against_internal_part(self, internal_part, mpn):
+        """
+        Validate uploaded MPN matches:
+        - internal_part.mpn
+        - OR ManufacturerPart.MPN
+        """
+        if not mpn or not internal_part:
+            return
+
+        mpn = mpn.strip()
+
+        # 1️⃣ Check custom Part.mpn
+        # part_mpn = getattr(internal_part, 'mpn', None)
+        # if part_mpn and part_mpn.lower() == mpn.lower():
+        #     return
+
+        # 2️⃣ Check ManufacturerPart MPNs
+        if internal_part.manufacturer_parts.filter(
+            MPN__iexact=mpn
+        ).exists():
+            return
+
+        # ❌ No match
+        raise ValidationError({
+            'mpn': _(
+                f'Uploaded MPN "{mpn}" does not match '
+                f'internal part "{internal_part.name}"'
+            )
+        })
+
 
     def get_or_create_supplier_part(self, internal_part, purchase_order, sku_from_file=None, description_from_file=None):
         """
@@ -854,46 +976,57 @@ class PurchaseOrderLineItemSerializer(
         
         supplier_part = data.get('part', None)
         internal_part_identifier = data.get('internal_part', None)
+        mpn_from_file = data.get('mpn')
         purchase_order = data.get('order', None)
         sku_from_file = data.get('sku', None)
         description_from_file = data.get('description', None)
-
+        base_part = data.get('base_part')
         if not purchase_order:
             raise ValidationError({'order': _('Purchase order must be specified')})
 
-        # Handle internal part lookup from identifier (name/IPN from file)
+        # Resolve internal part
         internal_part_obj = None
-        if internal_part_identifier:
-            internal_part_obj = self.get_internal_part_by_identifier(internal_part_identifier)
-            
-            if not internal_part_obj:
-                raise ValidationError({
-                    'internal_part': f'Internal part "{internal_part_identifier}" not found. '
-                                   'Please check the part name or IPN exists in the system.'
-                })
+        # 0️⃣ UI flow: base_part already provided (Part instance)
+        if base_part:
+            internal_part_obj = base_part
+        # 1️⃣ Import flow: internal_part string
+        elif internal_part_identifier:
+            internal_part_obj = self.get_internal_part_by_identifier(
+                internal_part_identifier
+            )
 
-        # Handle internal part upload logic
-        if internal_part_obj and not supplier_part:
-            # Create or get supplier part based on internal part with file data
+        # 2️⃣ Import flow: MPN only
+        elif mpn_from_file:
+            internal_part_obj = self.get_internal_part_by_mpn(mpn_from_file)
+
+        # if not internal_part_obj:
+        #     raise ValidationError({
+        #         'internal_part': _(
+        #             'Unable to resolve internal part using Internal Part or MPN'
+        #         )
+        #     })
+
+        # Validate MPN consistency
+        if mpn_from_file:
+            self.validate_mpn_against_internal_part(
+                internal_part_obj,
+                mpn_from_file
+            )
+
+        # Create / fetch supplier part
+        if not supplier_part:
             supplier_part = self.get_or_create_supplier_part(
-                internal_part_obj, 
+                internal_part_obj,
                 purchase_order,
                 sku_from_file=sku_from_file,
                 description_from_file=description_from_file
             )
             data['part'] = supplier_part
-            
-        elif not supplier_part and not internal_part_obj:
-            raise ValidationError({
-                'part': _('Either supplier part or internal part must be specified')
-            })
 
-        # Remove the processed fields from data as they're handled in supplier part creation
-        fields_to_remove = ['internal_part', 'sku', 'description']
-        for field in fields_to_remove:
-            if field in data:
-                del data[field]
-        
+        # Cleanup import-only fields
+        for field in ['base_part', 'internal_part', 'mpn', 'sku', 'description']:
+            data.pop(field, None)
+
         return data
 
     def create(self, validated_data):
@@ -906,7 +1039,6 @@ class PurchaseOrderLineItemSerializer(
         """Custom update method to handle internal part updates."""
         # internal_part identifier is already processed in validate() method
         return super().update(instance, validated_data)
-
 
 @register_importer()
 class PurchaseOrderExtraLineSerializer(
@@ -1267,6 +1399,7 @@ class SalesOrderSerializer(
             'shipping_label_url',
             'wordpress_order_id',
             'send_shipment',   # 👈 Add the new field
+            'batch',  # <-- add here
         ])
 
         read_only_fields = [
@@ -1384,12 +1517,12 @@ class SalesOrderSerializer(
         print("Created SalesOrder ID:", order.id)
         
         # Create a Zoho invoice
-        try:
-            create_zoho_invoice_fun(order.id) 
-        except Exception as e:
-            print(f"Error creating Zoho invoice: {e}")
-            raise serializers.ValidationError({'zoho_invoice': 'Failed to create Zoho invoice.'})
-        print("Zoho invoice created successfully for SalesOrder ID:", order.id)
+        # try:
+        #     create_zoho_invoice_fun(order.id) 
+        # except Exception as e:
+        #     print(f"Error creating Zoho invoice: {e}")
+        #     raise serializers.ValidationError({'zoho_invoice': 'Failed to create Zoho invoice.'})
+        # print("Zoho invoice created successfully for SalesOrder ID:", order.id)
         
         return order
 
@@ -1659,6 +1792,7 @@ class SalesOrderShipmentSerializer(NotesFieldMixin, InvenTreeModelSerializer):
             'checked_by',
             'reference',
             'tracking_number',
+            'awb_number',
             'invoice_number',
             'barcode_hash',
             'link',
@@ -1797,7 +1931,15 @@ class SalesOrderAllocationSerializer(InvenTreeModelSerializer):
 
 class SalesOrderShipmentCompleteSerializer(serializers.ModelSerializer):
     """Serializer for completing (shipping) a SalesOrderShipment."""
+    shipment_date = serializers.DateField(
+        required=False,
+        allow_null=True
+    )
 
+    delivery_date = serializers.DateField(
+        required=False,
+        allow_null=True
+    )
     class Meta:
         """Metaclass options."""
 
@@ -1840,12 +1982,11 @@ class SalesOrderShipmentCompleteSerializer(serializers.ModelSerializer):
         user = request.user if request else None
 
         # Extract shipping date (defaults to today's date)
-        now = current_date()
-        shipment_date = data.get('shipment_date', now)
-        if shipment_date is None:
-            # Shipment date should not be None - check above only
-            # checks if shipment_date exists in data
-            shipment_date = now
+        shipment_date = data.get('shipment_date')
+
+        if not shipment_date:
+            shipment_date = current_date()
+
 
         shipment.complete_shipment(
             user,

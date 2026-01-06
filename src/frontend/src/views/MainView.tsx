@@ -40,9 +40,9 @@ export default function MainView() {
   }, []);
 
   // Check if mobile
-  if (!allowMobile && checkMobile()) {
-    return <MobileAppView />;
-  }
+  // if (!allowMobile && checkMobile()) {
+  //   return <MobileAppView />;
+  // }
 
   // Main App component
   return <DesktopAppView />;
