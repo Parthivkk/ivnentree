@@ -162,7 +162,7 @@ export function AttachmentTable({
 
       api
         .post(url, formData, {
-          timeout: 30 * 1000,
+          timeout: 60 * 1000,
           onUploadProgress: (progressEvent) => {
             const progress = 100 * (progressEvent?.progress ?? 0);
             notifications.update({

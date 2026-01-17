@@ -41,6 +41,7 @@ from .api import (
 )
 from .magic_login import GetSimpleLoginView
 from .views import auth_request
+import project.api
 
 admin.site.site_header = 'InvenTree Admin'
 
@@ -56,6 +57,7 @@ apipatterns = [
     path('machine/', include(machine.api.machine_api_urls)),
     path('order/', include(order.api.order_api_urls)),
     path('part/', include(part.api.part_api_urls)),
+    path('project/', include(project.api.project_api_urls)),
     path('report/', include(report.api.report_api_urls)),
     path('search/', APISearchView.as_view(), name='api-search'),
     path('settings/', include(common.api.settings_api_urls)),

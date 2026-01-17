@@ -178,7 +178,7 @@ export function PurchaseOrderTable({
     title: t`Add Company`,
     fields: companyFields(),
     initialData: params,
-    follow: true,
+    follow: false,
     modelType: ModelType.company
   });
 

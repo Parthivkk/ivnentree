@@ -98,7 +98,9 @@ const RendererLookup: EnumDictionary<
   [ModelType.contenttype]: RenderContentType,
   [ModelType.selectionlist]: RenderSelectionList,
   [ModelType.error]: RenderError,
-  [ModelType.couriercompany]: (props: Readonly<InstanceRenderInterface>) => <UnknownRenderer model={ModelType.couriercompany} />
+  [ModelType.couriercompany]: (props: Readonly<InstanceRenderInterface>) => <UnknownRenderer model={ModelType.couriercompany} />,
+  [ModelType.project]: (props: Readonly<InstanceRenderInterface>) => <UnknownRenderer model={ModelType.project} />
+
 };
 
 export type RenderInstanceProps = {

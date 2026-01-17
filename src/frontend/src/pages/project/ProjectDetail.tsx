@@ -1,152 +1,116 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { Card, Title, Text, Table, Loader, Alert } from "@mantine/core";
-import { api } from '../../App';
+import { t } from '@lingui/core/macro';
+import { Stack, Divider, Alert } from '@mantine/core';
+import { useParams, useNavigate } from 'react-router-dom';
 
-interface User {
-  id: number;
-  username: string;
-  email?: string;
-}
+import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
+import { ModelType } from '@lib/enums/ModelType';
+import { UserRoles } from '@lib/enums/Roles';
 
-interface Part {
-  id: number;
-  name: string;
-  description?: string;
-}
+import { useInstance } from '../../hooks/UseInstance';
+import {
+  useEditApiFormModal,
+  useDeleteApiFormModal
+} from '../../hooks/UseForm';
+import { useUserState } from '../../states/UserState';
 
-interface Project {
-  id: number;
-  name: string;
-  description: string;
-  pathstring: string;
-  users: number[]; // raw IDs
-  parts: number[]; // raw IDs
-  assigned_users?: User[];
-  part_details?: Part[];
-}
+import InstanceDetail from '../../components/nav/InstanceDetail';
+import { PageDetail } from '../../components/nav/PageDetail';
+import { DetailsTable } from '../../components/details/Details';
+
+import {
+  OptionsActionDropdown,
+  EditItemAction,
+  DeleteItemAction
+} from '../../components/items/ActionDropdown';
+
+import { ProjectUsersTable } from '../../tables/project/ProjectUsersTable';
+import { ProjectPartsTable } from '../../tables/project/ProjectPartsTable';
 
 export default function ProjectDetail() {
-  const { id } = useParams<{ id: string }>();
-  const [project, setProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const user = useUserState();
 
-  useEffect(() => {
-    setLoading(true);
+  const {
+    instance: project,
+    instanceQuery,
+    refreshInstance
+  } = useInstance({
+    endpoint: ApiEndpoints.project_list,
+    pk: id
+  });
 
-    api
-      .get(`/api/part/project/${id}/`)
-      .then(async (res) => {
-        const projectData: Project = res.data;
+  if (!project) return null;
 
-        // fetch user details
-        const users = await Promise.all(
-          (projectData.users || []).map((uid) =>
-            api
-              .get(`/api/user/${uid}/`)
-              .then((r) => r.data)
-              .catch(() => null)
-          )
-        );
+  /* ---------------- EDIT PROJECT ---------------- */
+  const editProject = useEditApiFormModal({
+    url: ApiEndpoints.project_list,
+    pk: project.id, 
+    title: t`Edit Project`,
+    fields: {
+      name: { required: true },
+      description: {},
+      status: {}
+    },
+    onFormSuccess: refreshInstance
+  });
 
-        // fetch part details
-        const parts = await Promise.all(
-          (projectData.parts || []).map((pid) =>
-            api
-              .get(`/api/part/${pid}/`)
-              .then((r) => r.data)
-              .catch(() => null)
-          )
-        );
-
-        setProject({
-          ...projectData,
-          assigned_users: users.filter(Boolean),
-          part_details: parts.filter(Boolean),
-        });
-      })
-      .catch((err) =>
-        setError(err.message || "Failed to load project details")
-      )
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  if (loading) return <Loader />;
-  if (error) return <Alert color="red">{error}</Alert>;
-  if (!project) return <Alert>No project found</Alert>;
+  /* ---------------- DELETE PROJECT ---------------- */
+  const deleteProject = useDeleteApiFormModal({
+    url: ApiEndpoints.project_list,
+    pk: project.id,
+    title: t`Delete Project`,
+    onFormSuccess: () => navigate('/project/'),
+    preFormContent: (
+      <Alert color="red" title={t`This action cannot be undone`}>
+        {t`Are you sure you want to delete this project?`}
+      </Alert>
+    )
+  });
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Project Info */}
-      <Card shadow="sm" p="lg" radius="md" withBorder>
-        <Title order={2}>{project.name}</Title>
-        <Text c="dimmed" mb="md">
-          {project.description || "No description"}
-        </Text>
+    <>
+      {editProject.modal}
+      {deleteProject.modal}
 
-        <Text fw={500}>Path:</Text>
-        <Text mb="md">{project.pathstring}</Text>
-      </Card>
+      <InstanceDetail query={instanceQuery}>
+        <Stack gap="xs">
+          <PageDetail
+            title={project.name}
+            subtitle={project.description}
+            actions={[
+              <OptionsActionDropdown
+                tooltip={t`Project Actions`}
+                actions={[
+                  EditItemAction({
+                    hidden: !user.hasChangeRole(UserRoles.project),
+                    onClick: editProject.open
+                  }),
+                  DeleteItemAction({
+                    hidden: !user.hasDeleteRole(UserRoles.project),
+                    onClick: deleteProject.open
+                  })
+                ]}
+              />
+            ]}
+          />
 
-      {/* Assigned Users */}
-      <Card shadow="sm" p="lg" radius="md" withBorder>
-        <Title order={3} mb="md">
-          Assigned Users
-        </Title>
-        {project.assigned_users?.length ? (
-          <Table striped highlightOnHover withTableBorder>
-            <Table.Thead>
-              <Table.Tr>
-                {/* <Table.Th>ID</Table.Th> */}
-                <Table.Th>Username</Table.Th>
-                <Table.Th>Email</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {project.assigned_users.map((u) => (
-                <Table.Tr key={u.id}>
-                  {/* <Table.Td>{u.id}</Table.Td> */}
-                  <Table.Td>{u.username}</Table.Td>
-                  <Table.Td>{u.email || "-"}</Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        ) : (
-          <Text>No users assigned</Text>
-        )}
-      </Card>
+          <DetailsTable
+            fields={[
+              { name: 'name', label: t`Name`, type: 'string' },
+              { name: 'description', label: t`Description`, type: 'string' },
+              { name: 'status', label: t`Status`, type: 'string' }
+            ]}
+            item={project}
+          />
 
-      {/* Related Parts */}
-      <Card shadow="sm" p="lg" radius="md" withBorder>
-        <Title order={3} mb="md">
-          Related Parts
-        </Title>
-        {project.part_details?.length ? (
-          <Table striped highlightOnHover withTableBorder>
-            <Table.Thead>
-              <Table.Tr>
-                {/* <Table.Th>ID</Table.Th> */}
-                <Table.Th>Name</Table.Th>
-                <Table.Th>Description</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {project.part_details.map((p) => (
-                <Table.Tr key={p.id}>
-                  {/* <Table.Td>{p.id}</Table.Td> */}
-                  <Table.Td>{p.name}</Table.Td>
-                  <Table.Td>{p.description || "-"}</Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        ) : (
-          <Text>No parts linked</Text>
-        )}
-      </Card>
-    </div>
+          <Divider label={t`Users`} />
+          <ProjectUsersTable projectId={project.id} />
+
+          <Divider label={t`Parts`} />
+          <ProjectPartsTable projectId={project.id} />
+        </Stack>
+      </InstanceDetail>
+    </>
   );
 }
- 

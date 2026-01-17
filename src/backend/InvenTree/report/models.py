@@ -745,7 +745,14 @@ class LabelTemplate(TemplateUploadMixin, ReportTemplateBase):
         print(f"Final label context: {label_context}")
         
         context = {**base_context, **label_context}
-        
+        from django.urls import reverse
+
+        if request:
+            context["qr_data"] = request.build_absolute_uri(
+                f"http://103.251.17.212:8000/web/part/{instance.pk}/details"
+            )
+        else:
+            context["qr_data"] = f"http://103.251.17.212:8000/web/part/{instance.pk}/details"
         from part.models import BomItemSubstitute
 
         if context.get('include_substitute_parts'):
@@ -837,62 +844,132 @@ class LabelTemplate(TemplateUploadMixin, ReportTemplateBase):
         return context
 
 
+    """
+    Solution 2: Updated LabelTemplate.print() method with progress tracking
+    File: report/models.py
+
+    Replace your existing print() method in the LabelTemplate class with this:
+    """
+
     def print(self, items: list, plugin: InvenTreePlugin, output=None, options=None, request=None, **kwargs) -> DataOutput:
-            """Print labels for a list of items against this template."""
-            
-            logger.info(f"Printing {len(items)} labels against template '{self.name}' using plugin '{plugin.slug}'")
-            
-            # DEBUG: Print what's being passed to the plugin
-            print("="*60)
-            print("LabelTemplate.print() - About to call plugin.print_labels with:")
-            print(f"Template: {self}")
-            print(f"Output: {output}")
-            print(f"Items: {len(items)} items")
-            print(f"Request: {request}")
-            print(f"Options (printing_options): {options}")
-            print("="*60)
+        """Print labels for a list of items against this template.
+        
+        ✅ Solution 2: Includes progress tracking wrapper (no plugin changes needed)
+        """
+        from common.models import DataOutput
+        import threading
+        import time
+        
+        logger.info(f"Printing {len(items)} labels against template '{self.name}' using plugin '{plugin.slug}'")
+        
+        # DEBUG: Print what's being passed to the plugin
+        print("="*60)
+        print("LabelTemplate.print() - About to call plugin.print_labels with:")
+        print(f"Template: {self}")
+        print(f"Output: {output}")
+        print(f"Items: {len(items)} items")
+        print(f"Request: {request}")
+        print(f"Options (printing_options): {options}")
+        print("="*60)
 
-            if not output:
-                output = DataOutput.objects.create(
-                    user=request.user if request and request.user.is_authenticated else None,
-                    total=len(items),
-                    progress=0,
-                    complete=False,
-                    output_type=DataOutput.DataOutputTypes.LABEL,
-                    template_name=self.name,
-                    plugin=plugin.slug,
-                    output=None,
-                )
+        if not output:
+            output = DataOutput.objects.create(
+                user=request.user if request and request.user.is_authenticated else None,
+                total=len(items),
+                progress=0,
+                complete=False,
+                output_type=DataOutput.DataOutputTypes.LABEL,
+                plugin=plugin.slug,
+                template_name=self.name,
+                output=None,
+            )
 
-            if options is None:
-                options = {}
+        if options is None:
+            options = {}
 
-            try:
-                if hasattr(plugin, 'before_printing'):
-                    plugin.before_printing()
+        try:
+            if hasattr(plugin, 'before_printing'):
+                plugin.before_printing()
 
-                # The critical call - options are passed as printing_options
+            # ✅ SOLUTION 2: ADD PROGRESS TRACKING WRAPPER
+            if len(items) > 1:
+                # Flag to track when plugin finishes
+                plugin_finished = threading.Event()
+                
+                def simulate_progress():
+                    """Background thread to update progress based on time estimation."""
+                    start_time = time.time()
+                    total_items = len(items)
+                    
+                    # ⚙️ ADJUST THIS: Estimated time per label in seconds
+                    # Test with your setup and adjust accordingly
+                    estimated_time_per_item = 0.5  # 0.5 seconds per label
+                    total_estimated_time = total_items * estimated_time_per_item
+                    
+                    while not plugin_finished.is_set():
+                        elapsed = time.time() - start_time
+                        
+                        # Calculate progress based on elapsed time
+                        # Cap at 95% to leave room for final processing
+                        estimated_progress = min(
+                            int((elapsed / total_estimated_time) * total_items * 0.95),
+                            total_items - 1
+                        )
+                        
+                        # Only update if progress increased
+                        if estimated_progress > output.progress:
+                            output.progress = estimated_progress
+                            output.save(update_fields=['progress'])
+                            print(f"Progress: {estimated_progress}/{total_items} ({estimated_progress/total_items*100:.1f}%)")
+                        
+                        # Check every 0.5 seconds
+                        if plugin_finished.wait(timeout=0.5):
+                            break
+                
+                # Start progress simulation thread
+                progress_thread = threading.Thread(target=simulate_progress, daemon=True)
+                progress_thread.start()
+                
+                try:
+                    # Call the plugin to process all items
+                    plugin.print_labels(self, output, items, request, printing_options=options)
+                finally:
+                    # Signal the progress thread to stop
+                    plugin_finished.set()
+                    progress_thread.join(timeout=2)
+                    
+                    # Set final progress to 100%
+                    output.progress = len(items)
+                    output.complete = True
+                    output.save()
+                    print(f"✓ Printing complete: {len(items)}/{len(items)} (100%)")
+            else:
+                # Single item - no progress simulation needed
                 plugin.print_labels(self, output, items, request, printing_options=options)
+                output.progress = len(items)
+                output.complete = True
+                output.save()
 
-                if hasattr(plugin, 'after_printing'):
-                    plugin.after_printing()
-            except ValidationError as e:
-                output.delete()
-                raise e
-            except Exception as e:
-                output.delete()
-                InvenTree.exceptions.log_error('print_labels', plugin=plugin.slug)
-                raise ValidationError([_('Error printing labels'), str(e)])
+            if hasattr(plugin, 'after_printing'):
+                plugin.after_printing()
+                
+        except ValidationError as e:
+            output.delete()
+            raise e
+        except Exception as e:
+            output.complete = True
+            output.save()
+            InvenTree.exceptions.log_error('print_labels', plugin=plugin.slug)
+            raise ValidationError([_('Error printing labels'), str(e)])
 
-            output.refresh_from_db()
-             # NEW: Clear cached options after printing
-            if hasattr(self, '_cached_printing_options'):
-                    delattr(self, '_cached_printing_options')
-                    print("Cleared cached printing options")
-    
-            return output
+        output.refresh_from_db()
+        
+        # Clear cached options after printing
+        if hasattr(self, '_cached_printing_options'):
+            delattr(self, '_cached_printing_options')
+            print("Cleared cached printing options")
 
-
+        return output
 
 
 class ReportSnippet(TemplateUploadMixin, models.Model):

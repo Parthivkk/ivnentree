@@ -145,6 +145,22 @@ class GlobalSettingsSerializer(SettingsSerializer):
 
         overrides = global_setting_overrides()
         return obj.key in overrides
+from rest_framework import serializers
+
+class EmptyStringToNullDateMixin:
+    """
+    Convert "" → None ONLY for DateField fields
+    """
+
+    def to_internal_value(self, data):
+        data = data.copy()
+
+        for field_name, field in self.fields.items():
+            if isinstance(field, serializers.DateField):
+                if data.get(field_name) == '':
+                    data[field_name] = None
+
+        return super().to_internal_value(data)
 
 
 class UserSettingsSerializer(SettingsSerializer):

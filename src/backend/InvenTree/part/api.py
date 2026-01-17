@@ -2056,9 +2056,30 @@ class PartHTMLFileViewSet(viewsets.ModelViewSet):
             )
 
     def perform_create(self, serializer):
-        """Override to add any additional logic when creating HTML files."""
-        # You can add custom logic here if needed
-        serializer.save()
+        instance = serializer.save()
+
+        uploaded_file = instance.file
+
+        # Open in TEXT mode
+        uploaded_file.open('r')
+        original_html = uploaded_file.read()
+        uploaded_file.close()
+
+        from .utils.html_injector import inject_inventree_support
+
+        modified_html = inject_inventree_support(
+            original_html,
+            api_url='http://103.251.17.212:8000/api/',
+            token='inv-1c8eb0f775ca646d73d03d5dd3b2bb63885b5888-20251127'
+        )
+
+        # Overwrite file safely
+        uploaded_file.open('w')
+        uploaded_file.write(modified_html)
+        uploaded_file.close()
+
+        instance.save()
+
         
     def perform_update(self, serializer):
         """Override to add any additional logic when updating HTML files."""
@@ -2642,7 +2663,7 @@ class PartOrderExportAPIView(APIView):
         )
 
         INDIA_COUNTRIES = ["India", "IN"]
-        USA_COUNTRIES = ["United States", "United States (US)", "USA", "US"]
+        USA_COUNTRIES = ["United States", "United States (US)", "USA", "US", "United  States of America"]
 
         # ----------------------------
         # REGION FILTER
@@ -2661,7 +2682,7 @@ class PartOrderExportAPIView(APIView):
 
         elif region == "international":
             # India + USA excluded
-            qs = qs.exclude(order__address__country__in=INDIA_COUNTRIES + USA_COUNTRIES)
+            qs = qs.exclude(order__address__country__in=INDIA_COUNTRIES)
 
         elif region == "international_non_usa":
             # ✅ SAME AS ABOVE (explicit)

@@ -336,6 +336,27 @@ class InvenTreeModelSerializer(serializers.ModelSerializer):
 
         return instance
 
+    def to_internal_value(self, data):
+        """
+        GLOBAL FIX:
+        Convert empty string ("") → None for nullable DateField / DateTimeField.
+
+        This prevents errors like:
+        "Date has wrong format. Use YYYY-MM-DD"
+
+        Applies to ALL InvenTree serializers.
+        """
+        if isinstance(data, dict):
+            for field_name, field in self.fields.items():
+                if (
+                    isinstance(field, (serializers.DateField, serializers.DateTimeField))
+                    and field.allow_null
+                    and data.get(field_name) == ''
+                ):
+                    data[field_name] = None
+
+        return super().to_internal_value(data)
+
     def run_validation(self, data=empty):
         """Perform serializer validation.
 

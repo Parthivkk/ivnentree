@@ -251,6 +251,22 @@ export default function SalesOrderDetail() {
       },
       {
         type: 'text',
+        name: 'email',
+        label: t`Contact Email`,
+        icon: 'email',
+        copy: true,
+        hidden: order.contact_detail?.email || !order.email 
+      },
+      {
+        type: 'text',
+        name: 'phone',
+        label: t`Contact Phone`,
+        icon: 'phone',
+        copy: true,
+        hidden: order.contact_detail?.phone || !order.phone
+      },
+      {
+        type: 'text',
         name: 'contact_detail.email',
         label: t`Contact Email`,
         icon: 'email',

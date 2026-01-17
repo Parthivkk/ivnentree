@@ -2904,58 +2904,64 @@ def build_sales_order_label(order) -> str:
     ]
 
     # ---------- Get the correct shipment date -------------
-    shipment_date = None
+    # shipment_date = None
     
-    print(f"Debug - Order status: {getattr(order, 'status', 'Unknown')}")
-    print(f"Debug - Order has shipments attr: {hasattr(order, 'shipments')}")
+    # print(f"Debug - Order status: {getattr(order, 'status', 'Unknown')}")
+    # print(f"Debug - Order has shipments attr: {hasattr(order, 'shipments')}")
     
-    if hasattr(order, "shipments"):
-        try:
-            print(f"Debug - Attempting to access shipments.all()")
-            shipments = order.shipments.all()
-            print(f"Debug - Found {len(shipments)} shipments")
+    # if hasattr(order, "shipments"):
+    #     try:
+    #         print(f"Debug - Attempting to access shipments.all()")
+    #         shipments = order.shipments.all()
+    #         print(f"Debug - Found {len(shipments)} shipments")
             
-            for shipment in shipments:
-                print(f"Debug - Checking shipment: {shipment.id if hasattr(shipment, 'id') else 'Unknown ID'}")
+    #         for shipment in shipments:
+    #             print(f"Debug - Checking shipment: {shipment.id if hasattr(shipment, 'id') else 'Unknown ID'}")
                 
-                possible_date_fields = ['date', 'shipment_date', 'completed_date', 'created_date', 'creation_date']
-                print(f"Debug - Shipment attributes: {dir(shipment)}")
+    #             possible_date_fields = ['date', 'shipment_date', 'completed_date', 'created_date', 'creation_date']
+    #             print(f"Debug - Shipment attributes: {dir(shipment)}")
                 
-                for field_name in possible_date_fields:
-                    if hasattr(shipment, field_name) and getattr(shipment, field_name):
-                        date_value = getattr(shipment, field_name)
-                        print(f"Debug - Found date in field '{field_name}': {date_value}")
-                        shipment_date = date_value
-                        break
+    #             for field_name in possible_date_fields:
+    #                 if hasattr(shipment, field_name) and getattr(shipment, field_name):
+    #                     date_value = getattr(shipment, field_name)
+    #                     print(f"Debug - Found date in field '{field_name}': {date_value}")
+    #                     shipment_date = date_value
+    #                     break
                 
-                if shipment_date:
-                    break
+    #             if shipment_date:
+    #                 break
                     
-        except Exception as e:
-            print(f"Debug - Error accessing shipments: {e}")
+    #     except Exception as e:
+    #         print(f"Debug - Error accessing shipments: {e}")
     
-    if not shipment_date:
-        try:
-            print("Debug - Trying to access shipment_date through order.completed_shipments")
-            if hasattr(order, "completed_shipments") and order.completed_shipments:
-                for shipment in order.completed_shipments.all():
-                    if hasattr(shipment, "date") and shipment.date:
-                        print(f"Debug - Found date in completed_shipments: {shipment.date}")
-                        shipment_date = shipment.date
-                        break
-        except Exception as e:
-            print(f"Debug - Error accessing completed_shipments: {e}")
+    # if not shipment_date:
+    #     try:
+    #         print("Debug - Trying to access shipment_date through order.completed_shipments")
+    #         if hasattr(order, "completed_shipments") and order.completed_shipments:
+    #             for shipment in order.completed_shipments.all():
+    #                 if hasattr(shipment, "date") and shipment.date:
+    #                     print(f"Debug - Found date in completed_shipments: {shipment.date}")
+    #                     shipment_date = shipment.date
+    #                     break
+    #     except Exception as e:
+    #         print(f"Debug - Error accessing completed_shipments: {e}")
     
-    if not shipment_date and hasattr(order, "shipment_date") and order.shipment_date:
-        print(f"Debug - Using order.shipment_date: {order.shipment_date}")
-        shipment_date = order.shipment_date
+    # if not shipment_date and hasattr(order, "shipment_date") and order.shipment_date:
+    #     print(f"Debug - Using order.shipment_date: {order.shipment_date}")
+    #     shipment_date = order.shipment_date
     
-    if not shipment_date:
-        print("Debug - No shipment date found, using today's date")
-        shipment_date = date.today()
-        print(f"Debug - Today's date: {shipment_date}")
+    # if not shipment_date:
+    #     print("Debug - No shipment date found, using today's date")
+    #     shipment_date = date.today()
+    #     print(f"Debug - Today's date: {shipment_date}")
     
-    print(f"Debug - Final shipment date: {shipment_date}")
+    # print(f"Debug - Final shipment date: {shipment_date}")|
+    print("Debug - Generating new shipment, ignoring previous shipments")
+
+    shipment_date = date.today()
+
+    print(f"Debug - Shipment date set to today's date: {shipment_date}")
+
 
     # ---------- Get tracking number & invoice from latest shipment ----
 
@@ -4206,7 +4212,7 @@ def create_zoho_invoice_fun(order_id):
             shipping_charge = get_wordpress_shipping_charge(order.wordpress_order_id)
             print(f"[DEBUG] Shipping charge from WordPress: {shipping_charge}")
         else:
-            shipping_charge = 120.0   # ✅ Default changed from 100.0 → 120.0
+            shipping_charge = 110.0   # ✅ Default changed from 100.0 → 120.0
             print(f"[DEBUG] Default shipping charge applied: {shipping_charge}")
 
         # ------------------- Check Existing Invoice -------------------
@@ -6426,6 +6432,69 @@ class SalesOrderGenerateInvoice(APIView):
             print(f"💥 Error: {e}\n{tb}")
             return JsonResponse({"error": str(e)}, status=500)
 
+    def get_billing_and_shipping_address(self, order):
+        """
+        Resolve billing and shipping addresses with DEBUG output
+        """
+
+        print("\n================ ADDRESS RESOLUTION START ================")
+        print(f"🧾 Order: {order.reference}")
+
+        billing_addr = None
+        shipping_addr = None
+
+        customer = getattr(order, "customer", None)
+
+        # ---------------- SHIPPING ADDRESS ----------------
+        if getattr(order, "address", None):
+            shipping_addr = order.address
+            print("🚚 Shipping address found from SalesOrder.address")
+            print(f"   ➜ {shipping_addr}")
+
+        elif customer and hasattr(customer, "primary_address"):
+            shipping_addr = customer.primary_address
+            print("🚚 Shipping address fallback to customer primary address")
+            print(f"   ➜ {shipping_addr}")
+
+        else:
+            print("❌ No shipping address found")
+
+        # ---------------- BILLING ADDRESS ----------------
+        if customer:
+            print(f"👤 Customer: {customer.name}")
+            all_addresses = customer.addresses.all()
+            print(f"📍 Customer has {all_addresses.count()} addresses")
+
+            billing_keywords = ['billing', 'bill', 'invoice']
+
+            for addr in all_addresses:
+                title = (addr.title or "").lower()
+                print(f"🔍 Checking address title: '{addr.title}'")
+
+                if any(k in title for k in billing_keywords):
+                    billing_addr = addr
+                    print("✅ Billing address MATCH FOUND")
+                    print(f"   ➜ {billing_addr}")
+                    break
+
+            if not billing_addr:
+                print("⚠️ No billing keyword found in any address title")
+
+        else:
+            print("❌ Order has no customer linked")
+
+        # ---------------- FALLBACK ----------------
+        if not billing_addr:
+            billing_addr = shipping_addr
+            print("🔁 Billing address fallback to shipping address")
+
+        print("\n📦 FINAL RESULT")
+        print(f"🏷 Billing Address : {billing_addr}")
+        print(f"🚚 Shipping Address: {shipping_addr}")
+        print("================ ADDRESS RESOLUTION END =================\n")
+
+        return billing_addr, shipping_addr
+
     def prepare_invoice_data(self, order):
         print(f"   📋 Preparing invoice data for Order: {order.reference}")
 
@@ -6484,43 +6553,31 @@ class SalesOrderGenerateInvoice(APIView):
         print(f"   👤 Customer Name: {full_name}")
 
         # ---------------- Address Details ----------------
-        addr = None
+        billing_addr, shipping_addr = self.get_billing_and_shipping_address(order)
 
-        # 1️⃣ SAID BY YOU: Address manually selected in Sales Order
-        if getattr(order, "address", None):
-            addr = order.address
-            print("📍 Using Sales Order assigned address")
+        if not shipping_addr:
+            raise ValueError(f"No shipping address found for order {order.reference}")
 
-        # 2️⃣ Fallback: Customer primary address
-        elif is_obj and getattr(cust, "primary_address", None):
-            addr = cust.primary_address
-            print("📍 Using customer primary address")
+        # ---------------- Bill To ----------------
+        bill_to_data = {
+            'name': full_name,
+            'address': getattr(billing_addr, "line1", ""),
+            'address_line2': getattr(billing_addr, "line2", ""),
+            'city': getattr(billing_addr, "postal_city", ""),
+            'pincode': getattr(billing_addr, "postal_code", ""),
+            'state': getattr(billing_addr, "province", ""),
+            'country': getattr(billing_addr, "country", "India"),
+        }
 
-        else:
-            print(f"⚠ No address found for order {order.reference}")
-
-        if addr:
-            bill_to_data = {
-                'name': full_name,
-                'address': getattr(addr, "line1", ""),
-                'address_line2': getattr(addr, "line2", ""),
-                'city': getattr(addr, "postal_city", ""),
-                'pincode': getattr(addr, "postal_code", ""),
-                'state': getattr(addr, "province", ""),
-                'country': getattr(addr.country, "name", str(addr.country)) if addr.country else "India",
-            }
-
-            ship_to_data = {
-                'address': getattr(addr, "line1", ""),
-                'address_line2': getattr(addr, "line2", ""),
-                'city': getattr(addr, "postal_city", ""),
-                'pincode': getattr(addr, "postal_code", ""),
-                'state': getattr(addr, "province", ""),
-                'country': getattr(addr.country, "name", str(addr.country)) if addr.country else "India"
-            }
-        else:
-            print(f"❌ Shipping address not found for order {order.reference}")
-            return None
+        # ---------------- Ship To ----------------
+        ship_to_data = {
+            'address': getattr(shipping_addr, "line1", ""),
+            'address_line2': getattr(shipping_addr, "line2", ""),
+            'city': getattr(shipping_addr, "postal_city", ""),
+            'pincode': getattr(shipping_addr, "postal_code", ""),
+            'state': getattr(shipping_addr, "province", ""),
+            'country': getattr(shipping_addr, "country", "India"),
+        }
 
         # ---------------- Contact Info ----------------
         def first_nonempty(*vals):
@@ -6530,12 +6587,13 @@ class SalesOrderGenerateInvoice(APIView):
         phone_raw = first_nonempty(
             getattr(contact, "phone", None) if contact else None,
             getattr(cust, "phone", None),
-            getattr(addr, "phone", None) if addr else None,
+            getattr(shipping_addr, "phone", None),
         )
+
         email_raw = first_nonempty(
             getattr(contact, "email", None) if contact else None,
             getattr(cust, "email", None),
-            getattr(addr, "email", None) if addr else None,
+            getattr(shipping_addr, "email", None),
         )
 
         phone = phone_raw.strip() if phone_raw else "N/A"

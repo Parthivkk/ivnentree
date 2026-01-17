@@ -316,6 +316,8 @@ INSTALLED_APPS = [
     'django_mailbox',  # For email import
     'anymail',  # For email sending/receiving via ESPs
     "django_extensions",
+    'project'
+
 ]
 
 MIDDLEWARE = CONFIG.get(

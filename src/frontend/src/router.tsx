@@ -238,7 +238,7 @@ export const routes = (
       </Route>
       <Route path="project/">
         <Route index element={<ProjectList />} />
-        <Route path="/project/:id" element={<ProjectDetail />} />
+        <Route path=":id/*" element={<ProjectDetail />} />
       </Route>
     </Route>
 

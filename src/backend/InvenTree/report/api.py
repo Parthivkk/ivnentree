@@ -147,11 +147,14 @@ class LabelPrint(GenericAPIView):
 
         # Plugin information provided?
         if self.request:
-            plugin_key = self.request.data.get('plugin', '')
+            # plugin_key = self.request.data.get('plugin', '')
+            plugin_key = self.request.data.get('plugin')
             # Legacy url based lookup
             if not plugin_key:
                 plugin_key = self.request.query_params.get('plugin', '')
-            plugin = self.get_plugin_class(plugin_key)
+            plugin = None
+            if plugin_key:
+                plugin = self.get_plugin_class(plugin_key)
             plugin_serializer = self.get_plugin_serializer(plugin)
 
             if plugin_serializer:
@@ -179,7 +182,8 @@ class LabelPrint(GenericAPIView):
         items = serializer.validated_data['items']
 
         # Default to the InvenTreeLabelPlugin
-        plugin_key = InvenTreeLabelPlugin.NAME.lower()
+        # plugin_key = InvenTreeLabelPlugin.NAME.lower()
+        plugin_key = None
 
         if plugin_config := serializer.validated_data.get('plugin', None):
             plugin_key = plugin_config.key

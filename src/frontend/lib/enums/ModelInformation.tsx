@@ -281,5 +281,14 @@ export const ModelInformationDict: ModelDict = {
     label_multiple: () => t`Courier Companies`,
     api_endpoint: ApiEndpoints.courier_company_list,
     icon: 'group'
-  }
+  },
+  project: {
+    label: () => t`Project`,
+    label_multiple: () => t`Projects`,
+    url_overview: '/project',
+    url_detail: '/project/:pk',
+    api_endpoint: ApiEndpoints.project_list,
+    icon: 'project'
+  },
+
 };

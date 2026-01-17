@@ -252,8 +252,10 @@ export enum ApiEndpoints {
   config_list = 'admin/config/',
 
   html_file_list = '/api/part/html-files/',
-  part_project_list = '/api/part/project/',
-  project_list = '/api/part/project/',
+  project_list = '/api/project/',
+  project_detail = '/api/project/:id/',
+  project_user_list = '/api/project/users/',
+  project_part_list = '/api/project/parts/',
   component_checklist = '/api/part/component-checklist/?part=:id',
   component_checklist_item = 'part/component-checklist/:id/',
   component_checklist_upload = 'part/component-checklist/upload/',

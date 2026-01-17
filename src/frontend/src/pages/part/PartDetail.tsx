@@ -109,6 +109,7 @@ import HtmlViewerPanel from '../../tables/part/HtmlViewerPanel';
 import PartProjectsTable from '../../tables/part/PartProjectsTable';
 import ComponentVerificationChecklist from '../../tables/part/ComponentVerificationChecklist';
 import PartOrderSummary from "./PartSalesSummary";
+import { ProjectTable } from '../../tables/project/ProjectTable';
 
 /**
  * Detail view for a single Part instance
@@ -729,7 +730,7 @@ export default function PartDetail() {
         label: t`Projects`,
         icon: <IconFolder />,
         content: part?.pk ? (
-          <PartProjectsTable partId={part?.pk} />
+          <ProjectTable partId={part.pk} />
         ) : (
           <Skeleton />
         )

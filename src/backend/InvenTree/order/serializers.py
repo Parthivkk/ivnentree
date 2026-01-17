@@ -309,19 +309,6 @@ class AbstractExtraLineMeta:
         'link',
     ]
 
-from rest_framework import serializers
-
-class NullableDateField(serializers.DateField):
-    """
-    DRF DateField that accepts:
-    - ""
-    - None
-    - valid YYYY-MM-DD
-    """
-    def to_internal_value(self, value):
-        if value in ('', None):
-            return None
-        return super().to_internal_value(value)
 
 @register_importer()
 class PurchaseOrderSerializer(
@@ -332,11 +319,7 @@ class PurchaseOrderSerializer(
     InvenTreeModelSerializer,
 ):
     """Serializer for a PurchaseOrder object."""
- # ✅ ADD THESE LINES
-    start_date = NullableDateField(required=False, allow_null=True)
-    target_date = NullableDateField(required=False, allow_null=True)
-    received_date = NullableDateField(required=False, allow_null=True)
-    complete_date = NullableDateField(required=False, allow_null=True)
+ 
     class Meta:
         """Metaclass options."""
 
@@ -1380,6 +1363,32 @@ class SalesOrderSerializer(
         latest_shipment = obj.shipments.order_by('-shipment_date').first()
         return latest_shipment.send_shipment if latest_shipment else None
 
+    email = serializers.SerializerMethodField()
+    phone = serializers.SerializerMethodField()
+
+    def get_email(self, obj):
+        # 1️⃣ Contact email has priority
+        if obj.contact and obj.contact.email:
+            return obj.contact.email
+
+        # 2️⃣ Fallback to company email
+        if obj.customer and obj.customer.email:
+            return obj.customer.email
+
+        return None
+
+
+    def get_phone(self, obj):
+        # 1️⃣ Contact phone has priority
+        if obj.contact and obj.contact.phone:
+            return obj.contact.phone
+
+        # 2️⃣ Fallback to company phone
+        if obj.customer and obj.customer.phone:
+            return obj.customer.phone
+
+        return None
+
     class Meta:
         """Metaclass options."""
 
@@ -1400,6 +1409,8 @@ class SalesOrderSerializer(
             'wordpress_order_id',
             'send_shipment',   # 👈 Add the new field
             'batch',  # <-- add here
+            'email',
+            'phone',
         ])
 
         read_only_fields = [
