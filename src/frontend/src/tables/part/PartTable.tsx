@@ -103,6 +103,18 @@ function partTableColumns(): TableColumn[] {
     //   defaultVisible: false
     // },
     {
+      accessor: 'label_generated_at',  // New accessor for label generation timestamp
+      title: t`Label Generated At`,
+      sortable: true,
+      render: (record: any) => {
+        const labelGenerationRecord = record?.label_generation_records ?? [];
+        if (labelGenerationRecord.length > 0) {
+          return labelGenerationRecord[0]?.generated_at ?? t`No Data`;  // Return generated_at from the first record
+        }
+        return t`No Label Generated`;  // Fallback text if no record found
+      },
+    },
+    {
       accessor: 'location_details',  // New column for location details
       title: t`Location Details`,
       sortable: true,

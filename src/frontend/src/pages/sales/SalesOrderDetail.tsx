@@ -360,7 +360,9 @@ export default function SalesOrderDetail() {
 
   const soStatus = useStatusCodes({ modelType: ModelType.salesorder });
 
-  const salesOrderFields = useSalesOrderFields({});
+  const salesOrderFields = useSalesOrderFields({
+    isEdit: true
+  });
 
   const editSalesOrder = useEditApiFormModal({
     url: ApiEndpoints.sales_order_list,

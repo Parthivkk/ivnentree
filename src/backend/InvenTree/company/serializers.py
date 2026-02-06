@@ -217,6 +217,15 @@ class CompanySerializer(
         country = data.get('country')
         gst_number = data.get('gst_number', '').strip()
 
+        name = data.get('name')
+        individual_name = data.get('individual_name')
+
+        # 🔴 Require at least one name
+        if not name and not individual_name:
+            raise serializers.ValidationError(
+                'Either company name or individual name must be provided.'
+            )
+
         # If country is India, GST number is required
         if country == 'India' and not gst_number:
             raise serializers.ValidationError({'gst_number': 'GST number is required for companies based in India.'})

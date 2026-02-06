@@ -822,6 +822,7 @@ def compute_fifo_fulfillment(queryset):
 
     return order_status
 
+from django.db.models import Exists, OuterRef
 
 class SalesOrderFilter(OrderFilter):
     """Custom API filters for the SalesOrderList endpoint."""
@@ -5230,7 +5231,287 @@ def record_scan(barcode, order, shipment, user, status, message, log):
 #         except Exception as e:
 #             print(f"⚠️ Failed to re-enable invoice sync: {e}")
 
+# def scan_and_ship_order(request, barcode):
+#     print("\n========== [SCAN & SHIP DEBUG START] ==========")
+#     print(f"📦 Scanned Barcode: {barcode}")
+#     user = request.user
+#     print(f"👤 Logged-in User: {user}")
+
+#     # 🔕 Disable invoice sync while we do bulk operations
+#     disable_invoice_sync()
+
+#     allocation_errors = []
+#     shipment_errors = []
+#     debug_log = []
+
+#     try:
+#         # === Step 0: Locate order ===
+#         try:
+#             order = SalesOrder.objects.get(reference=barcode)
+#             print(f"✅ Order Found: {order.reference}")
+#             print(f"   → Status: {order.get_status_display()}")
+#             print(f"   → Customer: {getattr(order.customer, 'name', 'N/A')}")
+#             print(f"   → Lines Count: {order.lines.count()}")
+#         except SalesOrder.DoesNotExist:
+#             print("❌ Order not found in database.")
+#             print("========== [SCAN & SHIP DEBUG END] ==========")
+#             record_scan(barcode, None, None, user, "error", f"Order {barcode} not found.", [])
+#             return Response({
+#                 "status": "error",
+#                 "message": f"Order {barcode} not found.",
+#                 "errors": ["Order not found in system."]
+#             }, status=status.HTTP_404_NOT_FOUND)
+
+#         if order.status in [15, 20, 30]:
+#             print(f"⚠️ Order {order.reference} already shipped or completed. (status={order.status})")
+#             print("========== [SCAN & SHIP DEBUG END] ==========")
+#             record_scan(barcode, order, None, user, "warning", f"Order {order.reference} already shipped or completed.", [])
+#             return Response({
+#                 "status": "warning",
+#                 "message": f"Order {order.reference} already shipped or completed.",
+#                 "order_status": order.get_status_display()
+#             }, status=status.HTTP_400_BAD_REQUEST)
+            
+#         # === NEW Step 1.5: Issue order BEFORE allocation ===
+#         if order.can_issue:
+#             print("📄 Issuing order...")
+#             order.issue_order()
+#             order.refresh_from_db()
+#             debug_log.append(f"Order issued on {order.issue_date}")
+
+#         # === Step 1: Skip if already shipped ===
+
+#         print("\n🔒 Starting transaction...")
+#         # =======================
+#         #   TRANSACTION BLOCK
+#         # =======================
+#         with transaction.atomic():
+
+#             # === Step 2: Fetch lines ===
+#             lines = order.lines.all()
+#             print(f"🧾 Processing {lines.count()} line(s)")
+#             debug_log.append(f"Processing {lines.count()} order line(s)")
+
+#             # === Step 3: Find or create shipment ===
+#             shipment = SalesOrderShipment.objects.filter(
+#                 order=order,
+#                 shipment_date__isnull=True
+#             ).first()
+
+#             if shipment:
+#                 print(f"📦 Using existing open shipment: {shipment.reference}")
+#             else:
+#                 existing_count = SalesOrderShipment.objects.filter(order=order).count()
+#                 next_number = existing_count + 1
+
+#                 first_shipment = (
+#                     SalesOrderShipment.objects.filter(order=order)
+#                     .exclude(invoice_number__isnull=True)
+#                     .exclude(invoice_number__exact="")
+#                     .order_by("id")
+#                     .first()
+#                 )
+
+#                 first_invoice_number = getattr(first_shipment, "invoice_number", None)
+#                 first_company = getattr(first_shipment, "courier_company_id", None)
+
+#                 print(f"📦 Creating new Shipment: {next_number}")
+#                 shipment = SalesOrderShipment.objects.create(
+#                     order=order,
+#                     reference=str(next_number),
+#                     notes="Auto-created via scan_and_ship_order",
+#                     checked_by=user,
+#                     invoice_number=first_invoice_number,
+#                     courier_company_id=first_company,
+#                 )
+#                 print(f"✅ Shipment Created: {shipment.reference}")
+
+#             # === Step 4: Allocate stock ===
+#             for line in lines:
+#                 part = line.part
+#                 part_code = getattr(part, "IPN", None) or getattr(part, "name", "UnknownPart")
+
+#                 required_qty = float(line.quantity - line.allocated_quantity())
+                
+#                 print(f"\n➡️ Line {line.pk}: {part_code}")
+#                 print(f"   Ordered: {line.quantity}")
+#                 print(f"   Shipped: {line.shipped}")
+#                 print(f"   Remaining to allocate: {required_qty}")
+
+#                 # ✅ Nothing left to allocate
+#                 if required_qty <= 0:
+#                     print("   ✅ Already fully allocated/shipped, skipping.")
+#                     continue
+
+#                 remaining_qty = required_qty
+
+#                 stock_items = (
+#                     StockItem.objects
+#                     .filter(StockItem.IN_STOCK_FILTER, part=part)
+#                     .order_by('expiry_date', 'pk')
+#                 )
+
+#                 for item in stock_items:
+#                     if remaining_qty <= 0:
+#                         break
+
+#                     available_qty = float(item.unallocated_quantity())
+
+#                     if available_qty <= 0:
+#                         continue
+
+#                     alloc_qty = min(available_qty, remaining_qty)
+
+#                     SalesOrderAllocation.objects.create(
+#                         line=line,
+#                         item=item,
+#                         quantity=alloc_qty,
+#                         shipment=shipment
+#                     )
+
+#                     remaining_qty -= alloc_qty
+#                     debug_log.append(f"Allocated {alloc_qty}x {part_code}")
+
+#                 if remaining_qty > 0:
+#                     msg = f"Not enough stock available for {part_code}"
+#                     allocation_errors.append(msg)
+
+#             # If ANY allocation failed → rollback transaction
+#             if allocation_errors:
+#                 print("⚠️ Allocation Errors Detected, rolling back...")
+#                 record_scan(barcode, order, shipment, user, "partial_error", "Allocation failed.", debug_log)
+#                 return Response({
+#                     "status": "partial_error",
+#                     "message": "Allocation failed for one or more items.",
+#                     "errors": allocation_errors,
+#                     "log": debug_log
+#                 }, status=status.HTTP_207_MULTI_STATUS)
+
+#             # We do NOT call complete_shipment() here anymore.
+#             # Just ensure shipment + allocations are saved by committing this transaction.
+
+#         # ===========================
+#         #   AFTER TRANSACTION COMMIT
+#         # ===========================
+#         print("\n✅ Allocation transaction committed.")
+#         print(f"📦 Completing shipment {shipment.reference} OUTSIDE transaction...")
+
+#         try:
+
+#             # === Step 4.5: Issue the order if not already issued ===
+
+#             if hasattr(shipment, "complete_shipment"):
+
+#                 if shipment.allocations.count() == 0:
+#                     shipment_errors.append("No allocations found for shipment")
+#                     raise Exception("Shipment has no allocations")
+
+#                 shipment.complete_shipment(user)
+
+#                 shipment.refresh_from_db()
+#                 order.refresh_from_db()
+
+#                 print(f"✅ Shipment {shipment.reference} completed.")
+#                 print(f"   → shipment_date: {shipment.shipment_date}")
+#                 debug_log.append(f"Shipment {shipment.reference} completed with date {shipment.shipment_date}")
+
+#                 # # === Step 5.1 Email (non-blocking) ===
+#                 try:
+#                     import threading
+
+#                     print("📧 Preparing shipment email payload...")
+
+#                     part_details = [{
+#                         "quantity": float(line.quantity),
+#                         "sale_price": float(
+#                             getattr(line.sale_price, "amount", line.sale_price or 0)
+#                         ),
+#                         "part_detail": {
+#                             "name": line.part.name or getattr(line.part, "IPN", None) or "UnknownPart",
+#                             "description": getattr(line.part, "description", ""),
+#                             "image": getattr(line.part, "get_image_url", lambda: "")()
+#                                 if hasattr(line.part, "get_image_url") else ""
+#                         }
+#                     } for line in order.lines.all()]
+
+#                     email_payload = {
+#                         "name": getattr(order.customer, "name", None)
+#                                 or getattr(order.customer, "individual_name", "Customer"),
+#                         "email": getattr(order.customer, "email", None),
+#                         "tracking_number": shipment.tracking_number,
+#                         "order_id": getattr(order, "wordpress_order_id", None) or order.id,
+#                         "courier_company_detail": {
+#                                     "name": getattr(shipment.courier_company, "company_name", None),
+#                                     "website": getattr(shipment.courier_company, "website", None),
+#                                     "tracking_link": getattr(shipment.courier_company, "tracking_link", None),
+                                    
+#                                 },
+#                         "invoice_id": getattr(shipment, "invoice_number", None),
+#                         "attach_invoice": True,
+#                         "invoice_number": getattr(shipment, "invoice_number", None),
+#                         "part_details": part_details,
+#                     }
+
+#                     # async_send_shipment_email must be defined somewhere
+#                     threading.Thread(
+#                         target=async_send_shipment_email,
+#                         args=(email_payload,)
+#                     ).start()
+
+#                     print("🚀 Email task started in background")
+
+#                 except Exception as e:
+#                     print(f"❌ Error sending shipment email: {e}")
+#                     debug_log.append(f"Email error: {e}")
+
+#             else:
+#                 print("⚠️ complete_shipment() not found — leaving shipment open.")
+#                 shipment_errors.append("complete_shipment() method not found")
+
+#         except Exception as e:
+#             msg = f"Shipment completion failed: {str(e)}"
+#             print(f"❌ {msg}")
+#             shipment_errors.append(msg)
+
+#         # === Step 6: If shipment errors ===
+#         if shipment_errors:
+#             record_scan(barcode, order, shipment, user, "partial_error", "Shipment errors.", debug_log)
+#             return Response({
+#                 "status": "partial_error",
+#                 "message": "Shipment completed with some errors.",
+#                 "errors": shipment_errors,
+#                 "log": debug_log
+#             }, status=status.HTTP_207_MULTI_STATUS)
+
+#         # === Final Response ===
+#         print("\n✅ All steps executed successfully.")
+#         print("========== [SCAN & SHIP DEBUG END] ==========")
+
+#         record_scan(barcode, order, shipment, user, "success", f"Order {order.reference} shipped successfully.", debug_log)
+
+#         return Response({
+#             "status": "success",
+#             "message": f"Order {order.reference} allocated and shipped successfully.",
+#             "data": {
+#                 "order_reference": order.reference,
+#                 "order_status": order.get_status_display(),
+#                 "shipment_reference": getattr(shipment, "reference", None),
+#                 "lines": order.lines.count()
+#             },
+#             "log": debug_log
+#         }, status=status.HTTP_200_OK)
+
+#     finally:
+#         # ✅ Always re-enable invoice sync, even if something fails
+#         try:
+#             enable_invoice_sync()
+#             print("🔔 Invoice sync re-enabled")
+#         except Exception as e:
+#             print(f"⚠️ Failed to re-enable invoice sync: {e}")
+
 def scan_and_ship_order(request, barcode):
+    force = request.data.get("force", False)
+
     print("\n========== [SCAN & SHIP DEBUG START] ==========")
     print(f"📦 Scanned Barcode: {barcode}")
     user = request.user
@@ -5239,7 +5520,6 @@ def scan_and_ship_order(request, barcode):
     # 🔕 Disable invoice sync while we do bulk operations
     disable_invoice_sync()
 
-    allocation_errors = []
     shipment_errors = []
     debug_log = []
 
@@ -5260,6 +5540,8 @@ def scan_and_ship_order(request, barcode):
                 "message": f"Order {barcode} not found.",
                 "errors": ["Order not found in system."]
             }, status=status.HTTP_404_NOT_FOUND)
+            
+        # === Step 1: Skip if already shipped ===
 
         if order.status in [15, 20, 30]:
             print(f"⚠️ Order {order.reference} already shipped or completed. (status={order.status})")
@@ -5270,15 +5552,108 @@ def scan_and_ship_order(request, barcode):
                 "message": f"Order {order.reference} already shipped or completed.",
                 "order_status": order.get_status_display()
             }, status=status.HTTP_400_BAD_REQUEST)
-            
-        # === NEW Step 1.5: Issue order BEFORE allocation ===
-        if order.can_issue:
-            print("📄 Issuing order...")
-            order.issue_order()
-            order.refresh_from_db()
-            debug_log.append(f"Order issued on {order.issue_date}")
+ 
+        # 1️⃣ Try to find 12803 first (even if unallocated)
+        target_line = next((
+            line for line in order.lines.filter(part_id=12803)
+            if (
+                SalesOrderAllocation.objects.filter(
+                    line=line,
+                    shipment__shipment_date__isnull=True
+                ).exists()
+                or (line.quantity - line.allocated_quantity()) > 0
+            )
+        ), None)
 
-        # === Step 1: Skip if already shipped ===
+        # 2️⃣ If 12803 does not exist, fallback to allocated lines
+        if not target_line:
+            target_line = next((
+                line for line in order.lines.all()
+                if SalesOrderAllocation.objects.filter(
+                    line=line,
+                    shipment__shipment_date__isnull=True
+                ).exists()
+            ), None)
+
+        if not target_line:
+            return Response({
+                "status": "warning",
+                "message": "No shippable items left in this order"
+            }, status=status.HTTP_200_OK)
+
+        print("\n🎯 TARGET LINE SELECTED")
+        print(f"   line_id   : {target_line.id}")
+        print(f"   part_id   : {target_line.part.id}")
+        print(f"   part_name : {target_line.part.name}")
+        print(f"   qty       : {target_line.quantity}")
+        print(f"   allocated : {target_line.allocated_quantity()}")
+            
+        pending_other_lines = [
+            line for line in order.lines.exclude(id=target_line.id)
+            if (line.quantity - line.allocated_quantity()) > 0
+        ]
+
+        # ✅ Get all allocated lines (unshipped)
+        allocated_lines = [
+            line for line in order.lines.all()
+            if SalesOrderAllocation.objects.filter(
+                line=line,
+                shipment__shipment_date__isnull=True
+            ).exists()
+        ]
+
+        # 🔥 ADD THIS
+        if target_line not in allocated_lines:
+            allocated_lines.append(target_line)
+
+        # 🔍 Allocated lines excluding 13803
+        allocated_other_lines = [
+            line for line in allocated_lines
+            if line.part.id != 13803
+        ]
+
+        if pending_other_lines and not force:
+            return Response({
+                "status": "confirmation_required",
+                "message": "Order has other items not available",
+                "details": {
+                    # ✅ SEND ALL ALLOCATED PARTS
+                    "allocated_parts": [
+                        {
+                            "part_id": line.part.id,
+                            "part": line.part.name,
+                            "qty": float(
+                                line.quantity if line == target_line
+                                else (
+                                    SalesOrderAllocation.objects.filter(
+                                        line=line,
+                                        shipment__shipment_date__isnull=True
+                                    ).aggregate(total=Sum("quantity"))["total"] or 0
+                                )
+                            )
+                        }
+                        for line in allocated_lines
+                    ],
+
+                    # ❌ STILL SEND PENDING LINES
+                    "pending_lines": [
+                        {
+                            "part": line.part.name,
+                            "remaining": float(line.quantity - line.allocated_quantity())
+                        }
+                        for line in pending_other_lines
+                    ]
+                }
+            }, status=200)
+
+        all_other_lines_allocated = not any(
+            (line.quantity - line.allocated_quantity()) > 0
+            for line in order.lines.exclude(id=target_line.id)
+        )
+        
+        print("ALLOCATED:", [l.part.name for l in allocated_lines])
+        print("ALLOCATED (OTHER):", [l.part.name for l in allocated_other_lines])
+        print("PENDING:", [l.part.name for l in pending_other_lines])
 
         print("\n🔒 Starting transaction...")
         # =======================
@@ -5287,9 +5662,9 @@ def scan_and_ship_order(request, barcode):
         with transaction.atomic():
 
             # === Step 2: Fetch lines ===
-            lines = order.lines.all()
-            print(f"🧾 Processing {lines.count()} line(s)")
-            debug_log.append(f"Processing {lines.count()} order line(s)")
+
+            print(f"🧾 Processing target line only (line_id={target_line.id}, part={target_line.part.name})")
+            debug_log.append("Processing target line only")
 
             # === Step 3: Find or create shipment ===
             shipment = SalesOrderShipment.objects.filter(
@@ -5325,29 +5700,58 @@ def scan_and_ship_order(request, barcode):
                 )
                 print(f"✅ Shipment Created: {shipment.reference}")
 
-            # === Step 4: Allocate stock ===
-            for line in lines:
-                part = line.part
-                part_code = getattr(part, "IPN", None) or getattr(part, "name", "UnknownPart")
+            # === Step 4: Allocate / attach stock ===
+            line = target_line
+            part = line.part
+            part_name = part.name
+            part_code = getattr(part, "IPN", None) or part_name
 
-                required_qty = float(line.quantity - line.allocated_quantity())
-                
-                print(f"\n➡️ Line {line.pk}: {part_code}")
-                print(f"   Ordered: {line.quantity}")
-                print(f"   Shipped: {line.shipped}")
-                print(f"   Remaining to allocate: {required_qty}")
+            required_qty = float(line.quantity - line.allocated_quantity())
 
-                # ✅ Nothing left to allocate
-                if required_qty <= 0:
-                    print("   ✅ Already fully allocated/shipped, skipping.")
-                    continue
+            # 🔹 CASE A: Target already allocated
+            if required_qty <= 0:
+                if all_other_lines_allocated:
+                    debug_log.append("All lines allocated — attaching ALL allocations")
 
+                    allocations_to_attach = SalesOrderAllocation.objects.filter(
+                        line__order=order,
+                        shipment__isnull=True
+                    )
+                else:
+                    if force:
+                        debug_log.append("Force shipment — attaching ALL allocated lines")
+
+                        allocations_to_attach = SalesOrderAllocation.objects.filter(
+                            line__order=order,
+                            shipment__isnull=True
+                        )
+                    else:
+                        debug_log.append("Partial shipment — attaching ONLY target line allocations")
+
+                        allocations_to_attach = SalesOrderAllocation.objects.filter(
+                            line=line,
+                            shipment__isnull=True
+                        )
+
+
+                if not allocations_to_attach.exists():
+                    debug_log.append("No unshipped allocations found to attach")
+
+                for alloc in allocations_to_attach:
+                    alloc.shipment = shipment
+                    alloc.save(update_fields=["shipment"])
+                    debug_log.append(
+                        f"Attached {alloc.quantity}x {alloc.line.part.name} to shipment"
+                    )
+
+            # 🔹 CASE B: Target needs allocation
+            else:
                 remaining_qty = required_qty
 
                 stock_items = (
                     StockItem.objects
                     .filter(StockItem.IN_STOCK_FILTER, part=part)
-                    .order_by('expiry_date', 'pk')
+                    .order_by("expiry_date", "pk")
                 )
 
                 for item in stock_items:
@@ -5355,7 +5759,6 @@ def scan_and_ship_order(request, barcode):
                         break
 
                     available_qty = float(item.unallocated_quantity())
-
                     if available_qty <= 0:
                         continue
 
@@ -5372,22 +5775,30 @@ def scan_and_ship_order(request, barcode):
                     debug_log.append(f"Allocated {alloc_qty}x {part_code}")
 
                 if remaining_qty > 0:
-                    msg = f"Not enough stock available for {part_code}"
-                    allocation_errors.append(msg)
+                    return Response({
+                        "status": "error",
+                        "message": f"Not enough stock available for {part_name}",
+                    }, status=status.HTTP_409_CONFLICT)
 
-            # If ANY allocation failed → rollback transaction
-            if allocation_errors:
-                print("⚠️ Allocation Errors Detected, rolling back...")
-                record_scan(barcode, order, shipment, user, "partial_error", "Allocation failed.", debug_log)
-                return Response({
-                    "status": "partial_error",
-                    "message": "Allocation failed for one or more items.",
-                    "errors": allocation_errors,
-                    "log": debug_log
-                }, status=status.HTTP_207_MULTI_STATUS)
+                # ✅ FIX: Attach already-allocated other lines when target was allocated
+                if force:
+                    debug_log.append(
+                        "Target allocated — attaching already allocated other lines"
+                    )
 
-            # We do NOT call complete_shipment() here anymore.
-            # Just ensure shipment + allocations are saved by committing this transaction.
+                    other_allocations = SalesOrderAllocation.objects.filter(
+                        line__order=order,
+                        shipment__isnull=True
+                    ).exclude(
+                        line=target_line
+                    )
+
+                    for alloc in other_allocations:
+                        alloc.shipment = shipment
+                        alloc.save(update_fields=["shipment"])
+                        debug_log.append(
+                            f"Attached {alloc.quantity}x {alloc.line.part.name} to shipment"
+                        )
 
         # ===========================
         #   AFTER TRANSACTION COMMIT
@@ -5414,6 +5825,36 @@ def scan_and_ship_order(request, barcode):
                 print(f"   → shipment_date: {shipment.shipment_date}")
                 debug_log.append(f"Shipment {shipment.reference} completed with date {shipment.shipment_date}")
 
+                # === Step 4.6: Issue order if fully shipped ===
+
+                def shipped_qty(line):
+                    return (
+                        SalesOrderAllocation.objects
+                        .filter(
+                            line=line,
+                            shipment__shipment_date__isnull=False
+                        )
+                        .aggregate(total=Sum("quantity"))
+                        .get("total") or 0
+                    )
+
+                all_lines_shipped = all(
+                    shipped_qty(line) >= float(line.quantity)
+                    for line in order.lines.all()
+                )
+
+                if all_lines_shipped:
+                    debug_log.append("All lines shipped — issuing sales order")
+
+                    if hasattr(order, "issue_order"):
+                        order.issue_order()
+                        order.refresh_from_db()
+                        debug_log.append(
+                            f"Order {order.reference} issued (status={order.get_status_display()})"
+                        )
+                    else:
+                        debug_log.append("issue_order() not available on SalesOrder")
+
                 # # === Step 5.1 Email (non-blocking) ===
                 try:
                     import threading
@@ -5421,17 +5862,17 @@ def scan_and_ship_order(request, barcode):
                     print("📧 Preparing shipment email payload...")
 
                     part_details = [{
-                        "quantity": float(line.quantity),
+                        "quantity": float(target_line.quantity),
                         "sale_price": float(
-                            getattr(line.sale_price, "amount", line.sale_price or 0)
+                            getattr(target_line.sale_price, "amount", target_line.sale_price or 0)
                         ),
                         "part_detail": {
-                            "name": line.part.name or getattr(line.part, "IPN", None) or "UnknownPart",
-                            "description": getattr(line.part, "description", ""),
-                            "image": getattr(line.part, "get_image_url", lambda: "")()
-                                if hasattr(line.part, "get_image_url") else ""
+                            "name": target_line.part.name,
+                            "description": getattr(target_line.part, "description", ""),
+                            "image": getattr(target_line.part, "get_image_url", lambda: "")()
+                                if hasattr(target_line.part, "get_image_url") else ""
                         }
-                    } for line in order.lines.all()]
+                    }]
 
                     email_payload = {
                         "name": getattr(order.customer, "name", None)
@@ -5495,7 +5936,7 @@ def scan_and_ship_order(request, barcode):
                 "order_reference": order.reference,
                 "order_status": order.get_status_display(),
                 "shipment_reference": getattr(shipment, "reference", None),
-                "lines": order.lines.count()
+                "lines": 1
             },
             "log": debug_log
         }, status=status.HTTP_200_OK)
@@ -6506,10 +6947,10 @@ class SalesOrderGenerateInvoice(APIView):
                 invoice_number = shipment.invoice_number or shipment.reference or order.reference
                 
                 # Use shipment_date for invoice date
-                if shipment.shipment_date:
-                    invoice_date = shipment.shipment_date.strftime('%d-%b-%Y')
-                elif order.creation_date:
+                if order.creation_date:
                     invoice_date = order.creation_date.strftime('%d-%b-%Y')
+                elif shipment.shipment_date:
+                    invoice_date = shipment.shipment_date.strftime('%d-%b-%Y')
                 else:
                     invoice_date = 'N/A'
                 

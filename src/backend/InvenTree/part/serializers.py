@@ -633,7 +633,15 @@ class DefaultLocationSerializer(InvenTree.serializers.InvenTreeModelSerializer):
 
         model = stock_models.StockLocation
         fields = ['pk', 'name', 'pathstring']
+from rest_framework import serializers
+from report.models import LabelGenerationRecord  # Assuming LabelGenerationRecord is in the 'report' app
 
+class LabelGenerationRecordSerializer(serializers.ModelSerializer):
+    user = serializers.StringRelatedField()  # Serializes the user field (you can adjust this as needed)
+
+    class Meta:
+        model = LabelGenerationRecord
+        fields = ['user', 'part', 'template_name', 'generated_at']
 
 @register_importer()
 class PartSerializer(
@@ -648,6 +656,7 @@ class PartSerializer(
     """
     manufacturer_parts = ManufacturerPartSerializer(many=True, read_only=True)
     stock_location_detail = serializers.SerializerMethodField()
+    label_generation_records = LabelGenerationRecordSerializer(many=True, read_only=True)
     import_exclude_fields = ['creation_date', 'creation_user', 'duplicate']
 
     class Meta:
@@ -727,11 +736,17 @@ class PartSerializer(
             'copy_category_parameters',
             'tags',
             'stock_location_detail',
+            'label_generation_records',
         ]
 
         read_only_fields = ['barcode_hash', 'creation_date', 'creation_user']
 
     tags = TagListSerializerField(required=False)
+    def get_label_generation_records(self, obj):
+        """Return the label generation records related to the part."""
+        label_records = LabelGenerationRecord.objects.filter(part=obj)
+        serializer = LabelGenerationRecordSerializer(label_records, many=True)
+        return serializer.data
     def get_stock_location_detail(self, obj):
                 """Return a list of stock location details with quantities and stock IDs."""
                 stock_items = obj.stock_items.all()

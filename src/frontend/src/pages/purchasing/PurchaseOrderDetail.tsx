@@ -124,6 +124,11 @@ export const CurrencyWithTooltip = ({
 
   const inrDisplay = formatCurrency(inrValue ?? 0, { currency: 'INR' }) || '0.00'; // fallback string
 
+  // ✅ ADD THIS BLOCK
+  if (currency === 'INR') {
+    return <span>{displayValue}</span>;
+  }
+
   const tooltipContent = loading 
     ? t`Loading conversion...`
     : error 
@@ -286,6 +291,24 @@ export default function PurchaseOrderDetail() {
       },
       {
         type: 'text',
+        name: 'shipping_charge',
+        icon: 'currency',
+        label: t`Shipping Charge`,
+        hidden: !order?.shipping_charge || order?.shipping_charge === 0,
+        value_formatter: () => {
+          const currency = order?.order_currency || order?.supplier_detail?.currency;
+
+          return (
+            <CurrencyWithTooltip 
+              value={order?.shipping_charge} 
+              currency={currency}
+              exchangeRate={order?.exchange_rate}
+            />
+          );
+        }
+      },
+      {
+        type: 'text',
         name: 'total_price',
         label: t`Total Cost`,
         value_formatter: () => {
@@ -301,18 +324,16 @@ export default function PurchaseOrderDetail() {
       },
       {
         type: 'text',
-        name: 'shipping_charge',
-        icon: 'currency',
-        label: t`Shipping Charge`,
-        hidden: !order?.shipping_charge || order?.shipping_charge === 0,
+        name: 'total_price_with_tax',
+        label: t`Total Cost (Incl. Tax)`,
+        hidden: !order.total_price_with_tax || order.total_price_with_tax === 0,
         value_formatter: () => {
           const currency = order?.order_currency || order?.supplier_detail?.currency;
-
           return (
             <CurrencyWithTooltip 
-              value={order?.shipping_charge} 
+              value={order?.total_price_with_tax} 
               currency={currency}
-              exchangeRate={order?.exchange_rate}
+              exchangeRate={order?.exchange_rate} // 👈 here 
             />
           );
         }

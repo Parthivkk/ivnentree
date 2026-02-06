@@ -585,6 +585,24 @@ class StockItemSerializer(
 
         return queryset
 
+    def create(self, validated_data):
+        """
+        Automatically assign owner as the logged-in user
+        """
+        user = self.context.get('user')
+
+        if user and user.is_authenticated:
+            validated_data['owner'] = user
+
+        instance = super().create(validated_data)
+
+        # Pass user through for tracking entries
+        instance._user = user
+        instance.save()
+
+        return instance
+
+
     status_text = serializers.CharField(
         source='get_status_display', read_only=True, label=_('Status')
     )

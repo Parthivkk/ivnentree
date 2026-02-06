@@ -1,7 +1,7 @@
+import re
+
 def inject_inventree_support(html: str, api_url: str, token: str) -> str:
-    # -------------------------
     # 1. Inject meta tags
-    # -------------------------
     if 'name="inventree-api"' not in html:
         html = html.replace(
             '</head>',
@@ -9,12 +9,10 @@ def inject_inventree_support(html: str, api_url: str, token: str) -> str:
 <meta name="inventree-api" content="{api_url}">
 <meta name="inventree-token" content="{token}">
 </head>
-''',
+'''
         )
 
-    # -------------------------
     # 2. Inject tooltip CSS
-    # -------------------------
     tooltip_css = '''
 #part-tooltip {
     pointer-events: auto;
@@ -23,16 +21,8 @@ def inject_inventree_support(html: str, api_url: str, token: str) -> str:
 
     if '#part-tooltip' not in html:
         if '<style' in html:
-            # Inject into existing <style> block
-            html = html.replace(
-                '</style>',
-                f'''
-{tooltip_css}
-</style>
-'''
-            )
+            html = html.replace('</style>', f'{tooltip_css}\n</style>')
         else:
-            # No <style> tag → create one in <head>
             html = html.replace(
                 '</head>',
                 f'''
@@ -43,25 +33,25 @@ def inject_inventree_support(html: str, api_url: str, token: str) -> str:
 '''
             )
 
-    # -------------------------
-    # 3. Mark BOM table
-    # -------------------------
-    html = html.replace(
-        '<table class="bom" id="bomtable">',
-        '<table class="bom" id="bomtable" data-bom-table data-part-column="Vicharak-PN">'
-    )
+    # 3. Mark BOM table (ROBUST)
+    if 'data-bom-table' not in html:
+        html = re.sub(
+            r'<table([^>]*\bid\s*=\s*"bomtable"[^>]*)>',
+            r'<table\1 data-bom-table data-part-column="Vicharak-PN">',
+            html,
+            flags=re.IGNORECASE
+        )
 
-    # -------------------------
-    # 4. Mark PCB canvas container
-    # -------------------------
-    html = html.replace(
-        '<div id="canvasdiv" class="split split-horizontal">',
-        '<div id="canvasdiv" class="split split-horizontal" data-pcb-canvas>'
-    )
+    # 4. Mark PCB canvas container (ROBUST)
+    if 'data-pcb-canvas' not in html:
+        html = re.sub(
+            r'<div([^>]*\bid\s*=\s*"canvasdiv"[^>]*)>',
+            r'<div\1 data-pcb-canvas>',
+            html,
+            flags=re.IGNORECASE
+        )
 
-    # -------------------------
     # 5. Add tooltip div + JS
-    # -------------------------
     if 'inventree-bom.js' not in html:
         html = html.replace(
             '</body>',

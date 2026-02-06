@@ -169,7 +169,7 @@ export function PrintingActions({
     url: apiUrl(ApiEndpoints.label_print),
     title: t`Print Label`,
     fields: labelFields, // This already contains the toggle values
-    timeout: 600000,
+    timeout: 5000,
     onClose: () => {
       setPluginKey('');
     },
@@ -193,7 +193,7 @@ export function PrintingActions({
   const reportModal = useCreateApiFormModal({
     title: t`Print Report`,
     url: apiUrl(ApiEndpoints.report_print),
-    timeout: 600000,
+    timeout: 5000,
     fields: {
       template: {
         filters: {

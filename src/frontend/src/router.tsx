@@ -145,8 +145,8 @@ export const VerifyEmail = Loadable(
   true
 );
 
-export const BuildImpactReport = Loadable(
-  lazy(() => import('./pages/purchasing/BuildImpactReport'))
+export const BuildImpactIndex = Loadable(
+  lazy(() => import('./pages/purchasing/BuildImpactIndex'))
 );
 
 export const ProjectList = Loadable(
@@ -202,7 +202,7 @@ export const routes = (
         <Route index element={<Navigate to='index/' />} />
         <Route path='index/*' element={<PurchasingIndex />} />
         <Route path='purchase-order/:id/*' element={<PurchaseOrderDetail />} />
-        <Route path='build-impact/' element={<BuildImpactReport />} />
+        <Route path='build-impact/' element={<BuildImpactIndex />} />
         <Route path='supplier/:id/*' element={<SupplierDetail />} />
         <Route path='supplier-part/:id/*' element={<SupplierPartDetail />} />
         {/* Keep these routes for backward compatibility if needed */}
@@ -212,7 +212,11 @@ export const routes = (
           element={<ManufacturerPartDetail />}
         />
       </Route>
-      
+
+      <Route path='build-impact/'>
+        <Route index element={<BuildImpactIndex />} />
+      </Route>
+
       {/* New dedicated manufacturer routes */}
       <Route path='manufacturer/'>
         <Route index element={<Navigate to='index/' />} />

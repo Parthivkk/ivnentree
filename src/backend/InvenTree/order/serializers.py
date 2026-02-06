@@ -58,6 +58,7 @@ from order.status_codes import (
     ReturnOrderLineStatus,
     ReturnOrderStatus,
     SalesOrderStatusGroups,
+    SalesOrderStatus
 )
 from part.serializers import PartBriefSerializer
 from stock.status_codes import StockStatus
@@ -309,6 +310,17 @@ class AbstractExtraLineMeta:
         'link',
     ]
 
+from django.db import models
+from django.db.models import (
+    F,
+    Q,
+    Sum,
+    Value,
+    OuterRef,
+    Subquery,
+    BooleanField,
+)
+from decimal import Decimal, ROUND_HALF_UP
 
 @register_importer()
 class PurchaseOrderSerializer(
@@ -340,6 +352,7 @@ class PurchaseOrderSerializer(
             'exchange_rate',      # New field
             'received_date',   # ⭐ NEW
             'tracking_number',   # 👈 ADDED HERE
+            'total_price_with_tax',   # ✅ ADD THIS
 
         ])
 
@@ -349,6 +362,37 @@ class PurchaseOrderSerializer(
             'supplier': {'required': True},
             'order_currency': {'required': False},
         }
+
+    total_price_with_tax = serializers.SerializerMethodField(
+        read_only=True,
+        label=_('Total Price (Incl. Tax)')
+    )
+
+    def get_total_price_with_tax(self, obj):
+        """
+        Grand total including tax + shipping
+        Returned in ORDER currency
+        """
+        # Base subtotal (already in order currency)
+        subtotal = Decimal(obj.total_price.amount) if obj.total_price else Decimal('0')
+
+        # ---- TAX (stored in INR) ----
+        tax = Decimal(obj.total_tax_inr or 0)
+
+        if obj.currency == 'USD':
+            if not obj.exchange_rate:
+                return None  # prevent silent wrong totals
+            tax = tax / Decimal(obj.exchange_rate)
+
+        # ---- SHIPPING (already in order currency) ----
+        shipping = Decimal(obj.shipping_charge or 0)
+
+        total = subtotal + tax + shipping
+
+        return total.quantize(
+            Decimal('0.01'),
+            rounding=ROUND_HALF_UP
+        )
 
     def __init__(self, *args, **kwargs):
         """Initialization routine for the serializer."""
@@ -453,6 +497,31 @@ class PurchaseOrderCompleteSerializer(OrderAdjustSerializer):
         required=False,
         default=False,
     )
+    def validate(self, attrs):
+        order = self.context['order']
+
+        errors = {}
+
+        # ✅ 1. Shipping Charge check
+        if order.shipping_charge is None:
+            errors['shipping_charge'] = _('Shipping charge must be set before completing the order.')
+
+        # ✅ 2. Bank Transfer INR check
+        if not order.bank_transfer_inr or order.bank_transfer_inr <= 0:
+            errors['bank_transfer_inr'] = _('Bank transfer INR value must be greater than 0.')
+
+        # ✅ 3. Total Tax INR check
+        if not order.total_tax_inr or order.total_tax_inr <= 0:
+            errors['total_tax_inr'] = _('Total tax INR value must be greater than 0.')
+
+        # ✅ 4. Optional: exchange rate safety
+        # if not order.exchange_rate:
+        #     errors['exchange_rate'] = _('Exchange rate must be calculated before completing the order.')
+
+        if errors:
+            raise ValidationError(errors)
+
+        return attrs
 
     def validate_accept_incomplete(self, value):
         """Check if the 'accept_incomplete' field is required."""
@@ -527,6 +596,9 @@ class PurchaseOrderLineItemSerializer(
             
             'internal_part_name',
             'case_and_package',
+            'unit_tax',
+            'purchase_price_with_tax',  # ✅ ADD THIS
+            'total_price_with_tax',  # ✅ ADD THIS
         ]
 
     def __init__(self, *args, **kwargs):
@@ -746,6 +818,98 @@ class PurchaseOrderLineItemSerializer(
         help_text=_('Case and package information'),
     )
 
+    unit_tax = serializers.SerializerMethodField(
+        read_only=True,
+        label=_('Unit Tax')
+    )
+
+    purchase_price_with_tax = serializers.SerializerMethodField(
+        read_only=True,
+        label=_('Purchase Price (Incl. Tax)')
+    )
+
+    total_price_with_tax = serializers.SerializerMethodField(
+        read_only=True,
+        label=_('Total Price (Incl. Tax)')
+    )
+    
+    def get_unit_tax(self, obj):
+        """
+        Unit extra cost = (Tax + Shipping) / total quantity
+        Returned in ORDER currency
+        """
+        order = obj.order
+
+        if not order:
+            return Decimal('0.000000')
+
+        # 1️⃣ Total quantity
+        total_qty = order.lines.aggregate(
+            total=Sum('quantity')
+        )['total']
+
+        if not total_qty or total_qty <= 0:
+            return Decimal('0.000000')
+
+        total_qty = Decimal(total_qty)
+        print("Total Quantity:", total_qty)
+
+        # 2️⃣ Tax (convert INR → USD if needed)
+        tax = Decimal(order.total_tax_inr or 0)
+
+        if order.currency == 'USD':
+            if not order.exchange_rate:
+                return Decimal('0.000000')  # prevent silent wrong math
+            tax = tax / Decimal(order.exchange_rate)
+
+        # 3️⃣ Shipping (already in order currency)
+        shipping = Decimal(order.shipping_charge or 0)
+
+        # 4️⃣ Total extra
+        total_extra = tax + shipping
+
+        # 5️⃣ Per-unit
+        return (total_extra / total_qty).quantize(
+            Decimal('0.000001'),
+            rounding=ROUND_HALF_UP
+        )
+
+    def get_purchase_price_with_tax(self, obj):
+        if not obj.purchase_price:
+            return None
+
+        unit_extra = self.get_unit_tax(obj)
+
+        return (Decimal(obj.purchase_price.amount) + unit_extra).quantize(
+            Decimal('0.000001'),
+            rounding=ROUND_HALF_UP
+        )
+
+    def get_total_price_with_tax(self, obj):
+        """
+        Total line price including distributed tax + shipping
+        Returned in ORDER currency
+        """
+        if not obj.purchase_price or not obj.quantity:
+            return None
+
+        # Unit extra (tax + shipping per unit)
+        unit_extra = self.get_unit_tax(obj)
+
+        # Base unit price
+        unit_price = Decimal(obj.purchase_price.amount)
+
+        # Unit price incl. tax
+        unit_price_with_tax = unit_price + unit_extra
+
+        # Line total
+        total = unit_price_with_tax * Decimal(obj.quantity)
+
+        return total.quantize(
+            Decimal('0.000001'),
+            rounding=ROUND_HALF_UP
+        )
+        
     def get_internal_part_by_identifier(self, identifier):
         """
         Get internal part by name, IPN, or other identifier from uploaded file.
@@ -1414,7 +1578,7 @@ class SalesOrderSerializer(
         ])
 
         read_only_fields = [
-            'status',
+            # 'status',
             'creation_date',
             'shipment_date',
             'shipping_label_url',
@@ -1482,6 +1646,11 @@ class SalesOrderSerializer(
 
     completed_shipments_count = serializers.IntegerField(
         read_only=True, allow_null=True, label=_('Completed Shipments')
+    )
+    
+    status = serializers.ChoiceField(
+        choices=[(s.value, s.label) for s in SalesOrderStatus],
+        required=False
     )
     def create(self, validated_data):
         from order.api import create_zoho_invoice_fun  # 👈 LOCAL IMPORT

@@ -10,6 +10,7 @@ from django_filters import rest_framework as rest_filters
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
+from django.utils import timezone
 
 import InvenTree.permissions
 import report.helpers
@@ -23,6 +24,7 @@ from InvenTree.mixins import ListCreateAPI, RetrieveUpdateDestroyAPI
 from plugin import PluginMixinEnum
 from plugin.builtin.labels.inventree_label import InvenTreeLabelPlugin
 
+from report.models import LabelGenerationRecord
 
 class TemplatePermissionMixin:
     """Permission mixin for report and label templates."""
@@ -220,7 +222,23 @@ class LabelPrint(GenericAPIView):
             template_name=template.name,
             output=None,
         )
-
+# Track label generation for each part in the LabelGenerationRecord
+        for part in items_to_print:  # Loop through each part object
+            # Check if a LabelGenerationRecord for this part and template already exists
+            label_record, created = LabelGenerationRecord.objects.update_or_create(
+                user=user,
+                part_id=part.pk,  # Store the part's primary key (pk), not the part object
+                template_name=template.name,
+                defaults={
+                    'generated_at': timezone.now(),  # Update the generated_at field if the record is updated
+                }
+            )
+            if created:
+                # If a new record was created
+                print(f"Created new label generation record for part {part.pk} using template {template.name}")
+            else:
+                # If an existing record was updated
+                print(f"Updated label generation record for part {part.pk} using template {template.name}")
         # FIXED: Extract toggle values from request data and combine with plugin options
         base_options = {
             'include_mpn': request.data.get('include_mpn', False),

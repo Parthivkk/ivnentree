@@ -174,7 +174,7 @@ class Company(
         max_length=250,
         # default='Unknown',  # <-- Add this
         null=True,
-        blank=False,
+        blank=True,
         help_text=_('individual name'),
         verbose_name=_('individual name'),
     )

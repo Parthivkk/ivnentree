@@ -267,6 +267,54 @@ class DataImportSession(models.Model):
 
         offload_task(importer.tasks.import_data, self.pk, group='importer')
 
+    # def import_data(self) -> None:
+    #     """Perform the data import process for this session."""
+    #     # Clear any existing data rows
+    #     self.rows.all().delete()
+
+    #     df = importer.operations.load_data_file(self.data_file)
+
+    #     if df is None:
+    #         # TODO: Log an error message against the import session
+    #         logger.error('Failed to load data file')
+    #         return
+
+    #     headers = df.headers
+
+    #     imported_rows = []
+
+    #     field_mapping = self.field_mapping
+    #     available_fields = self.available_fields()
+
+    #     # Iterate through each "row" in the data file, and create a new DataImportRow object
+    #     for idx, row in enumerate(df):
+    #         row_data = dict(zip(headers, row))
+
+    #         # Skip completely empty rows
+    #         if not any(row_data.values()):
+    #             continue
+
+    #         row = importer.models.DataImportRow(
+    #             session=self, row_data=row_data, row_index=idx
+    #         )
+
+    #         row.extract_data(
+    #             field_mapping=field_mapping,
+    #             available_fields=available_fields,
+    #             commit=False,
+    #         )
+
+    #         row.valid = row.validate(commit=False)
+    #         imported_rows.append(row)
+
+    #     # Perform database writes as a single operation
+    #     importer.models.DataImportRow.objects.bulk_create(imported_rows)
+
+    #     # Mark the import task as "PROCESSING"
+    #     self.status = DataImportStatusCode.PROCESSING.value
+    #     self.save()
+
+
     def import_data(self) -> None:
         """Perform the data import process for this session."""
         # Clear any existing data rows
@@ -275,7 +323,6 @@ class DataImportSession(models.Model):
         df = importer.operations.load_data_file(self.data_file)
 
         if df is None:
-            # TODO: Log an error message against the import session
             logger.error('Failed to load data file')
             return
 
@@ -310,10 +357,17 @@ class DataImportSession(models.Model):
         # Perform database writes as a single operation
         importer.models.DataImportRow.objects.bulk_create(imported_rows)
 
-        # Mark the import task as "PROCESSING"
+        # Mark the import task as "PROCESSING" - user will review rows
         self.status = DataImportStatusCode.PROCESSING.value
         self.save()
-
+        
+        # ❌ REMOVE THESE LINES (if you added them):
+        # for row in self.rows.filter(valid=True, complete=False):
+        #     try:
+        #         row.validate(commit=True)
+        #     except Exception as e:
+        #         logger.error(f'Failed to import row {row.row_index}: {e}')
+        # self.check_complete()
     def check_complete(self) -> bool:
         """Check if the import session is complete."""
         if self.completed_row_count < self.row_count:

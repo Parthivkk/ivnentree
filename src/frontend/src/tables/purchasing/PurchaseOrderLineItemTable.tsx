@@ -243,8 +243,15 @@ export function PurchaseOrderLineItemTable({
         sortable: false,
         title: t`Pack Quantity`
       },
+      // {
+      //   accessor: 'sku',
+      //   title: t`Supplier Code`,
+      //   // switchable: false,
+      //   sortable: true,
+      //   ordering: 'SKU'
+      // },
       {
-        accessor: 'sku',
+        accessor: 'supplier_part_detail.SKU',
         title: t`Supplier Code`,
         // switchable: false,
         sortable: true,
@@ -279,6 +286,30 @@ export function PurchaseOrderLineItemTable({
         )
       },
       {
+        accessor: 'unit_tax',
+        title: t`Unit Tax / Charges`,
+        sortable: true,
+        render: (record: any) => (
+          <CurrencyWithTooltip
+            value={record.unit_tax}
+            currency={record.purchase_price_currency || currency}
+            exchangeRate={order?.exchange_rate}
+          />
+        )
+      },
+      {
+        accessor: 'purchase_price_with_tax',
+        title: t`Unit Price (with Tax)`,
+        sortable: true,
+        render: (record: any) => (
+          <CurrencyWithTooltip
+            value={record.purchase_price_with_tax}
+            currency={record.purchase_price_currency || currency}
+            exchangeRate={order?.exchange_rate}
+          />
+        )
+      },
+      {
         accessor: 'total_price',
         title: t`Total Price`,
         sortable: true,
@@ -290,7 +321,18 @@ export function PurchaseOrderLineItemTable({
           />
         )
       },
-
+      {
+        accessor: 'total_price_with_tax',
+        title: t`Total Price (with Tax)`,
+        sortable: true,
+        render: (record: any) => (
+          <CurrencyWithTooltip
+            value={record.total_price_with_tax}
+            currency={record.purchase_price_currency || currency}
+            exchangeRate={order?.exchange_rate}
+          />
+        )
+      },
       TargetDateColumn({}),
       {
         accessor: 'destination',

@@ -28,10 +28,12 @@ import { openModal } from '../states/ModalState';
 
 export function useSalesOrderFields({
   duplicateOrderId,
-  modals  // Add this parameter
+  modals,  // Add this parameter
+  isEdit = false
 }: {
   duplicateOrderId?: number;
   modals ?: any; // Add this to the type definition
+  isEdit?: boolean;
 }): ApiFormFieldSet {
   const globalSettings = useGlobalSettingsState();
 
@@ -82,7 +84,10 @@ export function useSalesOrderFields({
       ...(modals?.address && {
         _addAddressButton: openModal(modals.address),
       }),
-      
+      ...(isEdit && {
+        status: {}
+      }),
+
       responsible: {
         icon: <IconUsers />
       }

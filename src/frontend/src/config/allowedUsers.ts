@@ -4,7 +4,7 @@
  * NO ENV USED — ONLY HARDCODED LIST.
  */
 
-const ALLOWED_PRICE_USERS = ['admin', 'Pratik Dhandhukiya','janvi-kaklotar','parth kevadiya'];
+const ALLOWED_PRICE_USERS = ['admin', 'Pratik Dhandhukiya','janvi-kaklotar','harikrishna radhe'];
 
 /**
  * Returns the list of allowed users (lowercased).

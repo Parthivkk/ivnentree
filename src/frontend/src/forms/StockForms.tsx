@@ -225,7 +225,8 @@ export function useStockFields({
         icon: <IconLink />
       },
       owner: {
-        icon: <IconUsersGroup />
+        icon: <IconUsersGroup />,
+          disabled: true
       },
       delete_on_deplete: {}
     };

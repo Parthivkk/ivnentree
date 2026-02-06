@@ -512,6 +512,8 @@ from babel.numbers import get_currency_symbol
 from django.db import models
 from datetime import date
 from django.db.models import Max
+from decimal import Decimal, ROUND_HALF_UP
+from django.db.models import F
 
 def generate_financial_year_po_reference():
         today = date.today()
@@ -1142,6 +1144,27 @@ class PurchaseOrder(TotalPriceMixin, Order):
             else:
                 unit_purchase_price = None
 
+            # if line.purchase_price:
+            #     unit_purchase_price = line.purchase_price  # ✅ Money
+
+            #     # ✅ Add landed cost (Money + Money)
+            #     unit_purchase_price += self.get_unit_landed_extra()
+
+            #     # Convert to base units
+            #     unit_purchase_price /= line.part.base_quantity(1)
+
+            #     # Convert to base currency (unchanged behavior)
+            #     if get_global_setting('PURCHASEORDER_CONVERT_CURRENCY'):
+            #         try:
+            #             unit_purchase_price = convert_money(
+            #                 unit_purchase_price,
+            #                 currency_code_default()
+            #             )
+            #         except Exception:
+            #             log_error('PurchaseOrder.receive_line_item')
+            # else:
+            #     unit_purchase_price = None
+
             # Determine if we should individually serialize the items, or not
             if type(serials) is list and len(serials) > 0:
                 serialize = True
@@ -1342,6 +1365,34 @@ class PurchaseOrder(TotalPriceMixin, Order):
         # Always call parent save
         super().save(*args, **kwargs)
 
+    def get_unit_landed_extra(self):
+        """
+        (Tax + Shipping) per unit, returned as Money in ORDER currency
+        """
+        total_qty = self.lines.aggregate(total=Sum('quantity'))['total']
+
+        if not total_qty or total_qty <= 0:
+            return Money(0, self.currency)
+
+        total_qty = Decimal(total_qty)
+
+        # ---- TAX ----
+        tax = Decimal(self.total_tax_inr or 0)
+
+        if self.currency == 'USD':
+            if not self.exchange_rate:
+                return Money(0, self.currency)
+            tax = tax / Decimal(self.exchange_rate)
+
+        # ---- SHIPPING (already order currency) ----
+        shipping = Decimal(self.shipping_charge or 0)
+
+        per_unit = (tax + shipping) / total_qty
+
+        return Money(
+            per_unit.quantize(Decimal('0.000001'), rounding=ROUND_HALF_UP),
+            self.currency
+        )
 
 class CourierCompany(models.Model):
     """A model representing a courier company."""

@@ -2013,12 +2013,11 @@ class SaveBomEditSession(APIView):
             item_edit.save()
 
         return Response({"message": "Saved Successfully"}, status=status.HTTP_200_OK)
-
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
-from django.contrib.auth.models import Permission
 from .models import PartHTMLFile
 from .serializers import PartHTMLFileSerializer
+
 
 class PartHTMLFileViewSet(viewsets.ModelViewSet):
     queryset = PartHTMLFile.objects.all()
@@ -2029,26 +2028,28 @@ class PartHTMLFileViewSet(viewsets.ModelViewSet):
         queryset = super().get_queryset()
         part_id = self.request.query_params.get('part')
         if part_id:
+            print(f"[HTML FILE] Filtering HTML files for part_id={part_id}")
             queryset = queryset.filter(part__id=part_id)
         return queryset
 
     def check_permissions(self, request):
-        """
-        Check if the user has the required permissions for HTML file operations.
-        """
         super().check_permissions(request)
-        
-        # Map HTTP methods to permission actions
+
         action_permission_map = {
             'GET': 'view_parthtmlfile',
-            'POST': 'add_parthtmlfile', 
+            'POST': 'add_parthtmlfile',
             'PUT': 'change_parthtmlfile',
             'PATCH': 'change_parthtmlfile',
             'DELETE': 'delete_parthtmlfile',
         }
-        
+
         required_permission = action_permission_map.get(request.method)
-        
+
+        print(
+            f"[HTML FILE] Permission check → method={request.method}, "
+            f"required_permission={required_permission}, user={request.user}"
+        )
+
         if required_permission and not request.user.has_perm(f'part.{required_permission}'):
             self.permission_denied(
                 request,
@@ -2056,16 +2057,24 @@ class PartHTMLFileViewSet(viewsets.ModelViewSet):
             )
 
     def perform_create(self, serializer):
+        print("[HTML FILE] Upload request received")
+
         instance = serializer.save()
+        print(f"[HTML FILE] HTML file saved to model → id={instance.id}")
 
         uploaded_file = instance.file
+        print(f"[HTML FILE] File path → {uploaded_file.name}")
 
-        # Open in TEXT mode
+        # Read original HTML
         uploaded_file.open('r')
         original_html = uploaded_file.read()
         uploaded_file.close()
 
+        print(f"[HTML FILE] Original HTML size → {len(original_html)} characters")
+
         from .utils.html_injector import inject_inventree_support
+
+        print("[HTML FILE] Injecting InvenTree support into HTML")
 
         modified_html = inject_inventree_support(
             original_html,
@@ -2073,24 +2082,28 @@ class PartHTMLFileViewSet(viewsets.ModelViewSet):
             token='inv-1c8eb0f775ca646d73d03d5dd3b2bb63885b5888-20251127'
         )
 
+        print(f"[HTML FILE] Modified HTML size → {len(modified_html)} characters")
+
         # Overwrite file safely
         uploaded_file.open('w')
         uploaded_file.write(modified_html)
         uploaded_file.close()
 
-        instance.save()
+        print("[HTML FILE] HTML file overwritten with injected version")
 
-        
+        instance.save()
+        print("[HTML FILE] Upload + injection completed successfully")
+
     def perform_update(self, serializer):
-        """Override to add any additional logic when updating HTML files."""
-        # You can add custom logic here if needed
+        print("[HTML FILE] Update request received")
         serializer.save()
-        
+        print("[HTML FILE] HTML file updated")
+
     def perform_destroy(self, instance):
-        """Override to add any additional logic when deleting HTML files."""
-        # You can add custom logic here if needed (e.g., delete actual file)
+        print(f"[HTML FILE] Delete request → id={instance.id}, file={instance.file.name}")
         instance.delete()
-    
+        print("[HTML FILE] HTML file deleted")
+
 # backend/part/api.py
 from rest_framework import viewsets
 from rest_framework.permissions import DjangoModelPermissions
@@ -2717,6 +2730,7 @@ class PartOrderExportAPIView(APIView):
 
             "order__customer__id",
             "order__customer__name",
+            "order__customer__individual_name",
             "order__customer__email",
             "order__customer__phone",
 
@@ -2741,7 +2755,7 @@ class PartOrderExportAPIView(APIView):
         headers = [
             "Order ID", "Order Reference", "Creation Date", "Status",
             "Currency", "Order Country", "Batch",
-            "Company ID", "Company Name", "Email", "Phone",
+            "Company ID", "Company Name", "Individual Name", "Email", "Phone",
             "Address Title", "Line1", "Line2", "City",
             "Postal Code", "Province", "Address Country",
             "Total Qty"
@@ -2761,6 +2775,7 @@ class PartOrderExportAPIView(APIView):
 
                 row["order__customer__id"],
                 row["order__customer__name"],
+                row["order__customer__individual_name"],
                 row["order__customer__email"],
                 row["order__customer__phone"],
 

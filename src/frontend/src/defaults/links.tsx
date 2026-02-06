@@ -13,7 +13,8 @@ import {
   IconShoppingCart,
   IconTruckDelivery,
   IconBuildingStore,
-  IconFolder
+  IconFolder,
+  IconActivity 
 } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import type { MenuLinkItem } from '../components/items/MenuLinks';
@@ -24,6 +25,7 @@ type NavTab = {
   title: string;
   icon: ReactNode;
   role?: UserRoles;
+  path?: string;   // ✅ ADD
 };
 
 export function getNavTabs(user: UserStateProps): NavTab[] {
@@ -74,6 +76,13 @@ export function getNavTabs(user: UserStateProps): NavTab[] {
       title: t`Sales`,
       icon: <IconTruckDelivery />,
       role: UserRoles.sales_order
+    },
+    {
+      name: 'build-impact',
+      title: t`Build Impact`,
+      icon: <IconActivity />,
+      role: UserRoles.purchase_order,
+      path: '/purchasing/build-impact' // ✅ IMPORTANT
     }
   ];
 
