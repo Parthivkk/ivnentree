@@ -1491,6 +1491,188 @@ class CourierCompanySerializer(serializers.ModelSerializer):
         model = CourierCompany
         fields = ['pk', 'company_name', 'website', 'tracking_link']  # Expose 'pk' instead of 'id'
 
+from decimal import Decimal
+from django.db.models import Sum, DecimalField, Q
+from django.db.models.functions import Coalesce
+from rest_framework import serializers
+from django.utils import timezone
+from .models import SalesOrderPayment, SalesOrderPaymentType,SalesOrderPaymentStatus
+
+class SalesOrderPaymentSerializer(serializers.ModelSerializer):
+    """Serializer for Sales Order Payment records"""
+    
+    received_by_detail = serializers.SerializerMethodField(read_only=True)
+    created_by_detail = serializers.SerializerMethodField(read_only=True)
+    is_overdue = serializers.BooleanField(read_only=True)
+    days_until_due = serializers.SerializerMethodField(read_only=True)
+    
+    class Meta:
+        model = SalesOrderPayment
+        fields = [
+            'pk',
+            'id',
+            'order',
+            'amount',
+            'status',
+            'expected_date',
+            'payment_date',
+            'payment_method',
+            'reference',
+            'received_by',
+            'received_by_detail',
+            'created_by',
+            'created_by_detail',
+            'notes',
+            'is_overdue',
+            'days_until_due',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = ['created_at', 'updated_at', 'received_by', 'created_by', 'pk', 'id', 'is_overdue']
+
+    def get_received_by_detail(self, obj):
+        """Return user details who received the payment"""
+        if obj.received_by:
+            return {
+                'id': obj.received_by.id,
+                'username': obj.received_by.username,
+                'first_name': obj.received_by.first_name,
+                'last_name': obj.received_by.last_name,
+            }
+        return None
+
+    def get_created_by_detail(self, obj):
+        """Return user details who created the payment record"""
+        if obj.created_by:
+            return {
+                'id': obj.created_by.id,
+                'username': obj.created_by.username,
+                'first_name': obj.created_by.first_name,
+                'last_name': obj.created_by.last_name,
+            }
+        return None
+
+    def get_days_until_due(self, obj):
+        """Calculate days until payment is due (negative if overdue)"""
+        if obj.status == SalesOrderPaymentStatus.RECEIVED:
+            return None
+        
+        if obj.expected_date:
+            delta = (obj.expected_date - timezone.now().date()).days
+            return delta
+        return None
+
+    def validate(self, data):
+        """Validate payment data"""
+        order = data.get('order') or getattr(self.instance, 'order', None)
+        amount = data.get('amount', getattr(self.instance, 'amount', None))
+        status = data.get('status', getattr(self.instance, 'status', SalesOrderPaymentStatus.PENDING))
+
+        # Amount validation
+        if amount is None:
+            raise serializers.ValidationError({
+                'amount': 'Payment amount is required'
+            })
+
+        if amount <= Decimal('0.00'):
+            raise serializers.ValidationError({
+                'amount': 'Payment amount must be greater than zero'
+            })
+
+        # Get order total
+        order_total = order.total_price.amount if order.total_price else Decimal('0.00')
+
+        # existing_total = order.payments.exclude(
+        #     pk=self.instance.pk if self.instance else None
+        # ).aggregate(
+        #     total=Coalesce(Sum('amount'), Decimal('0.00'), output_field=DecimalField())
+        # )['total']
+
+        existing_total = order.payments.filter(
+            status__in=[
+                SalesOrderPaymentStatus.RECEIVED,
+                SalesOrderPaymentStatus.PENDING,
+                SalesOrderPaymentStatus.OVERDUE,
+            ]
+        ).exclude(
+            pk=self.instance.pk if self.instance else None
+        ).aggregate(
+            total=Coalesce(Sum('amount'), Decimal('0.00'), output_field=DecimalField())
+        )['total']
+
+        if existing_total + amount > order_total:
+            raise serializers.ValidationError({
+                'amount': (
+                    f'Total payments exceed order amount. '
+                    f'Order total: ₹{order_total:.2f}, '
+                    f'Already scheduled/paid: ₹{existing_total:.2f}, '
+                    f'Remaining: ₹{order_total - existing_total:.2f}'
+                )
+            })
+
+        # Status-specific validations
+        if status == SalesOrderPaymentStatus.RECEIVED:
+            if not data.get('payment_date') and not getattr(self.instance, 'payment_date', None):
+                raise serializers.ValidationError({
+                    'payment_date': 'Payment date is required when marking as received'
+                })
+
+        if status == SalesOrderPaymentStatus.PENDING:
+            if not data.get('expected_date') and not getattr(self.instance, 'expected_date', None):
+                raise serializers.ValidationError({
+                    'expected_date': 'Expected date is required for pending payments'
+                })
+
+        return data
+
+    def create(self, validated_data):
+        """Auto-set created_by to current user"""
+        validated_data['created_by'] = self.context['request'].user
+        
+        # If marking as received on creation, set received_by
+        if validated_data.get('status') == SalesOrderPaymentStatus.RECEIVED:
+            validated_data['received_by'] = self.context['request'].user
+            if not validated_data.get('payment_date'):
+                validated_data['payment_date'] = timezone.now().date()
+        
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        """Handle status transitions"""
+        new_status = validated_data.get('status', instance.status)
+        
+        # If transitioning to RECEIVED, set received_by and payment_date
+        if new_status == SalesOrderPaymentStatus.RECEIVED and instance.status != SalesOrderPaymentStatus.RECEIVED:
+            if not validated_data.get('payment_date'):
+                validated_data['payment_date'] = timezone.now().date()
+            validated_data['received_by'] = self.context['request'].user
+        
+        return super().update(instance, validated_data)
+
+    def to_internal_value(self, data):
+        data = data.copy()
+
+        # 🔥 Convert empty string dates to None
+        if data.get('expected_date') == '':
+            data['expected_date'] = None
+
+        if data.get('payment_date') == '':
+            data['payment_date'] = None
+
+        return super().to_internal_value(data)
+
+ 
+class SalesOrderPaymentReceiveSerializer(serializers.Serializer):
+    """Serializer for marking payment as received"""
+
+    confirm = serializers.BooleanField(
+        required=False,
+        default=True,
+        help_text="Confirm receiving this payment"
+    )
+        
+import threading
+
 @register_importer()
 class SalesOrderSerializer(
     NotesFieldMixin,
@@ -1553,6 +1735,30 @@ class SalesOrderSerializer(
 
         return None
 
+    paid_amount = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        read_only=True
+    )
+
+    remaining_amount = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        read_only=True
+    )
+
+    has_overdue_payments = serializers.BooleanField(read_only=True)
+
+    payment_type = serializers.ChoiceField(
+        choices=SalesOrderPaymentType.choices,
+        required=False
+    )
+    
+    payments = SalesOrderPaymentSerializer(
+        many=True,
+        read_only=True
+    )
+
     class Meta:
         """Metaclass options."""
 
@@ -1575,6 +1781,12 @@ class SalesOrderSerializer(
             'batch',  # <-- add here
             'email',
             'phone',
+            'paid_amount',
+            'remaining_amount',
+            'has_overdue_payments',                        
+            'payment_type',
+            'payments',
+            
         ])
 
         read_only_fields = [
@@ -1583,6 +1795,9 @@ class SalesOrderSerializer(
             'shipment_date',
             'shipping_label_url',
             'send_shipment',   # 👈 mark as read-only
+            'paid_amount',
+            'remaining_amount',
+            'has_overdue_payments',
         ]
 
         extra_kwargs = {'order_currency': {'required': False}}
@@ -1695,6 +1910,31 @@ class SalesOrderSerializer(
         order = super().create(validated_data)
         print("SalesOrder created successfully:", order)
         print("Created SalesOrder ID:", order.id)
+
+        # 🔥 Run Zoho customer sync in background (NON-BLOCKING)
+        if not getattr(order, "wordpress_order_id", None) and order.customer:
+
+            def background_zoho_sync(order_id, customer):
+                try:
+                    from order.api import find_or_create_zoho_customer
+
+                    contact_id, message, source = find_or_create_zoho_customer(customer)
+
+                    print(
+                        f"[ZOHO BG] Customer synced → "
+                        f"contact_id={contact_id}, source={source}, order={order_id}"
+                    )
+                except Exception as e:
+                    print(f"[ZOHO BG ERROR] Order {order_id}: {e}")
+
+            # 🔥 Ensure DB commit finished before thread starts
+            transaction.on_commit(
+                lambda: threading.Thread(
+                    target=background_zoho_sync,
+                    args=(order.pk, order.customer),
+                    daemon=True
+                ).start()
+            )
         
         # Create a Zoho invoice
         # try:

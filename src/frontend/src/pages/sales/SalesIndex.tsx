@@ -21,6 +21,7 @@ import { useUserState } from '../../states/UserState';
 import { CompanyTable } from '../../tables/company/CompanyTable';
 import { ReturnOrderTable } from '../../tables/sales/ReturnOrderTable';
 import { SalesOrderTable } from '../../tables/sales/SalesOrderTable';
+import CourierCompanyTable from '../../tables/sales/CourierCompanyTable';
 
 function SalesOrderOverview({
   view
@@ -126,7 +127,14 @@ export default function SalesIndex() {
         content: (
           <CompanyTable path='sales/customer' params={{ is_customer: true }} />
         )
+      },
+      {
+        name: 'courier',
+        label: t`Courier Companies`,
+        icon: <IconTruckDelivery />,
+        content: <CourierCompanyTable />
       }
+
     ];
   }, [user, salesOrderView, returnOrderView]);
 

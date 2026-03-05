@@ -249,33 +249,81 @@ function stockItemTableColumns({
     //   title: t`Location`,
     //   hidden: !showLocation
     // }),
-    {
+    // {
+    //   accessor: 'location_detail',
+    //   title: t`Location`,
+    //   hidden: !showLocation,
+    //   render: (record: any) => {
+    //     const location = record?.location_detail;
+
+    //     // ✅ Add console log for debugging
+    //     console.log('Location render called with record:', record);
+    //     console.log('Extracted location:', location);
+
+    //     if (!location) return t`No Location`;
+
+    //     const url = `/web/stock/location/${location.pk}/stock-items`;
+
+    //     return (
+    //       <Anchor
+    //         component={Link}
+    //         to={`/location/${location.pk}/details`} // or your correct route
+    //         title={location.name}
+    //       >
+    //         {location.name}
+    //       </Anchor>
+    //     );
+    //   }
+    // },
+
+      {
       accessor: 'location_detail',
       title: t`Location`,
       hidden: !showLocation,
       render: (record: any) => {
         const location = record?.location_detail;
 
-        // ✅ Add console log for debugging
-        console.log('Location render called with record:', record);
-        console.log('Extracted location:', location);
+        // ✅ Physically located stock
+        if (location) {
+          return (
+            <Anchor
+              component={Link}
+              to={`/stock/location/${location.pk}/details`}
+              title={location.name}
+            >
+              {location.name}
+            </Anchor>
+          );
+        }
 
-        if (!location) return t`No Location`;
+        // 🚚 Shipped / allocated / used stock
+        if (record.sales_order_reference) {
+          return (
+            <Text size="sm" c="blue">
+              {t`Shipped to Customer`} ({record.sales_order_reference})
+            </Text>
+          );
+        }
 
-        const url = `/web/stock/location/${location.pk}/stock-items`;
+        if (record.customer) {
+          return <Text size="sm">{t`Assigned to Customer`}</Text>;
+        }
 
-        return (
-          <Anchor
-            component={Link}
-            to={`/location/${location.pk}/details`} // or your correct route
-            title={location.name}
-          >
-            {location.name}
-          </Anchor>
-        );
+        if (record.allocated > 0) {
+          return <Text size="sm" c="orange">{t`Allocated`}</Text>;
+        }
+
+        if (record.build) {
+          return <Text size="sm">{t`Used in Build`} #{record.build}</Text>;
+        }
+
+        if (record.belongs_to) {
+          return <Text size="sm">{t`Installed in Assembly`}</Text>;
+        }
+
+        return <Text size="sm" c="red">{t`No Location`}</Text>;
       }
     },
-
     {
       accessor: 'purchase_order',
       title: t`Purchase Order`,

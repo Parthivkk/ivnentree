@@ -49,7 +49,19 @@ class CompanyList(DataExportViewMixin, ListCreateAPI):
     def get_queryset(self):
         """Return annotated queryset for the company list endpoint."""
         queryset = super().get_queryset()
-        return CompanySerializer.annotate_queryset(queryset)
+        queryset = CompanySerializer.annotate_queryset(queryset)
+
+        # 🔒 REGION SECURITY
+        user = self.request.user
+
+        if user.groups.filter(name="USA").exists():
+            queryset = queryset.filter(
+                Q(addresses__country__icontains="United States") |
+                Q(addresses__country__icontains="USA") |
+                Q(addresses__country__icontains="United States of America")
+            ).distinct()
+
+        return queryset
 
     def get_serializer_class(self):
         if self.request.method == "GET":

@@ -512,7 +512,7 @@ def get_zoho_invoice_details(invoice_id):
         return {}
 
 
-def create_zoho_invoice(customer_id, line_items, invoice_data=None, shipping_charge=100.0):
+def create_zoho_invoice(customer_id, line_items, invoice_data=None):
     """
     Create a new invoice in Zoho Books
     
@@ -546,7 +546,6 @@ def create_zoho_invoice(customer_id, line_items, invoice_data=None, shipping_cha
     default_data = {
         "customer_id": customer_id,
         "line_items": line_items,
-        "shipping_charge": shipping_charge
     }
 
     # Merge with additional data if provided
@@ -587,7 +586,7 @@ def create_zoho_invoice(customer_id, line_items, invoice_data=None, shipping_cha
         }
 
 
-def update_zoho_invoice(invoice_id, customer_id, line_items, shipping_charge=None, invoice_data=None, reason=None):
+def update_zoho_invoice(invoice_id, customer_id, line_items, invoice_data=None, reason=None):
     """
     Update an existing Zoho Invoice.
 
@@ -595,7 +594,6 @@ def update_zoho_invoice(invoice_id, customer_id, line_items, shipping_charge=Non
         invoice_id (str): The Zoho Invoice ID to update
         customer_id (str): Zoho Customer ID
         line_items (list): List of line items to update
-        shipping_charge (float or None): Optional shipping charge. If None, existing charge remains unchanged.
         invoice_data (dict): Optional extra fields for invoice update
         reason (str or None): Optional reason for updating a sent invoice (required by Zoho)
     """
@@ -608,12 +606,9 @@ def update_zoho_invoice(invoice_id, customer_id, line_items, shipping_charge=Non
 
     payload = {
         "customer_id": customer_id,
-        "line_items": line_items
+        "line_items": line_items,
+        "shipping_charge": 0,   # ✅ REMOVE old Zoho shipping field
     }
-
-    # ✅ Only include shipping charge if explicitly passed
-    if shipping_charge is not None:
-        payload["shipping_charge"] = shipping_charge
 
     # ✅ Add a default reason if required
     if reason:

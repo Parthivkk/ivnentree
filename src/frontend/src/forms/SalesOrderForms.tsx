@@ -88,6 +88,16 @@ export function useSalesOrderFields({
         status: {}
       }),
 
+      payment_type: {
+        label: t`Payment Type`,
+        choices: [
+          { value: 'full', display_name: t`Full Payment` },
+          { value: 'partial', display_name: t`Partial Payment` },
+          { value: 'future', display_name: t`Future Payment` }
+        ],
+        default: 'full'
+      },
+
       responsible: {
         icon: <IconUsers />
       }

@@ -280,5 +280,8 @@ export enum ApiEndpoints {
   sales_order_scan_ship = 'order/so/scan-ship/:barcode/',
   sales_order_line_item_summary = 'order/so/line-item-summary/',
   part_order_summary = 'part/:id/order-summary/',
+  sales_order_payment_list = 'order/so/payment/',
+  sales_order_payment_receive = 'order/so/payment/:id/receive/',
+  stock_permission_list = '/api/stock/permissions/',
 
 }

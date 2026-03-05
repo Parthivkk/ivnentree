@@ -88,12 +88,16 @@ import InstalledItemsTable from '../../tables/stock/InstalledItemsTable';
 import { StockItemTable } from '../../tables/stock/StockItemTable';
 import StockItemTestResultTable from '../../tables/stock/StockItemTestResultTable';
 import { StockTrackingTable } from '../../tables/stock/StockTrackingTable';
+import { isUserAllowedToSeePrice } from '../../config/allowedUsers';
 
 export default function StockDetail() {
   const { id } = useParams();
 
   const api = useApi();
   const user = useUserState();
+
+  const currentUsername = user?.username ? user.username() : '';
+  const canSeePrice = isUserAllowedToSeePrice(currentUsername);
 
   const globalSettings = useGlobalSettingsState();
 
@@ -388,7 +392,7 @@ export default function StockDetail() {
         name: 'purchase_price',
         label: t`Unit Price`,
         icon: 'currency',
-        hidden: !stockitem.purchase_price,
+        hidden: !canSeePrice || !stockitem.purchase_price,
         value_formatter: () => {
           return formatCurrency(stockitem.purchase_price, {
             currency: stockitem.purchase_price_currency
@@ -401,6 +405,7 @@ export default function StockDetail() {
         label: t`Stock Value`,
         icon: 'currency',
         hidden:
+          !canSeePrice ||
           !stockitem.purchase_price ||
           stockitem.quantity == 1 ||
           stockitem.quantity == 0,
@@ -445,7 +450,8 @@ export default function StockDetail() {
     serialNumbers,
     serialNumbersQuery.isFetching,
     instanceQuery.isFetching,
-    enableExpiry
+    enableExpiry,
+    canSeePrice
   ]);
 
   const showBuildAllocations: boolean = useMemo(() => {

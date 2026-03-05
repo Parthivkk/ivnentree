@@ -326,6 +326,7 @@ export default function PurchaseOrderDetail() {
         type: 'text',
         name: 'total_price_with_tax',
         label: t`Total Cost (Incl. Tax)`,
+        icon: 'currency',
         hidden: !order.total_price_with_tax || order.total_price_with_tax === 0,
         value_formatter: () => {
           const currency = order?.order_currency || order?.supplier_detail?.currency;

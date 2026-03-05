@@ -308,6 +308,19 @@ class BuildFilter(rest_filters.FilterSet):
 
         return queryset
 
+    include_cancelled = rest_filters.BooleanFilter(
+        label=_('Include Cancelled'),
+        method='filter_include_cancelled'
+    )
+
+    def filter_include_cancelled(self, queryset, name, value):
+        """Control visibility of cancelled build orders."""
+        # If TRUE → show everything
+        if str2bool(value):
+            return queryset
+
+        # If FALSE → hide cancelled
+        return queryset.exclude(status=BuildStatus.CANCELLED)
 
 class BuildMixin:
     """Mixin class for Build API endpoints."""
@@ -382,6 +395,14 @@ class BuildList(DataExportViewMixin, BuildMixin, ListCreateAPI):
         """Override the queryset filtering, as some of the fields don't natively play nicely with DRF."""
         queryset = super().get_queryset().select_related('part')
 
+        # 👇 Default behaviour → hide cancelled builds
+        include_cancelled = str2bool(
+            self.request.GET.get('include_cancelled', False)
+        )
+
+        if not include_cancelled:
+            queryset = queryset.exclude(status=BuildStatus.CANCELLED)
+        
         queryset = build.serializers.BuildSerializer.annotate_queryset(queryset)
 
         return queryset
@@ -394,6 +415,7 @@ class BuildList(DataExportViewMixin, BuildMixin, ListCreateAPI):
             part_detail = True
 
         kwargs['part_detail'] = part_detail
+        kwargs['cost_detail'] = False
         kwargs['create'] = True
 
         return super().get_serializer(*args, **kwargs)

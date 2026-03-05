@@ -1419,6 +1419,22 @@ class CourierCompany(models.Model):
     def get_api_url():
         """Return the API url associated with the Project model."""
         return reverse('api-courier-company-list')    
+
+from django.utils import timezone
+from django.db.models import DecimalField, Sum
+from django.db.models.functions import Coalesce
+
+class SalesOrderPaymentType(models.TextChoices):
+    FULL = 'full', _('Full Payment')
+    PARTIAL = 'partial', _('Partial Payment')
+    FUTURE = 'future', _('Future Payment')
+
+class SalesOrderPaymentStatus(models.TextChoices):
+    """Status for individual payment records"""
+    PENDING = 'pending', _('Pending')
+    RECEIVED = 'received', _('Received')
+    OVERDUE = 'overdue', _('Overdue')
+    CANCELLED = 'cancelled', _('Cancelled')
     
 class SalesOrder(TotalPriceMixin, Order):
     """A SalesOrder represents a list of goods shipped outwards to a customer."""
@@ -1575,6 +1591,87 @@ class SalesOrder(TotalPriceMixin, Order):
         help_text=_('Batch number for internal tracking'),
     )
     wordpress_order_id = models.IntegerField(unique=True, blank=True, null=True)
+
+    payment_type = models.CharField(
+        max_length=20,
+        choices=SalesOrderPaymentType.choices,
+        default=SalesOrderPaymentType.FULL,
+        verbose_name=_('Payment Type'),
+        help_text=_('How payment will be received for this order'),
+    )
+
+    @property
+    def paid_amount(self):
+        """Total amount received across all payments"""
+        return self.payments.filter(
+            status=SalesOrderPaymentStatus.RECEIVED
+        ).aggregate(
+            total=Coalesce(
+                Sum('amount'),
+                Decimal('0.00')
+            )
+        )['total']
+
+    @property
+    def pending_amount(self):
+        """Amount in pending/scheduled payments"""
+        return self.payments.filter(
+            status=SalesOrderPaymentStatus.PENDING
+        ).aggregate(
+            total=Coalesce(
+                Sum('amount'),
+                Decimal('0.00')
+            )
+        )['total']
+
+    @property
+    def remaining_amount(self):
+        """Amount still to be paid/scheduled"""
+        return max(self.total_price.amount - self.paid_amount - self.pending_amount, Decimal('0.00'))
+
+    @property
+    def is_fully_paid(self):
+        """Check if order is completely paid"""
+        return self.paid_amount >= self.total_price.amount
+
+    @property
+    def payment_completion_percentage(self):
+        """Calculate payment completion percentage"""
+        if self.total_price.amount > 0:
+            return round((self.paid_amount / self.total_price.amount) * 100, 2)
+        return 0
+
+    @property
+    def has_overdue_payments(self):
+        """Check if any scheduled payments are overdue"""
+        return self.payments.filter(
+            status=SalesOrderPaymentStatus.PENDING,
+            expected_date__lt=timezone.now().date()
+        ).exists()
+
+    def update_payment_type(self):
+        """
+        Auto-update payment_type based on payment progress
+        """
+
+        total = self.total_price.amount if self.total_price else Decimal('0.00')
+        paid = self.paid_amount
+
+        # No money received yet
+        if paid <= Decimal('0.00'):
+            new_type = SalesOrderPaymentType.FUTURE
+
+        # Fully paid
+        elif paid >= total and total > 0:
+            new_type = SalesOrderPaymentType.FULL
+
+        # Partially paid
+        else:
+            new_type = SalesOrderPaymentType.PARTIAL
+
+        if self.payment_type != new_type:
+            self.payment_type = new_type
+            self.save(update_fields=['payment_type'])
 
     def get_shipping_label_url(self, request=None) -> str:
         """
@@ -1903,6 +2000,127 @@ class SalesOrder(TotalPriceMixin, Order):
         """Return the number of pending (non-shipped) allocations."""
         return self.pending_allocations().count()
 
+class SalesOrderPayment(models.Model):
+    """Stores payment records - both received and scheduled"""
+    
+    order = models.ForeignKey(
+        SalesOrder,
+        on_delete=models.CASCADE,
+        related_name='payments',
+        verbose_name=_('Sales Order')
+    )
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        verbose_name=_('Payment Amount'),
+        help_text=_('Amount for this payment')
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=SalesOrderPaymentStatus.choices,
+        default=SalesOrderPaymentStatus.PENDING,
+        verbose_name=_('Payment Status')
+    )
+
+    # Scheduled/Expected payment date
+    expected_date = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name=_('Expected Date'),
+        help_text=_('When this payment is expected')
+    )
+
+    # Actual payment received date
+    payment_date = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name=_('Payment Date'),
+        help_text=_('Actual date payment was received')
+    )
+
+    payment_method = models.CharField(
+        max_length=50,
+        blank=True,
+        verbose_name=_('Payment Method'),
+        help_text=_('e.g., UPI, Card, Bank Transfer, Cash')
+    )
+
+    reference = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name=_('Transaction Reference'),
+        help_text=_('Transaction ID or receipt number')
+    )
+
+    received_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='received_payments',
+        verbose_name=_('Received By')
+    )
+
+    notes = models.TextField(
+        blank=True,
+        verbose_name=_('Notes')
+    )
+
+    # Tracking fields
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    # Auto-update overdue status
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_payments',
+        verbose_name=_('Created By')
+    )
+
+    class Meta:
+        ordering = ['expected_date', 'payment_date']
+        verbose_name = _('Sales Order Payment')
+        verbose_name_plural = _('Sales Order Payments')
+
+    def __str__(self):
+        status_icon = '✓' if self.status == SalesOrderPaymentStatus.RECEIVED else '⏳'
+        return f'{status_icon} {self.order.reference} - ₹{self.amount} ({self.get_status_display()})'
+
+    @property
+    def is_overdue(self):
+        """Check if this payment is overdue"""
+        if self.status == SalesOrderPaymentStatus.PENDING and self.expected_date:
+            return self.expected_date < timezone.now().date()
+        return False
+
+    def mark_as_received(self, user=None, payment_date=None, payment_method=None, reference=None):
+        """Mark a scheduled payment as received"""
+        self.status = SalesOrderPaymentStatus.RECEIVED
+        self.payment_date = payment_date or timezone.now().date()
+        
+        if payment_method:
+            self.payment_method = payment_method
+        if reference:
+            self.reference = reference
+        if user:
+            self.received_by = user
+            
+        self.save()
+
+    def save(self, *args, **kwargs):
+        """Auto-update overdue status"""
+        if self.status == SalesOrderPaymentStatus.PENDING and self.is_overdue:
+            self.status = SalesOrderPaymentStatus.OVERDUE
+        super().save(*args, **kwargs)
+         
+        # ⭐ AUTO UPDATE PAYMENT TYPE
+        if self.order:
+            self.order.update_payment_type()
 
 @receiver(post_save, sender=SalesOrder, dispatch_uid='sales_order_post_save')
 def after_save_sales_order(sender, instance: SalesOrder, created: bool, **kwargs):

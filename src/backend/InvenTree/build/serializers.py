@@ -45,6 +45,51 @@ from stock.serializers import (
     StockItemSerializer,
     StockStatusCustomSerializer,
 )
+
+
+class StockItemBriefForBuildSerializer(InvenTreeModelSerializer):
+    """Lightweight StockItem serializer for BuildItemSerializer.
+    
+    Avoids expensive tracking_items, allocated, installed_items, child_items,
+    stale, expired, tags annotations from full StockItemSerializer.
+    """
+
+    purchase_price = serializers.SerializerMethodField()
+    purchase_price_currency = serializers.SerializerMethodField()
+
+    def get_purchase_price(self, obj):
+        if obj.purchase_price is not None:
+            try:
+                return float(obj.purchase_price.amount)
+            except (AttributeError, TypeError, ValueError):
+                try:
+                    return float(obj.purchase_price)
+                except (TypeError, ValueError):
+                    return None
+        return None
+
+    def get_purchase_price_currency(self, obj):
+        if obj.purchase_price is not None:
+            try:
+                return str(obj.purchase_price.currency)
+            except AttributeError:
+                pass
+        try:
+            return obj.purchase_price_currency
+        except AttributeError:
+            return None
+
+    class Meta:
+        model = StockItem
+        fields = [
+            'pk', 'part', 'quantity', 'serial', 'batch',
+            'location', 'packaging', 'status',
+            'purchase_price', 'purchase_price_currency',
+        ]
+        read_only_fields = [
+            'pk', 'part', 'quantity', 'serial', 'batch',
+            'location', 'packaging', 'status',
+        ]
 from stock.status_codes import StockStatus
 from users.serializers import OwnerSerializer, UserSerializer
 
@@ -179,6 +224,7 @@ class BuildSerializer(
     def __init__(self, *args, **kwargs):
         """Determine if extra serializer fields are required."""
         part_detail = kwargs.pop('part_detail', True)
+        cost_detail = kwargs.pop('cost_detail', True)
         kwargs.pop('create', False)
 
         super().__init__(*args, **kwargs)
@@ -188,6 +234,11 @@ class BuildSerializer(
 
         if not part_detail:
             self.fields.pop('part_detail', None)
+
+        if not cost_detail:
+            self.fields.pop('consumed_cost', None)
+            self.fields.pop('allocated_cost', None)
+            self.fields.pop('total_cost', None)
 
     def validate_reference(self, reference):
         """Custom validation for the Build reference field."""
@@ -1355,15 +1406,11 @@ class BuildItemSerializer(DataImportExportSerializerMixin, InvenTreeModelSeriali
         pricing=False,
     )
 
-    stock_item_detail = StockItemSerializer(
+    stock_item_detail = StockItemBriefForBuildSerializer(
         source='stock_item',
         read_only=True,
         allow_null=True,
         label=_('Stock Item'),
-        part_detail=False,
-        location_detail=False,
-        supplier_part_detail=False,
-        path_detail=False,
     )
 
     location = serializers.PrimaryKeyRelatedField(
@@ -1380,6 +1427,8 @@ class BuildItemSerializer(DataImportExportSerializerMixin, InvenTreeModelSeriali
     build_detail = BuildSerializer(
         label=_('Build'),
         source='build_line.build',
+        part_detail=False,
+        cost_detail=False,
         many=False,
         read_only=True,
         allow_null=True,
@@ -1537,6 +1586,7 @@ class BuildLineSerializer(DataImportExportSerializerMixin, InvenTreeModelSeriali
         label=_('Build'),
         source='build',
         part_detail=False,
+        cost_detail=False,
         many=False,
         read_only=True,
         allow_null=True,
@@ -1588,12 +1638,23 @@ class BuildLineSerializer(DataImportExportSerializerMixin, InvenTreeModelSeriali
             'bom_item__sub_part__pricing_data',
         )
 
-        # Pre-fetch related fields
+        # Pre-fetch related fields with optimized nested selects
+        from django.db.models import Prefetch
+        from build.models import BuildItem
+
         queryset = queryset.prefetch_related(
-            'allocations',
-            'allocations__stock_item',
-            'allocations__stock_item__part',
-            'allocations__stock_item__location',
+            Prefetch(
+                'allocations',
+                queryset=BuildItem.objects.select_related(
+                    'stock_item',
+                    'stock_item__part',
+                    'stock_item__part__pricing_data',
+                    'stock_item__location',
+                    'stock_item__supplier_part',
+                    'stock_item__supplier_part__manufacturer_part',
+                    'build_line__build',
+                ),
+            ),
             'bom_item__sub_part__stock_items',
             'bom_item__sub_part__stock_items__allocations',
             'bom_item__sub_part__stock_items__sales_order_allocations',
@@ -1605,54 +1666,13 @@ class BuildLineSerializer(DataImportExportSerializerMixin, InvenTreeModelSeriali
 
         # Defer expensive fields which we do not need for this serializer
 
-        queryset = (
-            queryset.defer(
-                'build__lft',
-                'build__rght',
-                'build__level',
-                'build__tree_id',
-                'build__destination',
-                'build__take_from',
-                'build__completed_by',
-                'build__issued_by',
-                'build__sales_order',
-                'build__parent',
-                'build__notes',
-                'build__metadata',
-                'build__responsible',
-                'build__barcode_data',
-                'build__barcode_hash',
-                'build__project_code',
-            )
-            .defer('bom_item__metadata')
-            .defer(
-                'bom_item__part__lft',
-                'bom_item__part__rght',
-                'bom_item__part__level',
-                'bom_item__part__tree_id',
-                'bom_item__part__tags',
-                'bom_item__part__notes',
-                'bom_item__part__variant_of',
-                'bom_item__part__revision_of',
-                'bom_item__part__creation_user',
-                'bom_item__part__bom_checked_by',
-                'bom_item__part__default_supplier',
-                'bom_item__part__responsible_owner',
-            )
-            .defer(
-                'bom_item__sub_part__lft',
-                'bom_item__sub_part__rght',
-                'bom_item__sub_part__level',
-                'bom_item__sub_part__tree_id',
-                'bom_item__sub_part__tags',
-                'bom_item__sub_part__notes',
-                'bom_item__sub_part__variant_of',
-                'bom_item__sub_part__revision_of',
-                'bom_item__sub_part__creation_user',
-                'bom_item__sub_part__bom_checked_by',
-                'bom_item__sub_part__default_supplier',
-                'bom_item__sub_part__responsible_owner',
-            )
+        # Only defer fields NOT accessed by any nested serializer
+        queryset = queryset.defer(
+            'bom_item__metadata',
+            'bom_item__part__notes',
+            'bom_item__part__tags',
+            'bom_item__sub_part__notes',
+            'bom_item__sub_part__tags',
         )
 
         # Annotate the "allocated" quantity

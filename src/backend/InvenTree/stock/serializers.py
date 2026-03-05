@@ -3,6 +3,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import BooleanField, Case, Count, Prefetch, Q, Value, When
@@ -586,17 +587,23 @@ class StockItemSerializer(
         return queryset
 
     def create(self, validated_data):
-        """
-        Automatically assign owner as the logged-in user
-        """
+        """Automatically assign owner as the logged-in user."""
+        from users.models import Owner
+        from django.contrib.contenttypes.models import ContentType
+
         user = self.context.get('user')
 
         if user and user.is_authenticated:
-            validated_data['owner'] = user
+            content_type = ContentType.objects.get_for_model(user)
+            owner = Owner.objects.filter(
+                owner_type=content_type,
+                owner_id=user.pk
+            ).first()
+
+            if owner:
+                validated_data['owner'] = owner
 
         instance = super().create(validated_data)
-
-        # Pass user through for tracking entries
         instance._user = user
         instance.save()
 
@@ -1833,3 +1840,49 @@ class StockItemSerialNumbersSerializer(InvenTreeModelSerializer):
         source='get_previous_stock_item',
         label=_('Previous Serial Number'),
     )
+
+from rest_framework import serializers
+from django.contrib.auth.models import User, Group
+from stock.models import StockItem
+from .permissions import StockPermission
+
+class StockPermissionSerializer(serializers.ModelSerializer):
+    user_display = serializers.SerializerMethodField()
+    location_display = serializers.SerializerMethodField()
+
+    # These will make dropdown preload work
+    user_detail = serializers.SerializerMethodField()
+    location_detail = serializers.SerializerMethodField()
+
+    class Meta:
+        model = StockPermission
+        fields = [
+            "id",
+            "user",
+            "location",
+            "can_view",
+            "can_edit",
+            "can_delete",
+            # Display fields
+            "user_display",
+            "location_display",
+            # Needed for edit dropdown population
+            "user_detail",
+            "location_detail",
+        ]
+
+    def get_user_display(self, obj):
+        return obj.user.username if obj.user else None
+
+    def get_location_display(self, obj):
+        return obj.location.name if obj.location else None
+
+    def get_user_detail(self, obj):
+        if obj.user:
+            return {"id": obj.user.id, "label": obj.user.username}
+        return None
+
+    def get_location_detail(self, obj):
+        if obj.location:
+            return {"id": obj.location.id, "label": obj.location.name}
+        return None

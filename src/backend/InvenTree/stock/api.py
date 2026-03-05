@@ -378,6 +378,16 @@ class StockLocationMixin:
         """Return annotated queryset for the StockLocationList endpoint."""
         queryset = super().get_queryset(*args, **kwargs)
         queryset = StockSerializers.LocationSerializer.annotate_queryset(queryset)
+
+        # 🔒 REGION SECURITY — USA USERS SEE ONLY USA LOCATIONS
+        user = self.request.user
+
+        if user.groups.filter(name="USA").exists():
+            queryset = queryset.filter(
+                Q(name__icontains="USA") |
+                Q(description__icontains="USA")
+            ).distinct()
+
         return queryset
 
 
@@ -399,6 +409,37 @@ class StockLocationList(
 
     ordering = ['tree_id', 'lft', 'name']
 
+    # def list(self, request, *args, **kwargs):
+    #     print("➡️ StockLocationList.list() called")
+    #     print("  User:", request.user)
+    #     print("  Query Params:", request.query_params)
+
+    #     queryset = self.filter_queryset(self.get_queryset())
+    #     print("  Initial queryset count:", queryset.count())
+
+    #     # 🔒 Permission check for "Stock" location
+    #     if not (
+    #         request.user.is_staff
+    #         or request.user.is_superuser
+    #         or request.user.groups.filter(name="Stock Viewers").exists()
+    #     ):
+    #         queryset = queryset.exclude(name="Stock")
+    #         print("  ❌ Removed 'Stock' location (user not authorized)")
+
+    #     page = self.paginate_queryset(queryset)
+
+    #     if page is not None:
+    #         serializer = self.get_serializer(page, many=True)
+    #     else:
+    #         serializer = self.get_serializer(queryset, many=True)
+
+    #     data = serializer.data
+
+    #     for item in data[:5]:
+    #         print("   ✅ Returning location:", item.get("name"))
+
+    #     return self.get_paginated_response(data) if page is not None else Response(data)
+
     def list(self, request, *args, **kwargs):
         print("➡️ StockLocationList.list() called")
         print("  User:", request.user)
@@ -408,13 +449,25 @@ class StockLocationList(
         print("  Initial queryset count:", queryset.count())
 
         # 🔒 Permission check for "Stock" location
-        if not (
-            request.user.is_staff
-            or request.user.is_superuser
-            or request.user.groups.filter(name="Stock Viewers").exists()
-        ):
-            queryset = queryset.exclude(name="Stock")
-            print("  ❌ Removed 'Stock' location (user not authorized)")
+        # if not (
+        #     request.user.is_staff
+        #     or request.user.is_superuser
+        #     or request.user.groups.filter(name="Stock Viewers").exists()
+        # ):
+        #     queryset = queryset.exclude(name="Stock")
+        #     print("  ❌ Removed 'Stock' location (user not authorized)")
+
+        user = request.user
+
+        # 🔐 Apply same permission logic as stock items
+        allowed_location_ids = [
+            loc.id for loc in queryset
+            if can_view_location(user, loc)
+        ]
+
+        print(f"  🔍 Allowed locations for {user.username}: {allowed_location_ids}")
+
+        queryset = queryset.filter(id__in=allowed_location_ids)
 
         page = self.paginate_queryset(queryset)
 
@@ -429,7 +482,6 @@ class StockLocationList(
             print("   ✅ Returning location:", item.get("name"))
 
         return self.get_paginated_response(data) if page is not None else Response(data)
-
 
 from rest_framework.exceptions import PermissionDenied
 
@@ -989,6 +1041,15 @@ class StockApiMixin:
         queryset = super().get_queryset(*args, **kwargs)
         queryset = StockSerializers.StockItemSerializer.annotate_queryset(queryset)
 
+        # 🔒 REGION SECURITY — USA USERS SEE ONLY USA STOCK
+        user = self.request.user
+
+        if user.groups.filter(name="USA").exists():
+            queryset = queryset.filter(
+                Q(location__name__icontains="USA") |
+                Q(location__description__icontains="USA")
+            ).distinct()
+
         return queryset
 
     def get_serializer_context(self):
@@ -1029,6 +1090,8 @@ class StockApiMixin:
 
 
 from part.api import is_under_stock_location
+from .permissions import filter_stock_queryset, can_view_location
+
 class StockList(DataExportViewMixin, StockApiMixin, ListCreateDestroyAPIView):
     """API endpoint for list view of Stock objects.
 
@@ -1049,32 +1112,56 @@ class StockList(DataExportViewMixin, StockApiMixin, ListCreateDestroyAPIView):
             serializer = self.get_serializer(queryset, many=True)
 
         data = serializer.data
-
         user = request.user
-        user_is_stock_viewer = user.groups.filter(name="Stock Viewers").exists()
+
+        # Collect all location IDs at once (avoid N+1 queries)
+        location_ids = {
+            item.get("location")
+            for item in data
+            if item.get("location") is not None
+        }
+
+        locations = {
+            loc.pk: loc
+            for loc in StockLocation.objects.filter(pk__in=location_ids)
+        }
 
         for item in data:
-            loc_id = item.get('location')
-            if loc_id:
-                try:
-                    loc_obj = StockLocation.objects.get(pk=loc_id)
-                except StockLocation.DoesNotExist:
-                    loc_obj = None
 
-                print(f"[DEBUG] StockItem {item.get('pk')} Location before: {item.get('location_detail')} (User in StockViewers={user_is_stock_viewer})")
+            # 🚚 Allow shipped items to pass
+            if item.get("sales_order_reference"):
+                continue
 
-                # 🚫 Hide location only if NOT Stock Viewer and under "Stock"
-                if loc_obj and is_under_stock_location(loc_obj) and not user_is_stock_viewer:
-                    item['location'] = None
-                    item.pop('location_detail', None)
-                    print(f"[DEBUG] StockItem {item.get('pk')} Location hidden (under Stock, non-viewer)")
-                else:
-                    print(f"[DEBUG] StockItem {item.get('pk')} Location kept: {item.get('location_detail')}")
+            loc_id = item.get("location")
+
+            # ✅ CASE 1: No location in DB → keep it None (do nothing)
+            if not loc_id:
+                item["location"] = None
+                item.pop("location_detail", None)
+                continue
+
+            location_obj = locations.get(loc_id)
+            allowed = can_view_location(user, location_obj)
+
+            # ✅ CASE 2: Allowed → keep full data
+            if allowed:
+                continue
+
+            # 🔒 CASE 3: Has location but not allowed → show Restricted
+            safe_location = {
+                "pk": None,
+                "name": "🔒 Restricted",
+            }
+
+            item["location"] = None
+            item["location_detail"] = safe_location
+            item["status_label"] = "Restricted"
+            item["allocations"] = []
 
         if page is not None:
             return self.get_paginated_response(data)
-        return Response(data)
 
+        return Response(data)
     def create(self, request, *args, **kwargs):
         """Create a new StockItem object via the API.
 
@@ -1679,18 +1766,19 @@ def update_parent_bom_cost(part):
 def refresh_part_pricing(sender, instance, created, **kwargs):
     if created:
         return
+    
+    # ✅ Only reschedule if purchase_price actually changed
+    update_fields = kwargs.get('update_fields')
+    if update_fields and 'purchase_price' not in update_fields:
+        return
 
     try:
-        part = instance.part
-
-        # Update this part's pricing
-        part.pricing.update_pricing()
-
-        # Update all parent BOMs recursively
-        update_parent_bom_cost(part)
-
+        if instance.part:
+            instance.part.schedule_pricing_update(create=True)
     except Exception as e:
-        logger.error(f"Error while updating pricing for StockItem {instance.id}: {e}")
+        logger.error(f"Error scheduling pricing update: {e}")
+
+from .api_permissions import StockPermissionListCreateAPI, StockPermissionDetailAPI
             
 stock_api_urls = [
     path(
@@ -1822,6 +1910,16 @@ stock_api_urls = [
         {StatusView.MODEL_REF: StockStatus},
         name='api-stock-status-codes',
     ),
+
+    # Stock permission endpoints
+    path(
+        'permissions/',
+        include([
+            path('', StockPermissionListCreateAPI.as_view(), name='api-stock-permissions'),
+            path('<int:pk>/', StockPermissionDetailAPI.as_view(), name='api-stock-permission-detail'),
+        ])
+    ),
+
     # Anything else
     path('', StockList.as_view(), name='api-stock-list'),
 ]

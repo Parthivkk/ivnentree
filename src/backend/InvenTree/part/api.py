@@ -2017,6 +2017,8 @@ from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from .models import PartHTMLFile
 from .serializers import PartHTMLFileSerializer
+import requests
+from bs4 import BeautifulSoup
 
 
 class PartHTMLFileViewSet(viewsets.ModelViewSet):
@@ -2056,9 +2058,179 @@ class PartHTMLFileViewSet(viewsets.ModelViewSet):
                 message=f"You do not have permission to {request.method} HTML files."
             )
 
+    def validate_part_numbers(self, html_content, api_url, api_token):
+        """
+        Validate that all Vicharak-PN part numbers in the HTML file exist in InvenTree.
+        Returns: (is_valid, missing_parts, empty_rows, all_parts)
+        """
+        print("[HTML FILE] Starting part number validation")
+        
+        # Parse HTML to find the BOM table
+        soup = BeautifulSoup(html_content, 'html.parser')
+        
+        # Find the table with id="bomtable" or data-bom-table attribute
+        bom_table = soup.find('table', {'id': 'bomtable'}) or soup.find('table', {'data-bom-table': True})
+        
+        if not bom_table:
+            print("[HTML FILE] No BOM table found in HTML")
+            return True, [], [], []  # No table to validate
+        
+        # Find the Vicharak-PN column index
+        headers = bom_table.find('thead')
+        if not headers:
+            print("[HTML FILE] No thead found in BOM table")
+            return True, [], [], []
+        
+        header_row = headers.find('tr')
+        if not header_row:
+            print("[HTML FILE] No header row found")
+            return True, [], [], []
+        
+        header_cells = header_row.find_all('th')
+        vicharak_pn_index = -1
+        references_index = -1
+        
+        for idx, th in enumerate(header_cells):
+            header_text = th.get_text(strip=True)
+            if header_text == 'Vicharak-PN':
+                vicharak_pn_index = idx
+            elif header_text == 'References':
+                references_index = idx
+        
+        if vicharak_pn_index == -1:
+            print("[HTML FILE] Vicharak-PN column not found")
+            return True, [], [], []
+        
+        print(f"[HTML FILE] Vicharak-PN column found at index {vicharak_pn_index}")
+        print(f"[HTML FILE] References column found at index {references_index}")
+        
+        # Extract all part numbers from the table and track empty entries
+        part_numbers = set()
+        empty_rows = []  # Store reference names for rows with empty Vicharak-PN
+        tbody = bom_table.find('tbody')
+        
+        if tbody:
+            for row_idx, row in enumerate(tbody.find_all('tr'), start=1):
+                cells = row.find_all('td')
+                
+                if len(cells) > vicharak_pn_index:
+                    part_number = cells[vicharak_pn_index].get_text(strip=True)
+                    
+                    # Get the reference (component name) for error reporting
+                    reference = ""
+                    if references_index >= 0 and len(cells) > references_index:
+                        reference = cells[references_index].get_text(strip=True)
+                    
+                    if not reference:
+                        reference = f"Row {row_idx}"
+                    
+                    if not part_number:  # Empty Vicharak-PN
+                        print(f"[HTML FILE] Empty Vicharak-PN found at {reference}")
+                        empty_rows.append(reference)
+                    else:
+                        part_numbers.add(part_number)
+        
+        print(f"[HTML FILE] Found {len(part_numbers)} unique part numbers: {part_numbers}")
+        print(f"[HTML FILE] Found {len(empty_rows)} empty Vicharak-PN entries: {empty_rows}")
+        
+        if not part_numbers and not empty_rows:
+            print("[HTML FILE] No part numbers found in BOM table")
+            return True, [], [], []
+        
+        # Check each part number in InvenTree
+        missing_parts = []
+        
+        for part_number in part_numbers:
+            try:
+                print(f"[HTML FILE] Checking part: {part_number}")
+                
+                response = requests.get(
+                    f"{api_url}part/",
+                    params={
+                        'search': part_number,
+                        'limit': 1
+                    },
+                    headers={
+                        'Authorization': f'Token {api_token}'
+                    },
+                    timeout=10
+                )
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    results = data.get('results', [])
+                    
+                    if not results:
+                        print(f"[HTML FILE] Part NOT found: {part_number}")
+                        missing_parts.append(part_number)
+                    else:
+                        print(f"[HTML FILE] Part found: {part_number}")
+                else:
+                    print(f"[HTML FILE] API error for {part_number}: {response.status_code}")
+                    missing_parts.append(part_number)
+                    
+            except Exception as e:
+                print(f"[HTML FILE] Error checking part {part_number}: {str(e)}")
+                missing_parts.append(part_number)
+        
+        is_valid = len(missing_parts) == 0 and len(empty_rows) == 0
+        print(f"[HTML FILE] Validation complete. Valid: {is_valid}, Missing: {missing_parts}, Empty: {empty_rows}")
+        
+        return is_valid, missing_parts, empty_rows, list(part_numbers)
+
     def perform_create(self, serializer):
         print("[HTML FILE] Upload request received")
 
+        # Get the uploaded file before saving
+        uploaded_file = self.request.FILES.get('file')
+        if not uploaded_file:
+            raise ValidationError({"file": "No file was uploaded."})
+
+        # Read the file content
+        try:
+            html_content = uploaded_file.read().decode('utf-8')
+            uploaded_file.seek(0)  # Reset file pointer for later use
+        except Exception as e:
+            print(f"[HTML FILE] Error reading file: {str(e)}")
+            raise ValidationError({"file": f"Error reading file: {str(e)}"})
+
+        # Validate part numbers
+        api_url = 'http://103.251.17.212:8000/api/'
+        api_token = 'inv-1c8eb0f775ca646d73d03d5dd3b2bb63885b5888-20251127'
+        
+        is_valid, missing_parts, empty_rows, all_parts = self.validate_part_numbers(
+            html_content, 
+            api_url, 
+            api_token
+        )
+
+        if not is_valid:
+            error_messages = []
+            
+            # Error for empty Vicharak-PN fields
+            if empty_rows:
+                empty_msg = (
+                    f"The following components are missing Vicharak-PN values: {', '.join(empty_rows)}. "
+                    f"Please fill in the Vicharak-PN for all components in the BOM."
+                )
+                error_messages.append(empty_msg)
+            
+            # Error for parts not found in InvenTree
+            if missing_parts:
+                missing_msg = (
+                    f"The following Vicharak-PN part numbers were not found in InvenTree: {', '.join(missing_parts)}. "
+                    f"Please add these parts to InvenTree first or correct the part numbers in the HTML file."
+                )
+                error_messages.append(missing_msg)
+            
+            # Combine error messages
+            final_error = " ".join(error_messages)
+            print(f"[HTML FILE] Validation failed: {final_error}")
+            raise ValidationError({"file": final_error})
+
+        print(f"[HTML FILE] All {len(all_parts)} part numbers validated successfully")
+
+        # Save the instance
         instance = serializer.save()
         print(f"[HTML FILE] HTML file saved to model → id={instance.id}")
 
@@ -2078,8 +2250,8 @@ class PartHTMLFileViewSet(viewsets.ModelViewSet):
 
         modified_html = inject_inventree_support(
             original_html,
-            api_url='http://103.251.17.212:8000/api/',
-            token='inv-1c8eb0f775ca646d73d03d5dd3b2bb63885b5888-20251127'
+            api_url=api_url,
+            token=api_token
         )
 
         print(f"[HTML FILE] Modified HTML size → {len(modified_html)} characters")

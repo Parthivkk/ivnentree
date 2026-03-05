@@ -110,6 +110,7 @@ import PartProjectsTable from '../../tables/part/PartProjectsTable';
 import ComponentVerificationChecklist from '../../tables/part/ComponentVerificationChecklist';
 import PartOrderSummary from "./PartSalesSummary";
 import { ProjectTable } from '../../tables/project/ProjectTable';
+import { isUserAllowedToSeePrice } from '../../config/allowedUsers';
 
 /**
  * Detail view for a single Part instance
@@ -120,6 +121,9 @@ export default function PartDetail() {
   const api = useApi();
   const navigate = useNavigate();
   const user = useUserState();
+
+  const currentUsername = user?.username ? user.username() : '';
+  const canSeePrice = isUserAllowedToSeePrice(currentUsername);
 
   const [treeOpen, setTreeOpen] = useState(false);
 
@@ -479,7 +483,7 @@ export default function PartDetail() {
     ];
 
     // Add in price range data
-    if (part.pricing_min || part.pricing_max) {
+    if (canSeePrice && (part.pricing_min || part.pricing_max)) {
       br.push({
         type: 'string',
         name: 'pricing',
@@ -617,6 +621,7 @@ export default function PartDetail() {
         name: 'pricing',
         label: t`Part Pricing`,
         icon: <IconCurrencyDollar />,
+        hidden: !canSeePrice,
         content: part ? <PartPricingPanel part={part} /> : <Skeleton />
       },
       {
@@ -729,6 +734,7 @@ export default function PartDetail() {
         name: 'projects',
         label: t`Projects`,
         icon: <IconFolder />,
+        hidden: !user.hasViewRole(UserRoles.project),
         content: part?.pk ? (
           <ProjectTable partId={part.pk} />
         ) : (
@@ -736,7 +742,7 @@ export default function PartDetail() {
         )
       }
     ];
-  }, [id, part, user, globalSettings, userSettings, detailsPanel]);
+  }, [id, part, user, globalSettings, userSettings, detailsPanel, canSeePrice]);
 
   // Fetch information on part revision
   const partRevisionQuery = useQuery({
@@ -933,6 +939,7 @@ export default function PartDetail() {
     fields: duplicatePartFields,
     initialData: {
       ...part,
+      name:'',
       active: true,
       locked: false
     },

@@ -10,6 +10,7 @@ import {
   IconFileUpload,
   IconList,
   IconListDetails,
+  IconLock,
   IconMail,
   IconPackages,
   IconPlugConnected,
@@ -104,6 +105,14 @@ const LocationTypesTable = Loadable(
 );
 
 const StocktakePanel = Loadable(lazy(() => import('./StocktakePanel')));
+
+const StockPermissionPanel = Loadable(
+  lazy(() =>
+    import('../../../../../src/tables/stock/StockPermissionTable').then(module => ({
+      default: module.StockPermissionTable
+    }))
+  )
+);
 
 export default function AdminCenter() {
   const user = useUserState();
@@ -236,7 +245,14 @@ export default function AdminCenter() {
         icon: <IconDevicesPc />,
         content: <MachineManagementPanel />,
         hidden: !user.hasViewRole(UserRoles.admin)
-      }
+      },
+      {
+        name: 'stock-permissions',
+        label: t`Stock Access Permissions`,
+        icon: <IconLock />,
+        content: <StockPermissionPanel />,
+        hidden: !user.hasViewRole(UserRoles.stock_permission)
+      },
     ];
   }, [user]);
   const grouping: PanelGroupType[] = useMemo(() => {

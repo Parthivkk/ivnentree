@@ -50,6 +50,7 @@ from users.models import Owner
 
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from datetime import datetime
 
 # Register fonts
 pdfmetrics.registerFont(TTFont("DejaVuSans", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
@@ -823,6 +824,7 @@ def compute_fifo_fulfillment(queryset):
     return order_status
 
 from django.db.models import Exists, OuterRef
+from order.models import SalesOrderPaymentType
 
 class SalesOrderFilter(OrderFilter):
     """Custom API filters for the SalesOrderList endpoint."""
@@ -1253,6 +1255,13 @@ class SalesOrderFilter(OrderFilter):
         # Orders WITH tracking number
         return queryset.filter(has_tracking=True)
 
+    payment_type = rest_filters.ChoiceFilter(
+        field_name='payment_type',
+        choices=SalesOrderPaymentType.choices,
+        label=_('Payment Type'),
+        help_text=_('Filter sales orders by payment type')
+    )
+    
 class SalesOrderMixin:
     """Mixin class for SalesOrder endpoints."""
 
@@ -1274,7 +1283,7 @@ class SalesOrderMixin:
         return super().get_serializer(*args, **kwargs)
 
     def get_queryset(self, *args, **kwargs):
-        """Return annotated queryset for this endpoint."""
+
         queryset = super().get_queryset(*args, **kwargs)
 
         queryset = queryset.prefetch_related(
@@ -1282,6 +1291,23 @@ class SalesOrderMixin:
         )
 
         queryset = serializers.SalesOrderSerializer.annotate_queryset(queryset)
+
+        user = self.request.user
+
+        # 🔒 REGION + PART FILTER
+        if user.groups.filter(name="USA").exists():
+
+            usa_aliases = [
+                "US",
+                "USA",
+                "United States",
+                "United States (US)"
+            ]
+
+            queryset = queryset.filter(
+                customer__addresses__country__in=usa_aliases,
+                lines__part_id=12803
+            ).distinct()
 
         return queryset
 
@@ -1727,6 +1753,15 @@ class SalesOrderAllocationMixin:
             'shipment__checked_by',
         ).select_related('line__part__pricing_data', 'item__part__pricing_data')
 
+        # 🔒 REGION SECURITY — USA USERS SEE ONLY USA LOCATIONS
+        user = self.request.user
+
+        if user.groups.filter(name="USA").exists():
+
+            queryset = queryset.filter(
+                Q(item__location__name__icontains="USA")
+            ).distinct()
+
         return queryset
 
 
@@ -2143,6 +2178,17 @@ class ReturnOrderMixin:
 
         queryset = serializers.ReturnOrderSerializer.annotate_queryset(queryset)
 
+        # 🔒 REGION SECURITY — USA USERS SEE ONLY USA RETURN ORDERS
+        user = self.request.user
+
+        if user.groups.filter(name="USA").exists():
+            queryset = queryset.filter(
+                Q(customer__addresses__country__iexact='United States') |
+                Q(customer__addresses__country__iexact='US') |
+                Q(customer__addresses__country__iexact='USA') |
+                Q(customer__addresses__country__icontains='United States')
+            ).distinct()
+
         return queryset
 
 
@@ -2498,21 +2544,81 @@ from rest_framework.response import Response
 # If you need a more specific permission class
 from rest_framework.permissions import DjangoModelPermissionsOrAnonReadOnly  # Optional, to allow public read-only access
 
+# class CourierCompanyViewSet(viewsets.ModelViewSet):
+#     queryset = CourierCompany.objects.all()
+#     serializer_class = CourierCompanySerializer
+#     # If you want to restrict access to only authenticated users, use IsAuthenticated
+#     permission_classes = [IsAuthenticated]  # Change as needed
+#     # permission_classes = [DjangoModelPermissionsOrAnonReadOnly]  # Optional if public read access is allowed
+
+#     def list(self, request, *args, **kwargs):
+#         """
+#         Optionally, you can override list, retrieve, or create methods to add custom logic.
+#         This is useful if you want to filter the queryset or add logging, etc.
+#         """
+#         return super().list(request, *args, **kwargs)
+
+
+class CourierCompanyFilter(rest_filters.FilterSet):
+    """Custom filters for CourierCompanyList endpoint."""
+
+    class Meta:
+        model = CourierCompany
+        fields = []
+
+    company_name = rest_filters.CharFilter(
+        field_name='company_name',
+        lookup_expr='icontains',
+        label=_('Company Name')
+    )
+
+    website_missing = rest_filters.BooleanFilter(
+        method='filter_website_missing',
+        label=_('Website Missing')
+    )
+
+    def filter_website_missing(self, queryset, name, value):
+        if str(value).lower() in ['1', 'true', 'yes']:
+            return queryset.filter(website__isnull=True) | queryset.filter(website='')
+        return queryset.exclude(website__isnull=True).exclude(website='')
+
+    tracking_link_missing = rest_filters.BooleanFilter(
+        method='filter_tracking_missing',
+        label=_('Tracking Link Missing')
+    )
+
+    def filter_tracking_missing(self, queryset, name, value):
+        if str(value).lower() in ['1', 'true', 'yes']:
+            return queryset.filter(tracking_link__isnull=True) | queryset.filter(tracking_link='')
+        return queryset.exclude(tracking_link__isnull=True).exclude(tracking_link='')
+    
 class CourierCompanyViewSet(viewsets.ModelViewSet):
+    """
+    API endpoint for CourierCompany.
+    Structured exactly like SalesOrderList filter behaviour.
+    """
+
     queryset = CourierCompany.objects.all()
     serializer_class = CourierCompanySerializer
-    # If you want to restrict access to only authenticated users, use IsAuthenticated
-    permission_classes = [IsAuthenticated]  # Change as needed
-    # permission_classes = [DjangoModelPermissionsOrAnonReadOnly]  # Optional if public read access is allowed
+    permission_classes = [IsAuthenticated]
 
-    def list(self, request, *args, **kwargs):
-        """
-        Optionally, you can override list, retrieve, or create methods to add custom logic.
-        This is useful if you want to filter the queryset or add logging, etc.
-        """
-        return super().list(request, *args, **kwargs)
+    # ⭐ SAME AS SALES ORDER
+    filterset_class = CourierCompanyFilter
 
+    filter_backends = SEARCH_ORDER_FILTER_ALIAS
 
+    search_fields = [
+        'company_name',
+        'website',
+        'tracking_link'
+    ]
+
+    ordering_fields = [
+        'company_name',
+        'id'
+    ]
+
+    ordering = ['company_name']
 
 
 # stdlib
@@ -3734,6 +3840,7 @@ def send_shipment_email(request):
             </div>
             """
 
+        current_year = datetime.now().year
         # Gmail-compatible HTML email template with responsive design
         html_content = f"""
         <!DOCTYPE html>
@@ -3922,7 +4029,7 @@ def send_shipment_email(request):
                                 <td class="footer-padding" style="background-color: #000000; color: #ffffff; padding: 30px; text-align: center; border-radius: 0 0 12px 12px;">
                                     <div style="font-size: 16px; margin-bottom: 10px;">Best regards,</div>
                                     <div style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">Sales Team</div>
-                                    <div style="font-size: 12px; color: #cccccc;">2025 © Vicharak. All rights reserved.</div>
+                                    <div style="font-size: 12px; color: #cccccc;">{current_year} © Vicharak. All rights reserved.</div>
                                 </td>
                             </tr>
                             
@@ -4131,6 +4238,12 @@ def find_or_create_zoho_customer(customer):
     message = result.get("message", "Customer created in Zoho.")
     return contact_id, message, source
 
+def get_shipping_item_id(zoho_items):
+    for item in zoho_items:
+        if (item.get("sku") or "").lower() == "shipping":
+            return item.get("item_id")
+    return None
+
 def create_zoho_invoice_fun(order_id):
     try:
         if not order_id:
@@ -4208,10 +4321,42 @@ def create_zoho_invoice_fun(order_id):
                 # "rate": rate,  # ✅ GST-excluded rate
             })
 
-        # ------------------- Shipping Charge -------------------
+        # ------------------- Shipping as Line Item -------------------
         if getattr(order, "wordpress_order_id", None):
             shipping_charge = get_wordpress_shipping_charge(order.wordpress_order_id)
-            print(f"[DEBUG] Shipping charge from WordPress: {shipping_charge}")
+        else:
+            shipping_charge = 110.0
+
+        if float(shipping_charge) > 0:
+
+            shipping_item_id = get_shipping_item_id(zoho_items)
+
+            # Create shipping item ONLY if missing
+            if not shipping_item_id:
+                shipping_item_id = create_zoho_shipping_item()
+                print(f"[DEBUG] Created Shipping Item ID: {shipping_item_id}")
+
+            # ✅ ALWAYS calculate exclusive GST shipping
+            GST_PERCENT = 18
+
+            inclusive_shipping = float(shipping_charge)
+
+            exclusive_shipping = round(
+                inclusive_shipping / (1 + GST_PERCENT / 100),
+                2
+            )
+
+            # ✅ ALWAYS append shipping line item
+            invoice_line_items.append({
+                "item_id": shipping_item_id,
+                "name": "Shipping Charges",
+                "quantity": 1,
+                "rate": exclusive_shipping,
+                "description": "Shipping Charges"
+            })
+
+            print(f"[DEBUG] Added shipping as line item: {exclusive_shipping}")
+
         else:
             shipping_charge = 110.0   # ✅ Default changed from 100.0 → 120.0
             print(f"[DEBUG] Default shipping charge applied: {shipping_charge}")
@@ -4230,7 +4375,7 @@ def create_zoho_invoice_fun(order_id):
                 existing_invoice_id = existing_invoice_data["invoice_id"]
                 print(f"[DEBUG] Existing Zoho Invoice found (ID: {existing_invoice_id}), updating instead of creating...")
                 invoice_response = update_zoho_invoice(
-                    existing_invoice_id, contact_id, invoice_line_items, shipping_charge
+                    existing_invoice_id, contact_id, invoice_line_items
                 )
             else:
                 print(f"[DEBUG] No Zoho invoice found with number {existing_invoice_number}, creating new one...")
@@ -4246,7 +4391,7 @@ def create_zoho_invoice_fun(order_id):
         else:
             print("[DEBUG] No existing invoice number found. Creating new Zoho Invoice...")
             invoice_response = create_zoho_invoice(
-                contact_id, invoice_line_items, shipping_charge=shipping_charge
+                contact_id, invoice_line_items
             )
 
         print(f"[DEBUG] Zoho invoice response:", json.dumps(invoice_response, indent=2))
@@ -4279,7 +4424,7 @@ def create_zoho_invoice_fun(order_id):
         tb = traceback.format_exc()
         logger.error(f"[ERROR] Exception: {str(e)}\nTraceback:\n{tb}")
         return JsonResponse({'error': str(e), 'traceback': tb}, status=400)
-    
+
 # for test call create_zoho_invoice_fun(282)
 
 # result = create_zoho_invoice_fun(520)
@@ -4332,7 +4477,7 @@ def schedule_invoice_creation(order_id):
         timer.start()
         print(f"[DEBUG] Scheduled invoice for order {order_id}")
 
-@receiver([post_save, post_delete], sender=SalesOrderLineItem) 
+# @receiver([post_save, post_delete], sender=SalesOrderLineItem) 
 def sync_zoho_invoice(sender, instance, **kwargs):
 
     # ⛔ Skip invoice if scan-and-ship is running
@@ -4340,8 +4485,8 @@ def sync_zoho_invoice(sender, instance, **kwargs):
         print("[DEBUG] Invoice sync skipped (scan & ship in progress)")
         return
 
-    order = instance.order
-    threading.Thread(target=async_create_invoice, args=(order.id,)).start()
+    # order = instance.order
+    # threading.Thread(target=async_create_invoice, args=(order.id,)).start()
 
     order = instance.order
     schedule_invoice_creation(order.id)
@@ -4370,7 +4515,28 @@ def sync_zoho_invoice(sender, instance, **kwargs):
 #     order = instance.order
 #     threading.Thread(target=async_create_invoice, args=(order.id,)).start()
 
-     
+class SalesOrderGenerateZohoInvoice(APIView):
+    """
+    Generate or Update Zoho Invoice for a SalesOrder
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+
+        order_id = request.data.get("order_id")
+
+        if not order_id:
+            return Response(
+                {"success": False, "message": "order_id is required"},
+                status=400
+            )
+
+        # 🔥 Call your existing function
+        response = create_zoho_invoice_fun(order_id)
+
+        # create_zoho_invoice_fun already returns JsonResponse
+        return response
+        
 def create_zoho_invoices_for_pending_orders(output_file="zoho_invoice_results.json"):
     """
     Create/update Zoho invoices for all pending sales orders.
@@ -4454,7 +4620,101 @@ def create_zoho_invoices_for_pending_orders(output_file="zoho_invoice_results.js
     print(f"Updated invoices: {updated_count}")
     print(f"Failed: {failed_count}")
     print(f"[INFO] Results written incrementally to: {output_file}")
-    
+
+from datetime import datetime
+from django.utils.timezone import make_aware
+import json
+
+def update_zoho_invoices_from_2026(output_file="zoho_invoice_results_2026.json"):
+    """
+    Create/Update Zoho invoices for all SalesOrders
+    from 1 Jan 2026 until now.
+    """
+
+    # ✅ Date range
+    start_date = make_aware(datetime(2026, 1, 1))
+
+    orders = SalesOrder.objects.filter(
+        creation_date__gte=start_date   # ⚠️ change field if needed
+    ).order_by("id")
+
+    created_count = 0
+    updated_count = 0
+    failed_count = 0
+    processed_count = 0
+
+    total_orders = orders.count()
+
+    with open(output_file, "w") as f:
+        f.write("[\n")
+
+        for index, order in enumerate(orders):
+            try:
+                print(f"[INFO] Processing SalesOrder ID: {order.id}")
+
+                response = create_zoho_invoice_fun(order.id)
+
+                # ✅ Normalize response
+                if isinstance(response, JsonResponse):
+                    data = json.loads(response.content.decode())
+                elif isinstance(response, dict):
+                    data = response
+                else:
+                    try:
+                        data = response.json()
+                    except Exception:
+                        data = {"success": False, "message": "Unexpected response"}
+
+                if data.get("success"):
+                    if "updated" in data.get("message", "").lower():
+                        updated_count += 1
+                        status_text = "updated"
+                    else:
+                        created_count += 1
+                        status_text = "created"
+                else:
+                    failed_count += 1
+                    status_text = "failed"
+
+                record = {
+                    "order_id": order.id,
+                    "reference": getattr(order, "reference", ""),
+                    "status": status_text,
+                    "success": data.get("success", False),
+                    "message": data.get("message", ""),
+                    "invoice_id": data.get("invoice_id")
+                }
+
+            except Exception as e:
+                failed_count += 1
+                record = {
+                    "order_id": order.id,
+                    "reference": getattr(order, "reference", ""),
+                    "success": False,
+                    "message": str(e),
+                    "invoice_id": None
+                }
+
+            # ✅ Write immediately (safe for long runs)
+            json.dump(record, f, indent=2)
+            processed_count += 1
+
+            if index < total_orders - 1:
+                f.write(",\n")
+            else:
+                f.write("\n")
+
+            print(f"[LOGGED] Order {order.id} → {record['status']}")
+
+        f.write("]\n")
+
+    print("\n[INFO] Zoho invoice processing completed.")
+    print(f"Total processed: {processed_count}")
+    print(f"Created invoices: {created_count}")
+    print(f"Updated invoices: {updated_count}")
+    print(f"Failed: {failed_count}")
+    print(f"[INFO] Results written to: {output_file}")
+        
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from collections import defaultdict
@@ -6968,7 +7228,7 @@ class SalesOrderGenerateInvoice(APIView):
         # ---------------- Company Details ----------------
         company_data = {
             'name': 'Vicharak',
-            'address': 'PL 44, GR FL MARUTI IND-1, AT LASKANA, KAMREJ, Laskana',
+            'address': '3rd Floor, Office No. T-18, Shree Nilkanth Business Hub, Causeway Road, Singanpor',
             'city': 'Surat Gujarat 395004',
             'country': 'India',
             'phone': '9727813180',
@@ -6999,6 +7259,8 @@ class SalesOrderGenerateInvoice(APIView):
         if not shipping_addr:
             raise ValueError(f"No shipping address found for order {order.reference}")
 
+        customer_gst = getattr(cust, "gst_number", "") or ""
+        
         # ---------------- Bill To ----------------
         bill_to_data = {
             'name': full_name,
@@ -7008,6 +7270,7 @@ class SalesOrderGenerateInvoice(APIView):
             'pincode': getattr(billing_addr, "postal_code", ""),
             'state': getattr(billing_addr, "province", ""),
             'country': getattr(billing_addr, "country", "India"),
+            'gst_number': customer_gst,   # ✅ ADD THIS
         }
 
         # ---------------- Ship To ----------------
@@ -7062,36 +7325,114 @@ class SalesOrderGenerateInvoice(APIView):
         shipping_gst = 0.0
         currency_symbol = '₹'
 
+        # if is_international:
+        #     # 🌍 INTERNATIONAL ORDER LOGIC
+        #     FIXED_NAME = "Shrike-lite PCB Sample Free 0.4$ Rate."
+        #     FIXED_RATE = 0.40  # USD per pcs
+
+        #     for line_item in order.lines.all() or []:
+        #         qty = float(line_item.quantity or 1)
+        #         amount = round(qty * FIXED_RATE, 2)
+
+        #         items.append({
+        #             'name': FIXED_NAME,
+        #             'description': FIXED_NAME,  # Use fixed name as description too
+        #             'hsn': '84715000',
+        #             'qty': qty,
+        #             'unit': 'pcs',
+        #             'rate': FIXED_RATE,
+        #             'amount': amount,
+        #         })
+        #         subtotal += amount
+
+        #     # No GST, No Shipping for international orders
+        #     igst_total = 0.0
+        #     shipping = 0.0
+        #     shipping_base = 0.0
+        #     shipping_gst = 0.0
+        #     total = subtotal
+
+        #     currency_symbol = '$'
+
+        #     print(f"   🌍 International invoice: {ship_country}")
+        #     print(f"   💰 Subtotal: ${subtotal:.2f}, Total: ${total:.2f}")
+
         if is_international:
-            # 🌍 INTERNATIONAL ORDER LOGIC
-            FIXED_NAME = "Shrike-lite PCB Sample Free 0.4$ Rate."
-            FIXED_RATE = 0.40  # USD per pcs
-
-            for line_item in order.lines.all() or []:
-                qty = float(line_item.quantity or 1)
-                amount = round(qty * FIXED_RATE, 2)
-
-                items.append({
-                    'name': FIXED_NAME,
-                    'description': FIXED_NAME,  # Use fixed name as description too
-                    'hsn': '84715000',
-                    'qty': qty,
-                    'unit': 'pcs',
-                    'rate': FIXED_RATE,
-                    'amount': amount,
-                })
-                subtotal += amount
-
-            # No GST, No Shipping for international orders
-            igst_total = 0.0
-            shipping = 0.0
-            shipping_base = 0.0
-            shipping_gst = 0.0
-            total = subtotal
+            # 🌍 INTERNATIONAL ORDER LOGIC (DYNAMIC)
 
             currency_symbol = '$'
 
-            print(f"   🌍 International invoice: {ship_country}")
+            for line_item in order.lines.all() or []:
+
+                # ---------- Fetch inclusive price exactly like domestic ----------
+                line_price = line_item.total_line_price
+
+                if hasattr(line_price, "amount"):
+                    total_incl_price = float(line_price.amount)
+                else:
+                    price_str = str(line_price).replace("₹", "").replace(",", "").strip()
+                    try:
+                        total_incl_price = float(price_str)
+                    except:
+                        total_incl_price = 0.0
+
+                qty = float(line_item.quantity or 1)
+
+                # For international → no GST → price is direct
+                unit_rate = round(total_incl_price / qty, 2) if qty else 0.0
+                amount = round(unit_rate * qty, 2)
+
+                # Dynamic name & description
+                item_name = line_item.part.name if line_item.part else "Item"
+                item_description = line_item.part.description if line_item.part else "Sales Order Item"
+
+                items.append({
+                    'name': item_name,
+                    'description': item_description,
+                    'hsn': '84715000',
+                    'qty': qty,
+                    'unit': 'pcs',
+                    'rate': unit_rate,
+                    'amount': amount,
+                })
+
+                subtotal += amount
+
+            # ---------- Add Shipping SAME as Domestic ----------
+            try:
+                shipping = float(get_wordpress_shipping_charge(order.wordpress_order_id))
+                shipping_base = shipping   # No GST split for international
+                shipping_gst = 0.0
+
+                if shipping_base > 0:
+                    items.append({
+                        'name': 'Shipping Charges',
+                        'description': 'Shipping Charges',
+                        'hsn': '',
+                        'qty': 1,
+                        'unit': '',
+                        'rate': shipping_base,
+                        'amount': shipping_base,
+                        'is_shipping': True,
+                    })
+                    subtotal += shipping_base
+
+                print(f"   🚚 International Shipping: ${shipping}")
+
+            except Exception as e:
+                print(f"   ⚠️ Error fetching shipping: {e}")
+                shipping = 0.0
+                shipping_base = 0.0
+                shipping_gst = 0.0
+
+            # ---------- No GST ----------
+            cgst_total = 0.0
+            sgst_total = 0.0
+            igst_total = 0.0
+
+            total = subtotal
+
+            print(f"   🌍 International dynamic invoice: {ship_country}")
             print(f"   💰 Subtotal: ${subtotal:.2f}, Total: ${total:.2f}")
 
         else:
@@ -7228,6 +7569,7 @@ class SalesOrderGenerateInvoice(APIView):
             'in_gujarat': is_gujarat,
             'cgst_total': round(cgst_total, 2),
             'sgst_total': round(sgst_total, 2),
+            'customer_gst': customer_gst,
             'notes': 'Thank you for your business!',
         }
 
@@ -7343,6 +7685,11 @@ class SalesOrderGenerateInvoice(APIView):
         bill_to = invoice_data['bill_to']
         ship_to = invoice_data['ship_to']
 
+        customer_gst = (invoice_data.get('customer_gst') or "").strip()
+        gst_line = ""
+        if customer_gst and customer_gst.lower() != "nil":
+            gst_line = f"<b>GSTIN:</b> {customer_gst}<br/>"
+            
         address_data = [
             [
                 Paragraph(
@@ -7352,6 +7699,7 @@ class SalesOrderGenerateInvoice(APIView):
                     f"{bill_to['city']}<br/>"
                     f"{bill_to['pincode']} {bill_to['state']}<br/>"
                     f"{bill_to['country']}<br/>"
+                    f"{gst_line}"
                     f"<b>Phone:</b> {invoice_data['contact']['phone']}<br/>"
                     f"<b>Email:</b> {invoice_data['contact']['email']}",
                     style_small
@@ -7535,7 +7883,7 @@ class SalesOrderGenerateInvoice(APIView):
                 # f"{invoice_data['company']['name']}\n"
                 f"{invoice_data['company']['address']}, {invoice_data['company']['city']}, {invoice_data['company']['country']}\n"
                 f"Email: {invoice_data['company']['email']} | Website: {invoice_data['company']['website']} | Contact: {invoice_data['company']['phone']}\n"
-                # f"GSTIN: {invoice_data['company']['gstin']}"
+                f"GSTIN: {invoice_data['company']['gstin']}"
             )
             
             # Draw footer text centered
@@ -7677,6 +8025,175 @@ class SalesOrderCheckExistingShipments(APIView):
             "will_create_new": len(orders_with_tracking) > 0,
         })
 
+from rest_framework import generics, permissions
+from order.models import SalesOrderPayment, SalesOrderPaymentStatus
+from order.serializers import SalesOrderPaymentSerializer,SalesOrderPaymentReceiveSerializer
+
+from django.db.models import Sum, DecimalField, Q
+from django.db.models.functions import Coalesce
+from decimal import Decimal
+from rest_framework.decorators import api_view, permission_classes
+
+from django.contrib.auth.models import User
+from django_filters import rest_framework as rest_filters
+from rest_framework import status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from django.db.models import Sum, DecimalField
+from django.db.models.functions import Coalesce
+from decimal import Decimal
+
+from InvenTree.helpers import str2bool
+from InvenTree.filters import InvenTreeDateFilter, SEARCH_ORDER_FILTER_ALIAS
+from InvenTree.mixins import ListCreateAPI, RetrieveUpdateDestroyAPI
+from data_exporter.mixins import DataExportViewMixin
+from order import models, serializers
+
+
+# ==================== Payment Filter ====================
+class SalesOrderPaymentFilter(rest_filters.FilterSet):
+    """Custom filters for Sales Order Payment list"""
+    
+    class Meta:
+        model = models.SalesOrderPayment
+        fields = []  # Empty - we define custom filters below
+
+    order = rest_filters.ModelChoiceFilter(
+        queryset=models.SalesOrder.objects.all(),
+        field_name='order',
+        label='Sales Order'
+    )
+
+    payment_method = rest_filters.CharFilter(
+        field_name='payment_method',
+        lookup_expr='icontains',
+        label='Payment Method'
+    )
+
+    payment_date_after = InvenTreeDateFilter(
+        label='Payment Date After',
+        field_name='payment_date',
+        lookup_expr='gte'
+    )
+
+    payment_date_before = InvenTreeDateFilter(
+        label='Payment Date Before',
+        field_name='payment_date',
+        lookup_expr='lte'
+    )
+
+    min_amount = rest_filters.NumberFilter(
+        field_name='amount',
+        lookup_expr='gte',
+        label='Minimum Amount'
+    )
+
+    max_amount = rest_filters.NumberFilter(
+        field_name='amount',
+        lookup_expr='lte',
+        label='Maximum Amount'
+    )
+
+    received_by = rest_filters.ModelChoiceFilter(
+        queryset=User.objects.all(),
+        field_name='received_by',
+        label='Received By'
+    )
+
+
+# ==================== Payment Mixin ====================
+class SalesOrderPaymentMixin:
+    """Mixin for Sales Order Payment endpoints"""
+    
+    queryset = models.SalesOrderPayment.objects.all()
+    serializer_class = serializers.SalesOrderPaymentSerializer
+
+    def get_queryset(self, *args, **kwargs):
+        """Prefetch related data for optimization"""
+        queryset = super().get_queryset(*args, **kwargs)
+        
+        queryset = queryset.select_related(
+            'order',
+            'order__customer',
+            'received_by'
+        )
+        
+        return queryset
+    
+# ==================== Payment List ====================
+class SalesOrderPaymentList(SalesOrderPaymentMixin, DataExportViewMixin, ListCreateAPI):
+    """
+    API endpoint for listing and creating Sales Order Payments
+    
+    - GET: Return list of payments with filters
+    - POST: Create a new payment record
+    """
+    
+    filterset_class = SalesOrderPaymentFilter
+    filter_backends = SEARCH_ORDER_FILTER_ALIAS
+
+    ordering_fields = [
+        'payment_date',
+        'amount',
+        'payment_method',
+        'reference',
+        'received_by',
+        'created_at',
+    ]
+
+    ordering_field_aliases = {
+        'order': 'order__reference',
+        'received_by': 'received_by__username',
+    }
+
+    search_fields = [
+        'reference',
+        'payment_method',
+        'notes',
+        'order__reference',
+    ]
+
+    ordering = '-payment_date'
+
+
+# ==================== Payment Detail ====================
+class SalesOrderPaymentDetail(SalesOrderPaymentMixin, RetrieveUpdateDestroyAPI):
+    """
+    API endpoint for viewing, updating, and deleting a specific payment
+    
+    - GET: Retrieve payment details
+    - PUT/PATCH: Update payment
+    - DELETE: Remove payment
+    """
+    pass
+
+from rest_framework.response import Response
+from rest_framework import status
+
+from rest_framework.generics import GenericAPIView
+
+class SalesOrderPaymentReceive(GenericAPIView):
+    serializer_class = SalesOrderPaymentReceiveSerializer
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        payment = models.SalesOrderPayment.objects.get(pk=pk)
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        if payment.status == SalesOrderPaymentStatus.RECEIVED:
+            return Response(
+                {"detail": "Already received"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        payment.mark_as_received(user=request.user)
+
+        return Response({"success": True})
+
+
 
 order_api_urls = [
     # API endpoints for purchase orders
@@ -7795,6 +8312,35 @@ order_api_urls = [
             path('generate-invoice/', SalesOrderGenerateInvoice.as_view(), name='api-so-generate-invoice'),
             path('scan-ship/<str:barcode>/', scan_and_ship_order, name='api-so-scan-ship'),
             path('scan-history/', scan_history_list, name='api-so-scan-history'),
+            path(
+                'generate-zoho-invoice/',
+                SalesOrderGenerateZohoInvoice.as_view(),
+                name='api-so-generate-zoho-invoice'
+            ),
+            
+            # Inside the 'so/' path include:
+            path(
+                'payment/',
+                include([
+                    path(
+                        '<int:pk>/',
+                        SalesOrderPaymentDetail.as_view(),
+                        name='api-so-payment-detail',
+                    ),
+                    path(
+                        '',
+                        SalesOrderPaymentList.as_view(),
+                        name='api-so-payment-list'
+                    ),
+                    path(
+                        '<int:pk>/receive/',
+                        SalesOrderPaymentReceive.as_view(),
+                        name='api-so-payment-receive'
+                    ),
+
+                ]),
+            ),
+
             # API endpoints for sales order shipments
             path(
                 'shipment/',
@@ -7884,7 +8430,12 @@ order_api_urls = [
         'courier-company/',
         include([
             path('', CourierCompanyViewSet.as_view({'get': 'list', 'post': 'create'}), name='api-courier-company-list'),
-            path('<int:pk>/', CourierCompanyViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}), name='api-courier-company-detail'),
+            path('<int:pk>/', CourierCompanyViewSet.as_view({
+                'get': 'retrieve',
+                'put': 'update',
+                'patch': 'partial_update',   # ⭐ ADD THIS LINE
+                'delete': 'destroy'
+            }))
         ]),
     ),
     # API endpoints for sales order line items

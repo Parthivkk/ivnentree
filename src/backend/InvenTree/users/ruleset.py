@@ -23,6 +23,7 @@ class RuleSetEnum(StringEnum):
     RETURN_ORDER = 'return_order'
     MANUFACTURED = 'manufactured'
     PROJECT = 'project'
+    STOCK_PERMISSION = 'stock_permission'
 
 
 # This is a list of all the ruleset choices available in the system.
@@ -42,6 +43,7 @@ RULESET_CHOICES = [
     (RuleSetEnum.RETURN_ORDER, _('Return Orders')),
     (RuleSetEnum.MANUFACTURED, _('Manufactured')),
     (RuleSetEnum.PROJECT, _('Projects')),
+    (RuleSetEnum.STOCK_PERMISSION, _('Stock Access Permissions')),  # 👈 NEW
 ]
 
 # Ruleset names available in the system.
@@ -178,6 +180,7 @@ def get_ruleset_models() -> dict:
             'order_salesorderextraline',
             'order_salesordershipment',
             'order_couriercompany',   # 👈 ADD THIS LINE
+            'order_salesorderpayment',  # 👈 ADD THIS LINE
 
         ],
         RuleSetEnum.RETURN_ORDER: [
@@ -207,7 +210,10 @@ def get_ruleset_models() -> dict:
             'part_project',
             'part_project_parts',
             'part_project_users',
-        ]
+        ],
+        RuleSetEnum.STOCK_PERMISSION: [
+            'stock_stockpermission',
+        ],
     }
 
     if settings.SITE_MULTI:

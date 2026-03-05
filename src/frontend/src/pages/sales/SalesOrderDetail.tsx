@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { Accordion, Grid, Skeleton, Stack, Text } from '@mantine/core';
 import {
   IconBookmark,
+  IconCash,
   IconInfoCircle,
   IconList,
   IconTools,
@@ -56,6 +57,8 @@ import SalesOrderAllocationTable from '../../tables/sales/SalesOrderAllocationTa
 import SalesOrderLineItemTable from '../../tables/sales/SalesOrderLineItemTable';
 import SalesOrderShipmentTable from '../../tables/sales/SalesOrderShipmentTable';
 import { useEffect } from 'react';
+import SalesOrderPaymentTable from '../../tables/sales/SalesOrderPaymentTable';
+import DetailsBadge from '../../components/details/DetailsBadge';
 
 /**
  * Detail page for a single SalesOrder
@@ -405,6 +408,22 @@ export default function SalesOrderDetail() {
         content: detailsPanel
       },
       {
+        name: 'payments',
+        label: t`Payments`,
+        icon: <IconCash />,
+        content: (
+          <SalesOrderPaymentTable
+            orderId={order.pk}
+            currency={orderCurrency}
+            orderDetailRefresh={refreshInstance}
+            editable={
+              order.status != soStatus.COMPLETE &&
+              order.status != soStatus.CANCELLED
+            }
+          />
+        )
+      },
+      {
         name: 'line-items',
         label: t`Line Items`,
         icon: <IconList />,
@@ -623,17 +642,50 @@ export default function SalesOrderDetail() {
     ];
   }, [user, order, soStatus, globalSettings]);
 
+  // const orderBadges: ReactNode[] = useMemo(() => {
+  //   return instanceQuery.isLoading
+  //     ? []
+  //     : [
+  //       <StatusRenderer
+  //         status={order.status_custom_key}
+  //         type={ModelType.salesorder}
+  //         options={{ size: 'lg' }}
+  //         key={order.pk}
+  //       />
+  //     ];
+  // }, [order, instanceQuery]);
+
   const orderBadges: ReactNode[] = useMemo(() => {
-    return instanceQuery.isLoading
-      ? []
-      : [
-        <StatusRenderer
-          status={order.status_custom_key}
-          type={ModelType.salesorder}
-          options={{ size: 'lg' }}
-          key={order.pk}
+    if (instanceQuery.isLoading) {
+      return [];
+    }
+
+    const badges: ReactNode[] = [
+      <StatusRenderer
+        key={`status-${order.pk}`}
+        status={order.status_custom_key}
+        type={ModelType.salesorder}
+        options={{ size: 'lg' }}
+      />
+    ];
+
+    // 🔥 Payment type badge (hide for FULL)
+    if (order.payment_type && order.payment_type !== 'full') {
+      badges.push(
+        <DetailsBadge
+          key={`payment-${order.pk}`}
+          color={order.payment_type === 'partial' ? 'orange' : 'blue'}
+          label={
+            order.payment_type === 'partial'
+              ? t`Partial Payment`
+              : t`Future Payment`
+          }
+          size="lg"
         />
-      ];
+      );
+    }
+
+    return badges;
   }, [order, instanceQuery]);
 
   const subtitle: string = useMemo(() => {

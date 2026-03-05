@@ -2307,7 +2307,19 @@ export function SalesOrderTable({
         type: 'boolean',
         label: t`Missing Shipment Tracking`,
         description: t`Filter sales orders with shipments missing tracking information`
+      },
+      {
+        name: 'payment_type',
+        type: 'choice',
+        label: t`Payment Type`,
+        description: t`Filter sales orders by payment type`,
+        choices: [
+          {value: 'full', label: t`Full Payment`},
+          {value: 'partial', label: t`Partial Payment`},
+          {value: 'future', label: t`Future Payment`},
+          ]
       }
+
     );
 
     return filters;

@@ -179,6 +179,12 @@ export function BuildOrderTable({
     const filters: TableFilter[] = [
       OutstandingFilter(),
       OrderStatusFilter({ model: ModelType.build }),
+      {
+        name: 'include_cancelled',
+        type: 'boolean',
+        label: t`include cancelled`,
+        description: t`Include cancelled build orders`
+      },
       OverdueFilter(),
       AssignedToMeFilter(),
       MinDateFilter(),

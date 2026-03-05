@@ -18,6 +18,7 @@ export enum UserRoles {
   project = 'project',
   part_html_file = 'part_html_file',  // 👈 NEW: HTML file role
   bom_upload = 'bom_upload',  // 👈 NEW: BOM upload role
+  stock_permission = 'stock_permission'  // 👈 NEW: Stock permission role
 
 }
 
