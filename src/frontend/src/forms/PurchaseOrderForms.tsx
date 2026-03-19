@@ -141,6 +141,22 @@
 		  purchase_price_currency: {
 			icon: <IconCoins />
 		  },
+		gst_percent: {
+		// label: t`GST (%)`,
+		// field_type: 'choice',
+		// required: false,
+		// choices: Array.from({ length: 101 }, (_, i) => ({
+		// 	value: i,
+		// 	display_name: `${i}%`
+		// })),
+		},
+			duty_charge_inr: {
+			label: t`Duty Charge (INR)`,
+			field_type: 'decimal',
+			required: false,
+			default: 0,
+			description: t`Customs / duty charge per unit (INR)`
+			},
 		  auto_pricing: {
 			value: autoPricing,
 			onValueChange: setAutoPricing

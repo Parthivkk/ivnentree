@@ -24,32 +24,32 @@ msgstr ""
 #: src/forms/BuildForms.tsx:378
 #: src/forms/BuildForms.tsx:442
 #: src/forms/BuildForms.tsx:588
-#: src/forms/PurchaseOrderForms.tsx:910
+#: src/forms/PurchaseOrderForms.tsx:926
 #: src/forms/ReturnOrderForms.tsx:239
 #: src/forms/SalesOrderForms.tsx:293
-#: src/forms/StockForms.tsx:309
-#: src/forms/StockForms.tsx:737
-#: src/forms/StockForms.tsx:788
-#: src/forms/StockForms.tsx:834
-#: src/forms/StockForms.tsx:870
-#: src/forms/StockForms.tsx:908
-#: src/forms/StockForms.tsx:950
-#: src/forms/StockForms.tsx:998
-#: src/forms/StockForms.tsx:1042
+#: src/forms/StockForms.tsx:1726
+#: src/forms/StockForms.tsx:2154
+#: src/forms/StockForms.tsx:2205
+#: src/forms/StockForms.tsx:2251
+#: src/forms/StockForms.tsx:2287
+#: src/forms/StockForms.tsx:2325
+#: src/forms/StockForms.tsx:2367
+#: src/forms/StockForms.tsx:2415
+#: src/forms/StockForms.tsx:2459
 #: src/pages/build/BuildDetail.tsx:178
-#: src/pages/part/PartDetail.tsx:1094
+#: src/pages/part/PartDetail.tsx:1118
 #: src/pages/purchasing/BuildImpactReport.tsx:122
 #: src/pages/purchasing/BuildImpactReport.tsx:201
 #: src/tables/Filter.tsx:368
 #: src/tables/build/BuildAllocatedStockTable.tsx:101
-#: src/tables/build/BuildLineTable.tsx:78
+#: src/tables/build/BuildLineTable.tsx:80
 #: src/tables/part/ParametricPartTable.tsx:370
-#: src/tables/part/PartTable.tsx:46
+#: src/tables/part/PartTable.tsx:55
 #: src/tables/part/RelatedPartTable.tsx:49
 #: src/tables/project/ProjectPartsTable.tsx:92
-#: src/tables/purchasing/BuildImpactTable.tsx:1404
-#: src/tables/purchasing/BuildImpactTable.tsx:1902
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:138
+#: src/tables/purchasing/BuildImpactTable.tsx:3585
+#: src/tables/purchasing/BuildImpactTable.tsx:4020
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:139
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:107
 #: src/tables/sales/SalesOrderAllocationTable.tsx:126
 #: src/tables/sales/useSalesOrderLineItemSummary.tsx:65
@@ -65,7 +65,7 @@ msgstr "Parça"
 #: src/pages/part/CategoryDetail.tsx:130
 #: src/pages/part/CategoryDetail.tsx:273
 #: src/pages/part/CategoryDetail.tsx:312
-#: src/pages/part/PartDetail.tsx:831
+#: src/pages/part/PartDetail.tsx:855
 #: src/pages/project/ProjectDetail.tsx:110
 #: src/tables/project/ProjectTable.tsx:121
 msgid "Parts"
@@ -111,6 +111,7 @@ msgid "Manufacturer Part"
 msgstr "Üretici Parçası"
 
 #: lib/enums/ModelInformation.tsx:61
+#: src/pages/part/PartDetail.tsx:654
 #: src/pages/purchasing/PurchasingIndex.tsx:111
 msgid "Manufacturer Parts"
 msgstr "Üretici Parçaları"
@@ -123,7 +124,7 @@ msgstr "Parça Sınıfı"
 #: lib/enums/ModelInformation.tsx:70
 #: lib/enums/Roles.tsx:44
 #: src/pages/part/CategoryDetail.tsx:334
-#: src/pages/part/PartDetail.tsx:1083
+#: src/pages/part/PartDetail.tsx:1107
 msgid "Part Categories"
 msgstr "Parça Kategorileri"
 
@@ -143,21 +144,21 @@ msgstr "Stok Ögesi"
 #: src/pages/company/CompanyDetail.tsx:226
 #: src/pages/part/CategoryDetail.tsx:287
 #: src/pages/part/PartStocktakeDetail.tsx:116
-#: src/pages/stock/LocationDetail.tsx:123
-#: src/pages/stock/LocationDetail.tsx:182
+#: src/pages/stock/LocationDetail.tsx:576
+#: src/pages/stock/LocationDetail.tsx:635
 msgid "Stock Items"
 msgstr "Stok Kalemleri"
 
 #: lib/enums/ModelInformation.tsx:87
 #: lib/enums/Roles.tsx:56
-#: src/pages/stock/LocationDetail.tsx:420
+#: src/pages/stock/LocationDetail.tsx:873
 #: src/tables/stock/StockPermissionTable.tsx:49
 msgid "Stock Location"
 msgstr "Stok Konumu"
 
 #: lib/enums/ModelInformation.tsx:88
-#: src/pages/stock/LocationDetail.tsx:176
-#: src/pages/stock/LocationDetail.tsx:412
+#: src/pages/stock/LocationDetail.tsx:629
+#: src/pages/stock/LocationDetail.tsx:865
 #: src/pages/stock/StockDetail.tsx:1010
 msgid "Stock Locations"
 msgstr "Stok Konumları"
@@ -171,7 +172,7 @@ msgid "Stock Location Types"
 msgstr "Stok Konum Türleri"
 
 #: lib/enums/ModelInformation.tsx:102
-#: src/pages/part/PartDetail.tsx:683
+#: src/pages/part/PartDetail.tsx:707
 msgid "Stock History"
 msgstr "Stok Geçmişi"
 
@@ -183,11 +184,11 @@ msgstr "Stok Geçmişleri"
 #: src/defaults/links.tsx:58
 #: src/pages/purchasing/BuildImpactReport.tsx:110
 #: src/pages/purchasing/BuildImpactReport.tsx:200
-#: src/tables/purchasing/BuildImpactTable.tsx:1901
 msgid "Build"
 msgstr "Yap"
 
 #: lib/enums/ModelInformation.tsx:109
+#: src/tables/purchasing/BuildImpactTable.tsx:4022
 msgid "Builds"
 msgstr "Yapılar"
 
@@ -221,8 +222,8 @@ msgstr "Şirketler"
 #: src/pages/build/BuildDetail.tsx:316
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:401
 #: src/pages/sales/ReturnOrderDetail.tsx:199
-#: src/pages/sales/SalesOrderDetail.tsx:290
-#: src/tables/ColumnRenderers.tsx:361
+#: src/pages/sales/SalesOrderDetail.tsx:309
+#: src/tables/ColumnRenderers.tsx:362
 #: src/tables/Filter.tsx:269
 #: src/tables/TableHoverCard.tsx:84
 msgid "Project Code"
@@ -250,7 +251,7 @@ msgstr "Satın Alma Siparişi"
 #: src/pages/Index/Settings/SystemSettings.tsx:263
 #: src/pages/company/CompanyDetail.tsx:219
 #: src/pages/company/SupplierPartDetail.tsx:265
-#: src/pages/part/PartDetail.tsx:654
+#: src/pages/part/PartDetail.tsx:678
 #: src/pages/purchasing/PurchasingIndex.tsx:62
 msgid "Purchase Orders"
 msgstr "Satın Alma Emirleri"
@@ -266,7 +267,7 @@ msgstr "Satın Alma Sipariş Satırları"
 #: lib/enums/ModelInformation.tsx:161
 #: src/pages/build/BuildDetail.tsx:278
 #: src/pages/part/pricing/SaleHistoryPanel.tsx:24
-#: src/pages/sales/SalesOrderDetail.tsx:716
+#: src/pages/sales/SalesOrderDetail.tsx:736
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:94
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:358
 #: src/pages/stock/StockDetail.tsx:364
@@ -280,7 +281,7 @@ msgstr "Satış Siparişi"
 #: lib/enums/Roles.tsx:52
 #: src/pages/Index/Settings/SystemSettings.tsx:279
 #: src/pages/company/CompanyDetail.tsx:239
-#: src/pages/part/PartDetail.tsx:666
+#: src/pages/part/PartDetail.tsx:690
 #: src/pages/sales/SalesIndex.tsx:83
 msgid "Sales Orders"
 msgstr "Satış Emirleri"
@@ -304,7 +305,7 @@ msgstr "İade Emri"
 #: lib/enums/Roles.tsx:50
 #: src/pages/Index/Settings/SystemSettings.tsx:295
 #: src/pages/company/CompanyDetail.tsx:246
-#: src/pages/part/PartDetail.tsx:673
+#: src/pages/part/PartDetail.tsx:697
 #: src/pages/sales/SalesIndex.tsx:104
 msgid "Return Orders"
 msgstr "İade Emirleri"
@@ -333,7 +334,7 @@ msgstr "Adresler"
 #: src/pages/core/UserDetail.tsx:135
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:377
 #: src/pages/sales/ReturnOrderDetail.tsx:175
-#: src/pages/sales/SalesOrderDetail.tsx:250
+#: src/pages/sales/SalesOrderDetail.tsx:269
 msgid "Contact"
 msgstr "Bağlantı"
 
@@ -474,11 +475,11 @@ msgstr ""
 #: src/states/IconState.tsx:46
 #: src/states/IconState.tsx:76
 #: src/tables/InvenTreeTableHeader.tsx:119
-#: src/tables/bom/BomTable.tsx:721
+#: src/tables/bom/BomTable.tsx:725
 #: src/tables/part/ComponentVerificationChecklist.tsx:80
 #: src/tables/part/ComponentVerificationChecklist.tsx:158
 #: src/tables/part/ComponentVerificationChecklist.tsx:264
-#: src/tables/purchasing/BuildImpactTable.tsx:1764
+#: src/tables/purchasing/BuildImpactTable.tsx:3871
 #: src/tables/sales/useSalesOrderLineItemSummary.tsx:45
 #: src/tables/stock/StockItemTestResultTable.tsx:319
 msgid "Error"
@@ -509,7 +510,7 @@ msgstr ""
 #: lib/enums/ModelInformation.tsx:287
 #: lib/enums/Roles.tsx:60
 #: src/defaults/links.tsx:46
-#: src/pages/part/PartDetail.tsx:735
+#: src/pages/part/PartDetail.tsx:759
 msgid "Projects"
 msgstr ""
 
@@ -520,8 +521,8 @@ msgstr ""
 #: lib/enums/Roles.tsx:40
 #: src/pages/Index/Settings/SystemSettings.tsx:244
 #: src/pages/build/BuildIndex.tsx:75
-#: src/pages/part/PartDetail.tsx:608
-#: src/pages/sales/SalesOrderDetail.tsx:491
+#: src/pages/part/PartDetail.tsx:620
+#: src/pages/sales/SalesOrderDetail.tsx:511
 msgid "Build Orders"
 msgstr "Yapım İşi Emirleri"
 
@@ -615,7 +616,7 @@ msgstr "Barkod verisi gir"
 #: src/components/barcodes/BarcodeScanDialog.tsx:49
 #: src/components/buttons/ScanButton.tsx:15
 #: src/components/nav/NavigationDrawer.tsx:129
-#: src/forms/PurchaseOrderForms.tsx:510
+#: src/forms/PurchaseOrderForms.tsx:526
 #: src/pages/Index/SalesorderScanner.tsx:213
 msgid "Scan Barcode"
 msgstr "Barkod Tara"
@@ -634,7 +635,7 @@ msgstr ""
 #: src/components/forms/ApiForm.tsx:445
 #: src/pages/Index/SalesorderScanner.tsx:85
 #: src/pages/Index/Settings/AdminCenter/CurrencyManagementPanel.tsx:45
-#: src/tables/bom/BomTable.tsx:712
+#: src/tables/bom/BomTable.tsx:716
 #: src/tables/part/ComponentVerificationChecklist.tsx:149
 #: src/tables/part/ComponentVerificationChecklist.tsx:246
 #: src/tables/settings/PendingTasksTable.tsx:68
@@ -772,10 +773,10 @@ msgid "Failed to link barcode"
 msgstr "Barkod bağlanamadı"
 
 #: src/components/barcodes/QRCode.tsx:179
-#: src/pages/part/PartDetail.tsx:288
+#: src/pages/part/PartDetail.tsx:300
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:358
 #: src/pages/sales/ReturnOrderDetail.tsx:168
-#: src/pages/sales/SalesOrderDetail.tsx:231
+#: src/pages/sales/SalesOrderDetail.tsx:250
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:168
 msgid "Link"
 msgstr "Bağlantı"
@@ -1074,7 +1075,7 @@ msgid "Show the number of part categories which you have subscribed to"
 msgstr "Abone olduğunuz parça kategorilerinin sayısını gösterin"
 
 #: src/components/dashboard/DashboardWidgetLibrary.tsx:38
-#: src/tables/part/PartTable.tsx:317
+#: src/tables/part/PartTable.tsx:323
 msgid "Low Stock"
 msgstr "Düşük Stok"
 
@@ -1307,12 +1308,13 @@ msgstr "Bu ögeyle ilişkilendirilmiş resim kaldırılsın mı?"
 #: src/tables/RowActions.tsx:85
 #: src/tables/build/BuildOutputTable.tsx:506
 #: src/tables/part/ComponentVerificationChecklist.tsx:177
-#: src/tables/purchasing/BuildImpactTable.tsx:1955
+#: src/tables/purchasing/BuildImpactTable.tsx:3888
+#: src/tables/purchasing/BuildImpactTable.tsx:4087
 msgid "Cancel"
 msgstr "Vazgeç"
 
 #: src/components/details/DetailsImage.tsx:83
-#: src/forms/StockForms.tsx:792
+#: src/forms/StockForms.tsx:2209
 #: src/pages/Index/Settings/AccountSettings/SecurityContent.tsx:203
 #: src/pages/Index/Settings/AccountSettings/SecurityContent.tsx:408
 #: src/tables/project/ProjectUsersTable.tsx:63
@@ -1341,7 +1343,8 @@ msgid "Upload Error"
 msgstr "Yükleme Hatası"
 
 #: src/components/details/DetailsImage.tsx:250
-#: src/forms/PurchaseOrderForms.tsx:944
+#: src/forms/PurchaseOrderForms.tsx:960
+#: src/tables/purchasing/BuildImpactTable.tsx:3903
 msgid "Clear"
 msgstr "Temizle"
 
@@ -1608,7 +1611,7 @@ msgid "Errors exist for one or more form fields"
 msgstr "Bir veya daha fazla form alanında hatalar var"
 
 #: src/components/forms/ApiForm.tsx:685
-#: src/hooks/UseForm.tsx:130
+#: src/hooks/UseForm.tsx:147
 #: src/tables/plugin/PluginListTable.tsx:204
 msgid "Update"
 msgstr "Güncelle"
@@ -1616,7 +1619,7 @@ msgstr "Güncelle"
 #: src/components/forms/ApiForm.tsx:705
 #: src/components/items/ActionDropdown.tsx:255
 #: src/components/items/RoleTable.tsx:155
-#: src/hooks/UseForm.tsx:161
+#: src/hooks/UseForm.tsx:178
 #: src/pages/Notifications.tsx:109
 #: src/tables/RowActions.tsx:75
 #: src/tables/plugin/PluginListTable.tsx:243
@@ -1795,9 +1798,9 @@ msgstr "Sunucu"
 #: src/components/plugins/PluginDrawer.tsx:68
 #: src/pages/Index/Settings/AdminCenter/UnitManagementPanel.tsx:19
 #: src/pages/part/CategoryDetail.tsx:86
-#: src/pages/part/PartDetail.tsx:198
+#: src/pages/part/PartDetail.tsx:202
 #: src/pages/project/ProjectDetail.tsx:100
-#: src/pages/stock/LocationDetail.tsx:84
+#: src/pages/stock/LocationDetail.tsx:537
 #: src/tables/machine/MachineTypeTable.tsx:71
 #: src/tables/machine/MachineTypeTable.tsx:117
 #: src/tables/machine/MachineTypeTable.tsx:235
@@ -1914,6 +1917,26 @@ msgstr "Durdu"
 msgid "Running"
 msgstr ""
 
+#: src/components/forms/fields/GroupPermissionSelector.tsx:45
+msgid "Failed to load groups"
+msgstr ""
+
+#: src/components/forms/fields/GroupPermissionSelector.tsx:50
+msgid "Loading groups..."
+msgstr ""
+
+#: src/components/forms/fields/GroupPermissionSelector.tsx:54
+msgid "No groups available"
+msgstr ""
+
+#: src/components/forms/fields/GroupPermissionSelector.tsx:59
+msgid "Restrict visibility to groups"
+msgstr ""
+
+#: src/components/forms/fields/GroupPermissionSelector.tsx:61
+msgid "If any group is selected, only that group's members (and staff) can see this location. Leave all off to keep public."
+msgstr ""
+
 #: src/components/forms/fields/IconField.tsx:83
 msgid "No icon selected"
 msgstr "Hiç simge seçilmedi"
@@ -1945,10 +1968,10 @@ msgstr "{0} simge"
 #: src/components/nav/Header.tsx:134
 #: src/pages/Index/SalesorderScanner.tsx:75
 #: src/pages/Index/Settings/UserSettings.tsx:65
-#: src/pages/part/PartDetail.tsx:1035
+#: src/pages/part/PartDetail.tsx:1059
 #: src/tables/AdvancedTableSearch.tsx:84
 #: src/tables/Search.tsx:27
-#: src/tables/purchasing/BuildImpactTable.tsx:1793
+#: src/tables/purchasing/BuildImpactTable.tsx:3910
 msgid "Search"
 msgstr "Ara"
 
@@ -2320,7 +2343,7 @@ msgid "Change"
 msgstr ""
 
 #: src/components/items/RoleTable.tsx:150
-#: src/forms/StockForms.tsx:838
+#: src/forms/StockForms.tsx:2255
 #: src/tables/stock/StockItemTestResultTable.tsx:348
 msgid "Add"
 msgstr "Ekle"
@@ -2342,13 +2365,13 @@ msgid "No items"
 msgstr ""
 
 #: src/components/items/TransferList.tsx:161
-#: src/pages/part/PartDetail.tsx:855
+#: src/pages/part/PartDetail.tsx:879
 #: src/pages/purchasing/BuildImpactReport.tsx:124
 #: src/pages/stock/StockDetail.tsx:268
 #: src/pages/stock/StockDetail.tsx:956
-#: src/tables/build/BuildLineTable.tsx:194
-#: src/tables/part/PartTable.tsx:197
-#: src/tables/part/PartTable.tsx:710
+#: src/tables/build/BuildLineTable.tsx:206
+#: src/tables/part/PartTable.tsx:203
+#: src/tables/part/PartTable.tsx:716
 #: src/tables/stock/StockItemTable.tsx:180
 #: src/tables/stock/StockItemTable.tsx:433
 msgid "Available"
@@ -2682,12 +2705,12 @@ msgstr "Çıkış"
 #: src/components/nav/NavigationDrawer.tsx:84
 #: src/components/render/Part.tsx:30
 #: src/defaults/links.tsx:52
-#: src/forms/StockForms.tsx:740
+#: src/forms/StockForms.tsx:2157
 #: src/pages/Index/Settings/SystemSettings.tsx:219
-#: src/pages/part/PartDetail.tsx:565
-#: src/pages/stock/LocationDetail.tsx:390
+#: src/pages/part/PartDetail.tsx:577
+#: src/pages/stock/LocationDetail.tsx:843
 #: src/pages/stock/StockDetail.tsx:634
-#: src/tables/purchasing/BuildImpactTable.tsx:1408
+#: src/tables/purchasing/BuildImpactTable.tsx:3589
 #: src/tables/stock/StockItemTable.tsx:83
 msgid "Stock"
 msgstr "Stok"
@@ -2714,7 +2737,7 @@ msgstr "Satın Alınıyor"
 #: src/pages/company/CustomerDetail.tsx:9
 #: src/pages/sales/ReturnOrderDetail.tsx:521
 #: src/pages/sales/SalesIndex.tsx:147
-#: src/pages/sales/SalesOrderDetail.tsx:721
+#: src/pages/sales/SalesOrderDetail.tsx:741
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:360
 msgid "Sales"
 msgstr "Satışlar"
@@ -2730,15 +2753,15 @@ msgid "Navigation"
 msgstr "Gezinme"
 
 #: src/components/nav/NavigationDrawer.tsx:198
-#: src/forms/PurchaseOrderForms.tsx:915
-#: src/forms/StockForms.tsx:742
-#: src/forms/StockForms.tsx:793
-#: src/forms/StockForms.tsx:839
-#: src/forms/StockForms.tsx:875
-#: src/forms/StockForms.tsx:954
+#: src/forms/PurchaseOrderForms.tsx:931
+#: src/forms/StockForms.tsx:2159
+#: src/forms/StockForms.tsx:2210
+#: src/forms/StockForms.tsx:2256
+#: src/forms/StockForms.tsx:2292
+#: src/forms/StockForms.tsx:2371
 #: src/pages/Index/Settings/AccountSettings/SecurityContent.tsx:456
 #: src/tables/RowActions.tsx:155
-#: src/tables/build/BuildLineTable.tsx:107
+#: src/tables/build/BuildLineTable.tsx:109
 msgid "Actions"
 msgstr "Eylemler"
 
@@ -2789,8 +2812,7 @@ msgstr "Arama grubunu kaldır"
 
 #: src/components/nav/SearchDrawer.tsx:288
 #: src/pages/company/ManufacturerPartDetail.tsx:176
-#: src/pages/part/PartDetail.tsx:629
-#: src/pages/part/PartSupplierDetail.tsx:15
+#: src/pages/part/PartDetail.tsx:641
 #: src/pages/purchasing/PurchasingIndex.tsx:83
 msgid "Suppliers"
 msgstr "Sağlayıcılar"
@@ -2799,7 +2821,6 @@ msgstr "Sağlayıcılar"
 #: src/defaults/links.tsx:64
 #: src/pages/manufacturer/ManufacturerIndex.tsx:21
 #: src/pages/manufacturer/ManufacturerIndex.tsx:45
-#: src/pages/part/PartSupplierDetail.tsx:23
 #: src/pages/purchasing/PurchasingIndex.tsx:100
 msgid "Manufacturers"
 msgstr "Üreticiler"
@@ -2905,20 +2926,20 @@ msgstr ""
 #: src/pages/company/ManufacturerPartDetail.tsx:118
 #: src/pages/company/SupplierPartDetail.tsx:143
 #: src/pages/part/CategoryDetail.tsx:106
-#: src/pages/part/PartDetail.tsx:219
+#: src/pages/part/PartDetail.tsx:223
 #: src/pages/project/ProjectDetail.tsx:101
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:249
 #: src/pages/sales/ReturnOrderDetail.tsx:109
 #: src/pages/sales/SalesOrderDetail.tsx:162
-#: src/pages/stock/LocationDetail.tsx:104
-#: src/tables/ColumnRenderers.tsx:279
+#: src/pages/stock/LocationDetail.tsx:557
+#: src/tables/ColumnRenderers.tsx:280
 #: src/tables/build/BuildAllocatedStockTable.tsx:89
 #: src/tables/machine/MachineTypeTable.tsx:127
 #: src/tables/machine/MachineTypeTable.tsx:238
 #: src/tables/plugin/PluginListTable.tsx:110
 #: src/tables/project/ProjectPartsTable.tsx:98
-#: src/tables/purchasing/BuildImpactTable.tsx:1405
-#: src/tables/purchasing/BuildImpactTable.tsx:1826
+#: src/tables/purchasing/BuildImpactTable.tsx:3586
+#: src/tables/purchasing/BuildImpactTable.tsx:3936
 #: src/tables/sales/useSalesOrderLineItemSummary.tsx:66
 msgid "Description"
 msgstr "Açıklama"
@@ -2930,7 +2951,7 @@ msgstr "Yazar"
 #: src/components/plugins/PluginDrawer.tsx:83
 #: src/pages/part/pricing/PurchaseHistoryPanel.tsx:41
 #: src/pages/part/pricing/SaleHistoryPanel.tsx:38
-#: src/tables/ColumnRenderers.tsx:430
+#: src/tables/ColumnRenderers.tsx:431
 #: src/tables/build/BuildOrderTestTable.tsx:151
 #: src/tables/settings/StocktakeReportTable.tsx:41
 msgid "Date"
@@ -2942,14 +2963,14 @@ msgstr "Tarih"
 #: src/pages/Index/Settings/AccountSettings/AccountDetailPanel.tsx:68
 #: src/pages/core/UserDetail.tsx:81
 #: src/pages/core/UserDetail.tsx:209
-#: src/pages/part/PartDetail.tsx:386
+#: src/pages/part/PartDetail.tsx:398
 #: src/tables/bom/UsedInTable.tsx:93
 #: src/tables/company/CompanyTable.tsx:57
 #: src/tables/company/CompanyTable.tsx:122
 #: src/tables/machine/MachineListTable.tsx:335
 #: src/tables/machine/MachineListTable.tsx:605
 #: src/tables/part/ParametricPartTable.tsx:350
-#: src/tables/part/PartTable.tsx:257
+#: src/tables/part/PartTable.tsx:263
 #: src/tables/part/PartVariantTable.tsx:15
 #: src/tables/plugin/PluginListTable.tsx:96
 #: src/tables/plugin/PluginListTable.tsx:412
@@ -3073,14 +3094,14 @@ msgstr "Gönderi"
 #: src/pages/company/CompanyDetail.tsx:341
 #: src/pages/company/SupplierPartDetail.tsx:368
 #: src/pages/core/UserDetail.tsx:211
-#: src/pages/part/PartDetail.tsx:885
+#: src/pages/part/PartDetail.tsx:909
 msgid "Inactive"
 msgstr "İnaktif"
 
 #: src/components/render/Part.tsx:28
-#: src/tables/bom/BomTable.tsx:464
-#: src/tables/part/PartTable.tsx:212
-#: src/tables/part/PartTable.tsx:725
+#: src/tables/bom/BomTable.tsx:468
+#: src/tables/part/PartTable.tsx:218
+#: src/tables/part/PartTable.tsx:731
 msgid "No stock"
 msgstr "Stok yok"
 
@@ -3097,7 +3118,7 @@ msgstr "Seri Numarası"
 #: src/components/wizards/OrderPartsWizard.tsx:222
 #: src/forms/BuildForms.tsx:237
 #: src/forms/BuildForms.tsx:591
-#: src/forms/PurchaseOrderForms.tsx:913
+#: src/forms/PurchaseOrderForms.tsx:929
 #: src/forms/ReturnOrderForms.tsx:240
 #: src/forms/SalesOrderForms.tsx:296
 #: src/pages/part/PartSalesSummary.tsx:110
@@ -3111,12 +3132,12 @@ msgstr "Seri Numarası"
 #: src/pages/part/pricing/PriceBreakPanel.tsx:172
 #: src/pages/stock/StockDetail.tsx:261
 #: src/pages/stock/StockDetail.tsx:950
-#: src/tables/bom/BomTable.tsx:363
-#: src/tables/build/BuildLineTable.tsx:85
+#: src/tables/bom/BomTable.tsx:367
+#: src/tables/build/BuildLineTable.tsx:87
 #: src/tables/build/BuildOrderTestTable.tsx:198
 #: src/tables/part/PartPurchaseOrdersTable.tsx:94
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:186
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:217
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:187
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:218
 #: src/tables/purchasing/SupplierPriceBreakTable.tsx:65
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:120
 #: src/tables/stock/StockTrackingTable.tsx:71
@@ -3127,15 +3148,15 @@ msgstr "Miktar"
 #: src/forms/BuildForms.tsx:306
 #: src/forms/BuildForms.tsx:380
 #: src/forms/BuildForms.tsx:444
-#: src/forms/StockForms.tsx:739
-#: src/forms/StockForms.tsx:790
-#: src/forms/StockForms.tsx:836
-#: src/forms/StockForms.tsx:872
-#: src/forms/StockForms.tsx:910
-#: src/forms/StockForms.tsx:952
-#: src/forms/StockForms.tsx:1000
-#: src/forms/StockForms.tsx:1044
-#: src/tables/build/BuildLineTable.tsx:95
+#: src/forms/StockForms.tsx:2156
+#: src/forms/StockForms.tsx:2207
+#: src/forms/StockForms.tsx:2253
+#: src/forms/StockForms.tsx:2289
+#: src/forms/StockForms.tsx:2327
+#: src/forms/StockForms.tsx:2369
+#: src/forms/StockForms.tsx:2417
+#: src/forms/StockForms.tsx:2461
+#: src/tables/build/BuildLineTable.tsx:97
 #: src/tables/sales/SalesOrderTable.tsx:2302
 #: src/tables/sales/SalesOrderTable.tsx:2519
 msgid "Batch"
@@ -3181,6 +3202,23 @@ msgstr ""
 #: src/components/settings/SettingList.tsx:171
 msgid "No settings specified"
 msgstr "Ayar belirtilmemiş"
+
+#: src/components/stock/StockLocationCard.tsx:50
+msgid "Restricted location"
+msgstr ""
+
+#: src/components/stock/StockLocationCard.tsx:65
+msgid "Stock items"
+msgstr ""
+
+#: src/components/stock/StockLocationCard.tsx:72
+#: src/pages/stock/LocationDetail.tsx:583
+msgid "Sublocations"
+msgstr "Alt Konumlar"
+
+#: src/components/stock/StockLocationCard.tsx:115
+msgid "No locations found"
+msgstr ""
 
 #: src/components/tables/FilterGroup.tsx:29
 #~ msgid "Add table filter"
@@ -3613,8 +3651,8 @@ msgid "Please correct the errors in the selected parts"
 msgstr ""
 
 #: src/components/wizards/OrderPartsWizard.tsx:424
-#: src/tables/build/BuildLineTable.tsx:673
-#: src/tables/part/PartTable.tsx:509
+#: src/tables/build/BuildLineTable.tsx:715
+#: src/tables/part/PartTable.tsx:515
 #: src/tables/sales/SalesOrderLineItemTable.tsx:345
 msgid "Order Parts"
 msgstr ""
@@ -4112,14 +4150,14 @@ msgstr ""
 
 #: src/forms/BuildForms.tsx:106
 #: src/forms/BuildForms.tsx:211
-#: src/forms/StockForms.tsx:202
+#: src/forms/StockForms.tsx:1619
 msgid "Next batch code"
 msgstr ""
 
 #: src/forms/BuildForms.tsx:206
-#: src/forms/StockForms.tsx:188
-#: src/forms/StockForms.tsx:193
-#: src/forms/StockForms.tsx:364
+#: src/forms/StockForms.tsx:1605
+#: src/forms/StockForms.tsx:1610
+#: src/forms/StockForms.tsx:1781
 #: src/pages/stock/StockDetail.tsx:237
 msgid "Next serial number"
 msgstr "Sonraki seri numarası"
@@ -4139,10 +4177,10 @@ msgstr "Yapım Çıktısı"
 #: src/forms/BuildForms.tsx:307
 #: src/forms/BuildForms.tsx:381
 #: src/forms/BuildForms.tsx:445
-#: src/forms/PurchaseOrderForms.tsx:791
+#: src/forms/PurchaseOrderForms.tsx:807
 #: src/forms/ReturnOrderForms.tsx:194
 #: src/forms/ReturnOrderForms.tsx:241
-#: src/forms/StockForms.tsx:661
+#: src/forms/StockForms.tsx:2078
 #: src/pages/Index/SalesorderScanner.tsx:81
 #: src/pages/Index/SalesorderScanner.tsx:176
 #: src/pages/Index/Settings/AccountSettings/AccountDetailPanel.tsx:87
@@ -4160,8 +4198,8 @@ msgstr "Yapım Çıktısı"
 #: src/tables/part/ComponentVerificationChecklist.tsx:280
 #: src/tables/part/PartPurchaseOrdersTable.tsx:38
 #: src/tables/project/ProjectTable.tsx:111
-#: src/tables/purchasing/BuildImpactTable.tsx:1413
-#: src/tables/purchasing/BuildImpactTable.tsx:1827
+#: src/tables/purchasing/BuildImpactTable.tsx:3594
+#: src/tables/purchasing/BuildImpactTable.tsx:3937
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:134
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:171
 #: src/tables/sales/SalesOrderPaymentTable.tsx:61
@@ -4226,7 +4264,7 @@ msgstr "Yapı çıktıları iptal edildi"
 
 #: src/forms/BuildForms.tsx:589
 #: src/forms/SalesOrderForms.tsx:294
-#: src/tables/build/BuildLineTable.tsx:189
+#: src/tables/build/BuildLineTable.tsx:201
 #: src/tables/sales/SalesOrderLineItemTable.tsx:317
 #: src/tables/stock/StockItemTable.tsx:313
 #: src/tables/stock/StockItemTable.tsx:428
@@ -4246,9 +4284,9 @@ msgstr ""
 
 #: src/forms/BuildForms.tsx:644
 #: src/forms/SalesOrderForms.tsx:324
-#: src/tables/build/BuildLineTable.tsx:459
-#: src/tables/build/BuildLineTable.tsx:591
-#: src/tables/build/BuildLineTable.tsx:727
+#: src/tables/build/BuildLineTable.tsx:476
+#: src/tables/build/BuildLineTable.tsx:608
+#: src/tables/build/BuildLineTable.tsx:769
 #: src/tables/sales/SalesOrderLineItemTable.tsx:355
 #: src/tables/sales/SalesOrderLineItemTable.tsx:386
 msgid "Allocate Stock"
@@ -4274,9 +4312,9 @@ msgstr ""
 #: src/forms/PartForms.tsx:85
 #: src/forms/PartForms.tsx:172
 #: src/pages/part/CategoryDetail.tsx:122
-#: src/pages/part/PartDetail.tsx:439
+#: src/pages/part/PartDetail.tsx:451
 #: src/tables/part/PartCategoryTable.tsx:94
-#: src/tables/part/PartTable.tsx:379
+#: src/tables/part/PartTable.tsx:385
 msgid "Subscribed"
 msgstr "Abone olundu"
 
@@ -4329,8 +4367,21 @@ msgstr ""
 #~ msgid "Case and package information"
 #~ msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:164
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:156
+#: src/forms/PurchaseOrderForms.tsx:153
+#~ msgid "GST percentage applied on unit price"
+#~ msgstr ""
+
+#: src/forms/PurchaseOrderForms.tsx:154
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:291
+msgid "Duty Charge (INR)"
+msgstr ""
+
+#: src/forms/PurchaseOrderForms.tsx:158
+msgid "Customs / duty charge per unit (INR)"
+msgstr ""
+
+#: src/forms/PurchaseOrderForms.tsx:180
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:157
 msgid "Case / Package"
 msgstr ""
 
@@ -4338,15 +4389,15 @@ msgstr ""
 #~ msgid "Shipping charge for this order"
 #~ msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:275
+#: src/forms/PurchaseOrderForms.tsx:291
 msgid "Bank Transfer (INR)"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:279
+#: src/forms/PurchaseOrderForms.tsx:295
 msgid "Total Tax (INR)"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:283
+#: src/forms/PurchaseOrderForms.tsx:299
 msgid "Exchange Rate"
 msgstr ""
 
@@ -4354,36 +4405,36 @@ msgstr ""
 #~ msgid "Assign Batch Code{0}"
 #~ msgstr "Assign Batch Code{0}"
 
-#: src/forms/PurchaseOrderForms.tsx:441
-msgid "Assign Batch Code and Serial Numbers"
-msgstr "Parti No ve Seri No Ataması"
-
-#: src/forms/PurchaseOrderForms.tsx:443
-msgid "Assign Batch Code"
-msgstr "Parti Kodu Ata"
-
 #: src/forms/PurchaseOrderForms.tsx:444
 #: src/forms/StockForms.tsx:428
 #~ msgid "Remove item from list"
 #~ msgstr "Remove item from list"
 
-#: src/forms/PurchaseOrderForms.tsx:463
+#: src/forms/PurchaseOrderForms.tsx:457
+msgid "Assign Batch Code and Serial Numbers"
+msgstr "Parti No ve Seri No Ataması"
+
+#: src/forms/PurchaseOrderForms.tsx:459
+msgid "Assign Batch Code"
+msgstr "Parti Kodu Ata"
+
+#: src/forms/PurchaseOrderForms.tsx:479
 msgid "Choose Location"
 msgstr "Konum Seçiniz"
 
-#: src/forms/PurchaseOrderForms.tsx:471
+#: src/forms/PurchaseOrderForms.tsx:487
 msgid "Item Destination selected"
 msgstr "Öge hedefi seçildi"
 
-#: src/forms/PurchaseOrderForms.tsx:481
+#: src/forms/PurchaseOrderForms.tsx:497
 msgid "Part category default location selected"
 msgstr "Parça sınıfı varsayılan konum seçildi"
 
-#: src/forms/PurchaseOrderForms.tsx:491
+#: src/forms/PurchaseOrderForms.tsx:507
 msgid "Received stock location selected"
 msgstr "Alınan stok konumu seçildi"
 
-#: src/forms/PurchaseOrderForms.tsx:499
+#: src/forms/PurchaseOrderForms.tsx:515
 msgid "Default location selected"
 msgstr "Varsayılan konum seçildi"
 
@@ -4399,22 +4450,22 @@ msgstr "Varsayılan konum seçildi"
 #~ msgid "Store at line item destination"
 #~ msgstr "Store at line item destination"
 
-#: src/forms/PurchaseOrderForms.tsx:598
+#: src/forms/PurchaseOrderForms.tsx:614
 msgid "Set Expiry Date"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:606
-#: src/forms/StockForms.tsx:642
+#: src/forms/PurchaseOrderForms.tsx:622
+#: src/forms/StockForms.tsx:2059
 msgid "Adjust Packaging"
 msgstr "Paketlemeyi Ayarla"
 
-#: src/forms/PurchaseOrderForms.tsx:614
-#: src/forms/StockForms.tsx:633
+#: src/forms/PurchaseOrderForms.tsx:630
+#: src/forms/StockForms.tsx:2050
 #: src/hooks/UseStockAdjustActions.tsx:144
 msgid "Change Status"
 msgstr "Durumu Değiştir"
 
-#: src/forms/PurchaseOrderForms.tsx:620
+#: src/forms/PurchaseOrderForms.tsx:636
 msgid "Add Note"
 msgstr "Note Ekle"
 
@@ -4422,20 +4473,20 @@ msgstr "Note Ekle"
 #~ msgid "Receive line items"
 #~ msgstr "Receive line items"
 
-#: src/forms/PurchaseOrderForms.tsx:669
-#: src/forms/PurchaseOrderForms.tsx:914
-#: src/forms/StockForms.tsx:738
-#: src/forms/StockForms.tsx:789
-#: src/forms/StockForms.tsx:835
-#: src/forms/StockForms.tsx:871
-#: src/forms/StockForms.tsx:909
-#: src/forms/StockForms.tsx:951
-#: src/forms/StockForms.tsx:999
-#: src/forms/StockForms.tsx:1043
+#: src/forms/PurchaseOrderForms.tsx:685
+#: src/forms/PurchaseOrderForms.tsx:930
+#: src/forms/StockForms.tsx:2155
+#: src/forms/StockForms.tsx:2206
+#: src/forms/StockForms.tsx:2252
+#: src/forms/StockForms.tsx:2288
+#: src/forms/StockForms.tsx:2326
+#: src/forms/StockForms.tsx:2368
+#: src/forms/StockForms.tsx:2416
+#: src/forms/StockForms.tsx:2460
 #: src/pages/Index/Settings/AccountSettings/AccountDetailPanel.tsx:88
 #: src/pages/core/UserDetail.tsx:158
 #: src/pages/stock/StockDetail.tsx:301
-#: src/tables/ColumnRenderers.tsx:248
+#: src/tables/ColumnRenderers.tsx:249
 #: src/tables/Filter.tsx:357
 #: src/tables/stock/StockItemTable.tsx:281
 #: src/tables/stock/StockPermissionTable.tsx:29
@@ -4444,19 +4495,19 @@ msgstr "Note Ekle"
 msgid "Location"
 msgstr "Konum"
 
-#: src/forms/PurchaseOrderForms.tsx:684
+#: src/forms/PurchaseOrderForms.tsx:700
 msgid "Store at default location"
 msgstr "Varsayılan konumda depola"
 
-#: src/forms/PurchaseOrderForms.tsx:699
+#: src/forms/PurchaseOrderForms.tsx:715
 msgid "Store at line item destination "
 msgstr "Satır ögesinin hedefinde depola "
 
-#: src/forms/PurchaseOrderForms.tsx:711
+#: src/forms/PurchaseOrderForms.tsx:727
 msgid "Store with already received stock"
 msgstr "Önceden alınmış bir stok ile depola"
 
-#: src/forms/PurchaseOrderForms.tsx:735
+#: src/forms/PurchaseOrderForms.tsx:751
 #: src/pages/build/BuildDetail.tsx:340
 #: src/pages/stock/StockDetail.tsx:283
 #: src/pages/stock/StockDetail.tsx:966
@@ -4468,96 +4519,98 @@ msgstr "Önceden alınmış bir stok ile depola"
 msgid "Batch Code"
 msgstr "Parti Kodu"
 
-#: src/forms/PurchaseOrderForms.tsx:736
+#: src/forms/PurchaseOrderForms.tsx:752
 msgid "Enter batch code for received items"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:749
-#: src/forms/StockForms.tsx:181
+#: src/forms/PurchaseOrderForms.tsx:765
+#: src/forms/StockForms.tsx:1598
 msgid "Serial Numbers"
 msgstr "Seri Numaraları"
 
-#: src/forms/PurchaseOrderForms.tsx:750
+#: src/forms/PurchaseOrderForms.tsx:766
 msgid "Enter serial numbers for received items"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:764
+#: src/forms/PurchaseOrderForms.tsx:780
 #: src/pages/stock/StockDetail.tsx:385
 #: src/tables/stock/StockItemTable.tsx:384
 msgid "Expiry Date"
 msgstr "Son Kullanma Tarihi"
 
-#: src/forms/PurchaseOrderForms.tsx:765
+#: src/forms/PurchaseOrderForms.tsx:781
 msgid "Enter an expiry date for received items"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:777
-#: src/forms/StockForms.tsx:677
+#: src/forms/PurchaseOrderForms.tsx:793
+#: src/forms/StockForms.tsx:2094
 #: src/pages/company/SupplierPartDetail.tsx:171
 #: src/pages/company/SupplierPartDetail.tsx:235
 #: src/pages/stock/StockDetail.tsx:423
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:238
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:239
 msgid "Packaging"
 msgstr "Paketleme"
 
-#: src/forms/PurchaseOrderForms.tsx:801
+#: src/forms/PurchaseOrderForms.tsx:817
 #: src/pages/company/SupplierPartDetail.tsx:118
-#: src/tables/ColumnRenderers.tsx:333
+#: src/tables/ColumnRenderers.tsx:334
 msgid "Note"
 msgstr "Not"
 
-#: src/forms/PurchaseOrderForms.tsx:911
-#: src/pages/part/PartDetail.tsx:252
-#: src/tables/part/PartTable.tsx:62
-#: src/tables/purchasing/BuildImpactTable.tsx:1406
-#: src/tables/purchasing/BuildImpactTable.tsx:1903
+#: src/forms/PurchaseOrderForms.tsx:927
+#: src/pages/part/PartDetail.tsx:264
+#: src/tables/bom/BomTable.tsx:360
+#: src/tables/build/BuildLineTable.tsx:352
+#: src/tables/part/PartTable.tsx:71
+#: src/tables/purchasing/BuildImpactTable.tsx:3587
+#: src/tables/purchasing/BuildImpactTable.tsx:4021
 #: src/tables/purchasing/SupplierPartTable.tsx:78
 msgid "MPN"
 msgstr "ÜPN"
 
-#: src/forms/PurchaseOrderForms.tsx:912
+#: src/forms/PurchaseOrderForms.tsx:928
 #: src/pages/part/PartSalesSummary.tsx:183
 #: src/tables/part/PartPurchaseOrdersTable.tsx:127
-#: src/tables/purchasing/BuildImpactTable.tsx:1411
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:224
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:355
+#: src/tables/purchasing/BuildImpactTable.tsx:3592
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:225
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:364
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:166
 #: src/tables/sales/SalesOrderPaymentTable.tsx:43
 #: src/tables/sales/SalesOrderPaymentTable.tsx:50
 msgid "Received"
 msgstr "Alındı"
 
-#: src/forms/PurchaseOrderForms.tsx:919
+#: src/forms/PurchaseOrderForms.tsx:935
 msgid "No parts found matching \"{searchQuery}\""
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:920
+#: src/forms/PurchaseOrderForms.tsx:936
 msgid "No items to receive"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:934
+#: src/forms/PurchaseOrderForms.tsx:950
 msgid "Search Parts"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:935
+#: src/forms/PurchaseOrderForms.tsx:951
 msgid "Filter by part name, MPN, reference, or SKU"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:936
+#: src/forms/PurchaseOrderForms.tsx:952
 msgid "Enter search term..."
 msgstr ""
 
 #. placeholder {0}: searchFilteredItems.length
 #. placeholder {1}: filteredItems.length
-#: src/forms/PurchaseOrderForms.tsx:954
+#: src/forms/PurchaseOrderForms.tsx:970
 msgid "Showing {0} of {1} items"
 msgstr ""
 
-#: src/forms/PurchaseOrderForms.tsx:963
+#: src/forms/PurchaseOrderForms.tsx:979
 msgid "Receive Line Items"
 msgstr "Alınan Satır Ögeleri"
 
-#: src/forms/PurchaseOrderForms.tsx:969
+#: src/forms/PurchaseOrderForms.tsx:985
 msgid "Items received"
 msgstr ""
 
@@ -4580,13 +4633,13 @@ msgid "Full Payment"
 msgstr ""
 
 #: src/forms/SalesOrderForms.tsx:95
-#: src/pages/sales/SalesOrderDetail.tsx:680
+#: src/pages/sales/SalesOrderDetail.tsx:700
 #: src/tables/sales/SalesOrderTable.tsx:2318
 msgid "Partial Payment"
 msgstr ""
 
 #: src/forms/SalesOrderForms.tsx:96
-#: src/pages/sales/SalesOrderDetail.tsx:681
+#: src/pages/sales/SalesOrderDetail.tsx:701
 #: src/tables/sales/SalesOrderTable.tsx:2319
 msgid "Future Payment"
 msgstr ""
@@ -4607,177 +4660,181 @@ msgstr ""
 #~ msgid "Create Stock Item"
 #~ msgstr "Create Stock Item"
 
-#: src/forms/StockForms.tsx:157
-msgid "Add given quantity as packs instead of individual items"
-msgstr "Verilen miktarı tekli ögeler yerine paketler olarak ekle"
-
 #: src/forms/StockForms.tsx:158
 #~ msgid "Stock item updated"
 #~ msgstr "Stock item updated"
 
-#: src/forms/StockForms.tsx:174
+#: src/forms/StockForms.tsx:1574
+msgid "Add given quantity as packs instead of individual items"
+msgstr "Verilen miktarı tekli ögeler yerine paketler olarak ekle"
+
+#: src/forms/StockForms.tsx:1591
 msgid "Enter initial quantity for this stock item"
 msgstr "Bu stok ögesi için ilk miktarı giriniz"
 
-#: src/forms/StockForms.tsx:183
+#: src/forms/StockForms.tsx:1600
 msgid "Enter serial numbers for new stock (or leave blank)"
 msgstr "Yeni stok için seri numaralarını girin (veya boş bırakın)"
 
-#: src/forms/StockForms.tsx:205
+#: src/forms/StockForms.tsx:1622
 msgid "Stock Status"
 msgstr "Stok Durumu"
 
-#: src/forms/StockForms.tsx:266
+#: src/forms/StockForms.tsx:1683
 #: src/pages/stock/StockDetail.tsx:678
 #: src/tables/stock/StockItemTable.tsx:631
 #: src/tables/stock/StockItemTable.tsx:672
 msgid "Add Stock Item"
 msgstr "Stok Ögesi Ekle"
 
-#: src/forms/StockForms.tsx:310
+#: src/forms/StockForms.tsx:1727
 msgid "Select the part to install"
 msgstr ""
 
-#: src/forms/StockForms.tsx:436
+#: src/forms/StockForms.tsx:1853
 msgid "Confirm Stock Transfer"
 msgstr ""
 
-#: src/forms/StockForms.tsx:563
+#: src/forms/StockForms.tsx:1980
 msgid "Loading..."
 msgstr "Yükleniyor..."
 
-#: src/forms/StockForms.tsx:621
+#: src/forms/StockForms.tsx:2038
 msgid "Move to default location"
 msgstr "Varsayılan konuma taşı"
 
-#: src/forms/StockForms.tsx:741
+#: src/forms/StockForms.tsx:2158
 msgid "Move"
 msgstr "Taşı"
 
-#: src/forms/StockForms.tsx:791
-#: src/forms/StockForms.tsx:837
-#: src/forms/StockForms.tsx:873
-#: src/forms/StockForms.tsx:911
-#: src/forms/StockForms.tsx:953
-#: src/forms/StockForms.tsx:1001
-#: src/forms/StockForms.tsx:1045
+#: src/forms/StockForms.tsx:2208
+#: src/forms/StockForms.tsx:2254
+#: src/forms/StockForms.tsx:2290
+#: src/forms/StockForms.tsx:2328
+#: src/forms/StockForms.tsx:2370
+#: src/forms/StockForms.tsx:2418
+#: src/forms/StockForms.tsx:2462
 #: src/pages/company/SupplierPartDetail.tsx:189
 #: src/pages/company/SupplierPartDetail.tsx:373
-#: src/pages/part/PartDetail.tsx:301
-#: src/pages/part/PartDetail.tsx:849
-#: src/tables/purchasing/BuildImpactTable.tsx:1806
+#: src/pages/part/PartDetail.tsx:313
+#: src/pages/part/PartDetail.tsx:873
+#: src/tables/purchasing/BuildImpactTable.tsx:3914
 #: src/tables/purchasing/SupplierPartTable.tsx:192
 #: src/tables/stock/StockItemTable.tsx:448
 msgid "In Stock"
 msgstr "Stokta"
 
-#: src/forms/StockForms.tsx:874
+#: src/forms/StockForms.tsx:2291
 #: src/pages/Index/Scan.tsx:182
 msgid "Count"
 msgstr "Say"
 
-#: src/forms/StockForms.tsx:1158
+#: src/forms/StockForms.tsx:2575
 #: src/hooks/UseStockAdjustActions.tsx:104
 msgid "Add Stock"
 msgstr "Stok Ekle"
 
-#: src/forms/StockForms.tsx:1159
+#: src/forms/StockForms.tsx:2576
 msgid "Stock added"
 msgstr "Stok Eklendi"
 
-#: src/forms/StockForms.tsx:1168
+#: src/forms/StockForms.tsx:2585
 #: src/hooks/UseStockAdjustActions.tsx:114
 msgid "Remove Stock"
 msgstr "Stok Kaldır"
 
-#: src/forms/StockForms.tsx:1169
+#: src/forms/StockForms.tsx:2586
 msgid "Stock removed"
 msgstr "Stok Kaldırıldı"
 
-#: src/forms/StockForms.tsx:1178
+#: src/forms/StockForms.tsx:2595
 #: src/hooks/UseStockAdjustActions.tsx:124
 msgid "Transfer Stock"
 msgstr "Stoku Aktar"
 
-#: src/forms/StockForms.tsx:1179
+#: src/forms/StockForms.tsx:2596
 msgid "Stock transferred"
 msgstr "Stok Transfer Edildi"
 
-#: src/forms/StockForms.tsx:1188
+#: src/forms/StockForms.tsx:2605
 #: src/hooks/UseStockAdjustActions.tsx:94
 msgid "Count Stock"
 msgstr "Stoku Say"
 
-#: src/forms/StockForms.tsx:1189
+#: src/forms/StockForms.tsx:2606
 msgid "Stock counted"
 msgstr "Stok Sayıldı"
 
-#: src/forms/StockForms.tsx:1198
+#: src/forms/StockForms.tsx:2615
 msgid "Change Stock Status"
 msgstr "Stok Durumunu Değiştir"
 
-#: src/forms/StockForms.tsx:1199
+#: src/forms/StockForms.tsx:2616
 msgid "Stock status changed"
 msgstr "Stok Durumu Değişti"
 
-#: src/forms/StockForms.tsx:1208
+#: src/forms/StockForms.tsx:2625
 #: src/hooks/UseStockAdjustActions.tsx:134
 msgid "Merge Stock"
 msgstr "Stoku Birleştir"
 
-#: src/forms/StockForms.tsx:1209
+#: src/forms/StockForms.tsx:2626
 msgid "Stock merged"
 msgstr "Stok Birleştirildi"
 
-#: src/forms/StockForms.tsx:1211
+#: src/forms/StockForms.tsx:2628
 msgid "Merge Stock Items"
 msgstr ""
 
-#: src/forms/StockForms.tsx:1213
+#: src/forms/StockForms.tsx:2630
 msgid "Merge operation cannot be reversed"
 msgstr ""
 
-#: src/forms/StockForms.tsx:1214
+#: src/forms/StockForms.tsx:2631
 msgid "Tracking information may be lost when merging items"
 msgstr ""
 
-#: src/forms/StockForms.tsx:1215
+#: src/forms/StockForms.tsx:2632
 msgid "Supplier information may be lost when merging items"
 msgstr ""
 
-#: src/forms/StockForms.tsx:1233
+#: src/forms/StockForms.tsx:2650
 msgid "Assign Stock to Customer"
 msgstr "Stoku Müşteriye Ata"
 
-#: src/forms/StockForms.tsx:1234
+#: src/forms/StockForms.tsx:2651
 msgid "Stock assigned to customer"
 msgstr "Stok Müşteriye Atandı"
 
-#: src/forms/StockForms.tsx:1244
+#: src/forms/StockForms.tsx:2661
 msgid "Delete Stock Items"
 msgstr "Stok Ögelerini Sil"
 
-#: src/forms/StockForms.tsx:1245
+#: src/forms/StockForms.tsx:2662
 msgid "Stock deleted"
 msgstr "Stok Silindi"
 
-#: src/forms/StockForms.tsx:1252
+#: src/forms/StockForms.tsx:2669
 msgid "Parent stock location"
 msgstr "Üst stok konumu"
 
-#: src/forms/StockForms.tsx:1379
+#: src/forms/StockForms.tsx:2682
+msgid "Group Access"
+msgstr ""
+
+#: src/forms/StockForms.tsx:2802
 msgid "Find Serial Number"
 msgstr ""
 
-#: src/forms/StockForms.tsx:1390
+#: src/forms/StockForms.tsx:2813
 msgid "No matching items"
 msgstr ""
 
-#: src/forms/StockForms.tsx:1396
+#: src/forms/StockForms.tsx:2819
 msgid "Multiple matching items"
 msgstr ""
 
-#: src/forms/StockForms.tsx:1405
+#: src/forms/StockForms.tsx:2828
 msgid "Invalid response from server"
 msgstr ""
 
@@ -5009,27 +5066,27 @@ msgstr ""
 msgid "Process completed successfully"
 msgstr ""
 
-#: src/hooks/UseForm.tsx:93
+#: src/hooks/UseForm.tsx:110
 msgid "Item Created"
 msgstr "Öge Oluşturuldu"
 
-#: src/hooks/UseForm.tsx:113
+#: src/hooks/UseForm.tsx:130
 msgid "Item Updated"
 msgstr "Öge Güncellendi"
 
-#: src/hooks/UseForm.tsx:134
+#: src/hooks/UseForm.tsx:151
 msgid "Items Updated"
 msgstr ""
 
-#: src/hooks/UseForm.tsx:136
+#: src/hooks/UseForm.tsx:153
 msgid "Update multiple items"
 msgstr ""
 
-#: src/hooks/UseForm.tsx:166
+#: src/hooks/UseForm.tsx:183
 msgid "Item Deleted"
 msgstr "Öge Silindi"
 
-#: src/hooks/UseForm.tsx:170
+#: src/hooks/UseForm.tsx:187
 msgid "Are you sure you want to delete this item?"
 msgstr "Bu ögeyi silmek istediğinize emin misiniz?"
 
@@ -5078,7 +5135,7 @@ msgid "Delete selected stock items"
 msgstr ""
 
 #: src/hooks/UseStockAdjustActions.tsx:191
-#: src/pages/part/PartDetail.tsx:1018
+#: src/pages/part/PartDetail.tsx:1042
 msgid "Stock Actions"
 msgstr "Stok Eylemleri"
 
@@ -5472,7 +5529,8 @@ msgid "Filter by scan status"
 msgstr ""
 
 #: src/pages/Index/SalesorderScanner.tsx:84
-#: src/tables/purchasing/BuildImpactTable.tsx:1370
+#: src/tables/purchasing/BuildImpactTable.tsx:3574
+#: src/tables/purchasing/BuildImpactTable.tsx:3999
 msgid "All"
 msgstr ""
 
@@ -6246,7 +6304,7 @@ msgstr ""
 #~ msgstr "Advanced Amininistrative Options for InvenTree"
 
 #: src/pages/Index/Settings/AdminCenter/CurrencyManagementPanel.tsx:28
-#: src/tables/ColumnRenderers.tsx:493
+#: src/tables/ColumnRenderers.tsx:494
 msgid "Currency"
 msgstr "Para Birimi"
 
@@ -6647,12 +6705,12 @@ msgstr ""
 #: src/pages/build/BuildDetail.tsx:185
 #: src/pages/company/ManufacturerPartDetail.tsx:83
 #: src/pages/company/SupplierPartDetail.tsx:94
-#: src/pages/part/PartDetail.tsx:205
+#: src/pages/part/PartDetail.tsx:209
 #: src/pages/stock/StockDetail.tsx:159
 #: src/tables/bom/BomTable.tsx:352
 #: src/tables/bom/UsedInTable.tsx:43
 #: src/tables/build/BuildAllocatedStockTable.tsx:110
-#: src/tables/build/BuildLineTable.tsx:332
+#: src/tables/build/BuildLineTable.tsx:344
 #: src/tables/build/BuildOrderTable.tsx:108
 #: src/tables/part/RelatedPartTable.tsx:69
 #: src/tables/sales/SalesOrderAllocationTable.tsx:137
@@ -6673,7 +6731,7 @@ msgstr "DPN"
 #~ msgstr "Link custom barcode to part"
 
 #: src/pages/build/BuildDetail.tsx:193
-#: src/pages/part/PartDetail.tsx:239
+#: src/pages/part/PartDetail.tsx:243
 #: src/tables/bom/UsedInTable.tsx:47
 #: src/tables/build/BuildOrderTable.tsx:112
 #: src/tables/stock/StockItemTable.tsx:72
@@ -6700,10 +6758,10 @@ msgstr ""
 #: src/pages/build/BuildDetail.tsx:215
 #: src/pages/build/BuildDetail.tsx:703
 #: src/pages/build/BuildIndex.tsx:28
-#: src/pages/stock/LocationDetail.tsx:142
+#: src/pages/stock/LocationDetail.tsx:595
 #: src/tables/build/BuildOrderTable.tsx:150
 #: src/tables/build/BuildOrderTable.tsx:218
-#: src/tables/stock/StockLocationTable.tsx:48
+#: src/tables/stock/StockLocationTable.tsx:92
 msgid "External"
 msgstr "Harici"
 
@@ -6724,9 +6782,9 @@ msgstr "Harici"
 #: src/pages/sales/ReturnOrderDetail.tsx:88
 #: src/pages/sales/SalesOrderDetail.tsx:140
 #: src/tables/AdvancedTableSearch.tsx:21
-#: src/tables/ColumnRenderers.tsx:322
+#: src/tables/ColumnRenderers.tsx:323
 #: src/tables/build/BuildAllocatedStockTable.tsx:117
-#: src/tables/build/BuildLineTable.tsx:341
+#: src/tables/build/BuildLineTable.tsx:358
 #: src/tables/sales/SalesOrderPaymentTable.tsx:84
 #: src/tables/sales/SalesOrderPaymentTable.tsx:128
 msgid "Reference"
@@ -6741,10 +6799,10 @@ msgid "Build Quantity"
 msgstr "Yapı Miktarı"
 
 #: src/pages/build/BuildDetail.tsx:264
-#: src/pages/part/PartDetail.tsx:376
-#: src/tables/bom/BomTable.tsx:521
-#: src/tables/bom/BomTable.tsx:556
-#: src/tables/purchasing/BuildImpactTable.tsx:1828
+#: src/pages/part/PartDetail.tsx:388
+#: src/tables/bom/BomTable.tsx:525
+#: src/tables/bom/BomTable.tsx:560
+#: src/tables/purchasing/BuildImpactTable.tsx:3938
 msgid "Can Build"
 msgstr "Yapılabilir"
 
@@ -6766,10 +6824,10 @@ msgid "Issued By"
 msgstr "Veren"
 
 #: src/pages/build/BuildDetail.tsx:309
-#: src/pages/part/PartDetail.tsx:462
+#: src/pages/part/PartDetail.tsx:474
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:409
 #: src/pages/sales/ReturnOrderDetail.tsx:207
-#: src/pages/sales/SalesOrderDetail.tsx:298
+#: src/pages/sales/SalesOrderDetail.tsx:317
 #: src/tables/Filter.tsx:302
 msgid "Responsible"
 msgstr "Sorumlu"
@@ -6797,16 +6855,16 @@ msgstr "Oluşturuldu"
 #: src/pages/build/BuildDetail.tsx:358
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:434
 #: src/pages/sales/ReturnOrderDetail.tsx:233
-#: src/pages/sales/SalesOrderDetail.tsx:323
-#: src/tables/ColumnRenderers.tsx:441
+#: src/pages/sales/SalesOrderDetail.tsx:342
+#: src/tables/ColumnRenderers.tsx:442
 msgid "Start Date"
 msgstr ""
 
 #: src/pages/build/BuildDetail.tsx:366
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:442
 #: src/pages/sales/ReturnOrderDetail.tsx:241
-#: src/pages/sales/SalesOrderDetail.tsx:331
-#: src/tables/ColumnRenderers.tsx:449
+#: src/pages/sales/SalesOrderDetail.tsx:350
+#: src/tables/ColumnRenderers.tsx:450
 #: src/tables/part/PartPurchaseOrdersTable.tsx:101
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:149
 #: src/tables/sales/SalesOrderLineItemTable.tsx:128
@@ -6830,7 +6888,7 @@ msgid "Required Parts"
 msgstr ""
 
 #: src/pages/build/BuildDetail.tsx:428
-#: src/pages/sales/SalesOrderDetail.tsx:477
+#: src/pages/sales/SalesOrderDetail.tsx:497
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:210
 msgid "Allocated Stock"
 msgstr "Ayrılan Stok"
@@ -6874,14 +6932,14 @@ msgstr "Yapı Siparişini İptal Et"
 #: src/pages/build/BuildDetail.tsx:581
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:566
 #: src/pages/sales/ReturnOrderDetail.tsx:393
-#: src/pages/sales/SalesOrderDetail.tsx:524
+#: src/pages/sales/SalesOrderDetail.tsx:544
 msgid "Order cancelled"
 msgstr "Sipariş iptal edildi"
 
 #: src/pages/build/BuildDetail.tsx:582
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:565
 #: src/pages/sales/ReturnOrderDetail.tsx:392
-#: src/pages/sales/SalesOrderDetail.tsx:523
+#: src/pages/sales/SalesOrderDetail.tsx:543
 msgid "Cancel this order"
 msgstr "Bu siparişi iptal et"
 
@@ -6892,14 +6950,14 @@ msgstr "Yapı Siparişini Beklet"
 #: src/pages/build/BuildDetail.tsx:593
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:573
 #: src/pages/sales/ReturnOrderDetail.tsx:400
-#: src/pages/sales/SalesOrderDetail.tsx:531
+#: src/pages/sales/SalesOrderDetail.tsx:551
 msgid "Place this order on hold"
 msgstr "Bu yapı siparişini beklemeye al"
 
 #: src/pages/build/BuildDetail.tsx:594
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:574
 #: src/pages/sales/ReturnOrderDetail.tsx:401
-#: src/pages/sales/SalesOrderDetail.tsx:532
+#: src/pages/sales/SalesOrderDetail.tsx:552
 msgid "Order placed on hold"
 msgstr "Beklemeye alınan sipariş"
 
@@ -6910,14 +6968,14 @@ msgstr "Yapı Siparişi Ver"
 #: src/pages/build/BuildDetail.tsx:601
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:557
 #: src/pages/sales/ReturnOrderDetail.tsx:384
-#: src/pages/sales/SalesOrderDetail.tsx:515
+#: src/pages/sales/SalesOrderDetail.tsx:535
 msgid "Issue this order"
 msgstr "Bu siparişi ver"
 
 #: src/pages/build/BuildDetail.tsx:602
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:558
 #: src/pages/sales/ReturnOrderDetail.tsx:385
-#: src/pages/sales/SalesOrderDetail.tsx:516
+#: src/pages/sales/SalesOrderDetail.tsx:536
 msgid "Order issued"
 msgstr "Sipariş verildi"
 
@@ -6928,28 +6986,28 @@ msgstr "Yapı Siparişini Tamamla"
 #: src/pages/build/BuildDetail.tsx:609
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:586
 #: src/pages/sales/ReturnOrderDetail.tsx:408
-#: src/pages/sales/SalesOrderDetail.tsx:550
+#: src/pages/sales/SalesOrderDetail.tsx:570
 msgid "Mark this order as complete"
 msgstr "Bu siparişi tamamlandı olarak imle"
 
 #: src/pages/build/BuildDetail.tsx:610
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:580
 #: src/pages/sales/ReturnOrderDetail.tsx:409
-#: src/pages/sales/SalesOrderDetail.tsx:551
+#: src/pages/sales/SalesOrderDetail.tsx:571
 msgid "Order completed"
 msgstr "Sipariş tamamlandı"
 
 #: src/pages/build/BuildDetail.tsx:641
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:609
 #: src/pages/sales/ReturnOrderDetail.tsx:438
-#: src/pages/sales/SalesOrderDetail.tsx:586
+#: src/pages/sales/SalesOrderDetail.tsx:606
 msgid "Issue Order"
 msgstr "Sipariş Ver"
 
 #: src/pages/build/BuildDetail.tsx:648
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:616
 #: src/pages/sales/ReturnOrderDetail.tsx:445
-#: src/pages/sales/SalesOrderDetail.tsx:600
+#: src/pages/sales/SalesOrderDetail.tsx:620
 msgid "Complete Order"
 msgstr "Siparişi Tamamla"
 
@@ -6960,28 +7018,28 @@ msgstr "Yapım Siprişi Eylemleri"
 #: src/pages/build/BuildDetail.tsx:671
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:638
 #: src/pages/sales/ReturnOrderDetail.tsx:467
-#: src/pages/sales/SalesOrderDetail.tsx:623
+#: src/pages/sales/SalesOrderDetail.tsx:643
 msgid "Edit order"
 msgstr "Siparişi düzenle"
 
 #: src/pages/build/BuildDetail.tsx:675
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:646
 #: src/pages/sales/ReturnOrderDetail.tsx:473
-#: src/pages/sales/SalesOrderDetail.tsx:628
+#: src/pages/sales/SalesOrderDetail.tsx:648
 msgid "Duplicate order"
 msgstr "Siparişi çoğalt"
 
 #: src/pages/build/BuildDetail.tsx:679
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:649
 #: src/pages/sales/ReturnOrderDetail.tsx:478
-#: src/pages/sales/SalesOrderDetail.tsx:631
+#: src/pages/sales/SalesOrderDetail.tsx:651
 msgid "Hold order"
 msgstr "Siparişi beklet"
 
 #: src/pages/build/BuildDetail.tsx:684
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:654
 #: src/pages/sales/ReturnOrderDetail.tsx:483
-#: src/pages/sales/SalesOrderDetail.tsx:636
+#: src/pages/sales/SalesOrderDetail.tsx:656
 msgid "Cancel order"
 msgstr "Siparişi iptal et"
 
@@ -6989,8 +7047,8 @@ msgstr "Siparişi iptal et"
 #: src/pages/stock/StockDetail.tsx:347
 #: src/tables/build/BuildAllocatedStockTable.tsx:83
 #: src/tables/part/PartBuildAllocationsTable.tsx:42
-#: src/tables/purchasing/BuildImpactTable.tsx:1825
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:168
+#: src/tables/purchasing/BuildImpactTable.tsx:3935
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:169
 #: src/tables/stock/StockTrackingTable.tsx:108
 msgid "Build Order"
 msgstr "Yapım Siparişi"
@@ -7136,7 +7194,7 @@ msgstr "Harici Bağlantı"
 
 #: src/pages/company/ManufacturerPartDetail.tsx:146
 #: src/pages/company/SupplierPartDetail.tsx:231
-#: src/pages/part/PartDetail.tsx:548
+#: src/pages/part/PartDetail.tsx:560
 msgid "Part Details"
 msgstr "Parça Ayrıntıları"
 
@@ -7149,7 +7207,7 @@ msgid "Manufacturer Part Details"
 msgstr "Üretici Parçası Ayrıntıları"
 
 #: src/pages/company/ManufacturerPartDetail.tsx:164
-#: src/pages/part/PartDetail.tsx:554
+#: src/pages/part/PartDetail.tsx:566
 msgid "Parameters"
 msgstr "Parametreler"
 
@@ -7189,20 +7247,20 @@ msgstr "SKU"
 
 #: src/pages/company/SupplierPartDetail.tsx:178
 #: src/tables/part/PartPurchaseOrdersTable.tsx:73
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:202
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:244
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:203
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:245
 #: src/tables/purchasing/SupplierPartTable.tsx:118
 msgid "Pack Quantity"
 msgstr "Paket Miktarı"
 
 #: src/pages/company/SupplierPartDetail.tsx:196
 #: src/pages/company/SupplierPartDetail.tsx:389
-#: src/pages/part/PartDetail.tsx:873
-#: src/tables/bom/BomTable.tsx:588
-#: src/tables/part/PartTable.tsx:168
-#: src/tables/part/PartTable.tsx:681
-#: src/tables/purchasing/BuildImpactTable.tsx:1382
-#: src/tables/purchasing/BuildImpactTable.tsx:1409
+#: src/pages/part/PartDetail.tsx:897
+#: src/tables/bom/BomTable.tsx:592
+#: src/tables/part/PartTable.tsx:174
+#: src/tables/part/PartTable.tsx:687
+#: src/tables/purchasing/BuildImpactTable.tsx:3576
+#: src/tables/purchasing/BuildImpactTable.tsx:3590
 msgid "On Order"
 msgstr "Siparişte"
 
@@ -7253,7 +7311,7 @@ msgid "Add Supplier Part"
 msgstr "Sağlayıcı Parçası Ekle"
 
 #: src/pages/company/SupplierPartDetail.tsx:383
-#: src/pages/part/PartDetail.tsx:861
+#: src/pages/part/PartDetail.tsx:885
 msgid "No Stock"
 msgstr "Stok Yok"
 
@@ -7300,7 +7358,7 @@ msgid "Basic user"
 msgstr ""
 
 #: src/pages/part/CategoryDetail.tsx:98
-#: src/pages/stock/LocationDetail.tsx:96
+#: src/pages/stock/LocationDetail.tsx:549
 #: src/tables/settings/ErrorTable.tsx:63
 #: src/tables/settings/ErrorTable.tsx:108
 msgid "Path"
@@ -7316,9 +7374,9 @@ msgid "Subcategories"
 msgstr "Alt sınıflar"
 
 #: src/pages/part/CategoryDetail.tsx:144
-#: src/pages/stock/LocationDetail.tsx:136
+#: src/pages/stock/LocationDetail.tsx:589
 #: src/tables/part/PartCategoryTable.tsx:89
-#: src/tables/stock/StockLocationTable.tsx:43
+#: src/tables/stock/StockLocationTable.tsx:87
 msgid "Structural"
 msgstr "Yapısal"
 
@@ -7345,7 +7403,7 @@ msgid "Move items to parent category"
 msgstr ""
 
 #: src/pages/part/CategoryDetail.tsx:191
-#: src/pages/stock/LocationDetail.tsx:228
+#: src/pages/stock/LocationDetail.tsx:681
 msgid "Delete items"
 msgstr "Ögeleri sil"
 
@@ -7381,15 +7439,15 @@ msgstr "Sınıf Ayrıntıları"
 
 #: src/pages/part/PartAllocationPanel.tsx:21
 #: src/pages/stock/StockDetail.tsx:547
-#: src/tables/part/PartTable.tsx:181
-#: src/tables/part/PartTable.tsx:694
+#: src/tables/part/PartTable.tsx:187
+#: src/tables/part/PartTable.tsx:700
 msgid "Build Order Allocations"
 msgstr "Yapı Siparişi Ayırmaları"
 
 #: src/pages/part/PartAllocationPanel.tsx:31
 #: src/pages/stock/StockDetail.tsx:562
-#: src/tables/part/PartTable.tsx:189
-#: src/tables/part/PartTable.tsx:702
+#: src/tables/part/PartTable.tsx:195
+#: src/tables/part/PartTable.tsx:708
 msgid "Sales Order Allocations"
 msgstr "Satış Siparişi Ayrımaları"
 
@@ -7397,188 +7455,192 @@ msgstr "Satış Siparişi Ayrımaları"
 #~ msgid "IPNcsa"
 #~ msgstr ""
 
-#: src/pages/part/PartDetail.tsx:225
+#: src/pages/part/PartDetail.tsx:229
 msgid "Variant of"
 msgstr "Şunun bir türü"
 
-#: src/pages/part/PartDetail.tsx:232
+#: src/pages/part/PartDetail.tsx:236
 msgid "Revision of"
 msgstr "Şunun revizyonu"
 
-#: src/pages/part/PartDetail.tsx:246
-#: src/tables/ColumnRenderers.tsx:258
+#: src/pages/part/PartDetail.tsx:250
+#: src/tables/ColumnRenderers.tsx:259
 #: src/tables/Filter.tsx:346
 #: src/tables/notifications/NotificationTable.tsx:32
 #: src/tables/part/PartCategoryTemplateTable.tsx:67
-#: src/tables/part/PartTable.tsx:82
+#: src/tables/part/PartTable.tsx:88
 msgid "Category"
 msgstr "Kategori"
 
-#: src/pages/part/PartDetail.tsx:260
+#: src/pages/part/PartDetail.tsx:262
+#~ msgid "Manufacturer MPN"
+#~ msgstr ""
+
+#: src/pages/part/PartDetail.tsx:272
 msgid "Default Location"
 msgstr "Varsayılan Konum"
 
-#: src/pages/part/PartDetail.tsx:267
+#: src/pages/part/PartDetail.tsx:279
 msgid "Category Default Location"
 msgstr "Sınıfın Varsayılan Konumu"
 
-#: src/pages/part/PartDetail.tsx:274
+#: src/pages/part/PartDetail.tsx:286
 #: src/tables/purchasing/ManufacturerPartParameterTable.tsx:44
 msgid "Units"
 msgstr "Birim"
 
-#: src/pages/part/PartDetail.tsx:281
+#: src/pages/part/PartDetail.tsx:293
 #: src/tables/settings/PendingTasksTable.tsx:51
 msgid "Keywords"
 msgstr "Anahtar Sözcükler"
-
-#: src/pages/part/PartDetail.tsx:307
-#: src/tables/bom/BomTable.tsx:583
-#: src/tables/build/BuildLineTable.tsx:301
-#: src/tables/part/PartTable.tsx:373
-#: src/tables/sales/SalesOrderLineItemTable.tsx:132
-msgid "Available Stock"
-msgstr "Mevcut Stok"
 
 #: src/pages/part/PartDetail.tsx:310
 #~ msgid "Edit part"
 #~ msgstr "Edit part"
 
-#: src/pages/part/PartDetail.tsx:314
-msgid "Variant Stock"
-msgstr "Türev Stoku"
-
-#: src/pages/part/PartDetail.tsx:322
-msgid "Minimum Stock"
-msgstr "Minimum Stok"
+#: src/pages/part/PartDetail.tsx:319
+#: src/tables/bom/BomTable.tsx:587
+#: src/tables/build/BuildLineTable.tsx:313
+#: src/tables/part/PartTable.tsx:379
+#: src/tables/sales/SalesOrderLineItemTable.tsx:132
+msgid "Available Stock"
+msgstr "Mevcut Stok"
 
 #: src/pages/part/PartDetail.tsx:322
 #~ msgid "Duplicate part"
 #~ msgstr "Duplicate part"
 
+#: src/pages/part/PartDetail.tsx:326
+msgid "Variant Stock"
+msgstr "Türev Stoku"
+
 #: src/pages/part/PartDetail.tsx:327
 #~ msgid "Delete part"
 #~ msgstr "Delete part"
 
-#: src/pages/part/PartDetail.tsx:328
-#: src/tables/bom/BomTable.tsx:497
-#: src/tables/build/BuildLineTable.tsx:263
+#: src/pages/part/PartDetail.tsx:334
+msgid "Minimum Stock"
+msgstr "Minimum Stok"
+
+#: src/pages/part/PartDetail.tsx:340
+#: src/tables/bom/BomTable.tsx:501
+#: src/tables/build/BuildLineTable.tsx:275
 #: src/tables/sales/SalesOrderLineItemTable.tsx:170
 msgid "On order"
 msgstr "Siparişte"
 
-#: src/pages/part/PartDetail.tsx:335
+#: src/pages/part/PartDetail.tsx:347
 msgid "Required for Orders"
 msgstr "Siparişler için Gerekli"
 
-#: src/pages/part/PartDetail.tsx:346
+#: src/pages/part/PartDetail.tsx:358
 msgid "Allocated to Build Orders"
 msgstr "Yapı Siparişlerine Ayrıldı"
 
-#: src/pages/part/PartDetail.tsx:358
+#: src/pages/part/PartDetail.tsx:370
 msgid "Allocated to Sales Orders"
 msgstr "Satış Siparişlerine Ayrıldı"
 
-#: src/pages/part/PartDetail.tsx:367
-#: src/pages/part/PartDetail.tsx:879
+#: src/pages/part/PartDetail.tsx:379
+#: src/pages/part/PartDetail.tsx:903
 #: src/pages/stock/StockDetail.tsx:939
 #: src/tables/build/BuildOrderTestTable.tsx:220
 #: src/tables/stock/StockItemTable.tsx:453
 msgid "In Production"
 msgstr "Üretimde"
 
-#: src/pages/part/PartDetail.tsx:391
+#: src/pages/part/PartDetail.tsx:403
 #: src/tables/part/ParametricPartTable.tsx:355
-#: src/tables/part/PartTable.tsx:263
+#: src/tables/part/PartTable.tsx:269
 msgid "Locked"
 msgstr "Kilitli"
 
-#: src/pages/part/PartDetail.tsx:397
+#: src/pages/part/PartDetail.tsx:409
 msgid "Template Part"
 msgstr "Şablon Parça"
 
-#: src/pages/part/PartDetail.tsx:402
-#: src/tables/bom/BomTable.tsx:578
+#: src/pages/part/PartDetail.tsx:414
+#: src/tables/bom/BomTable.tsx:582
 msgid "Assembled Part"
 msgstr "Birleştirilmiş Parça"
 
-#: src/pages/part/PartDetail.tsx:407
+#: src/pages/part/PartDetail.tsx:419
 msgid "Component Part"
 msgstr "Bileşen Parça"
 
-#: src/pages/part/PartDetail.tsx:412
-#: src/tables/bom/BomTable.tsx:568
+#: src/pages/part/PartDetail.tsx:424
+#: src/tables/bom/BomTable.tsx:572
 msgid "Testable Part"
 msgstr "Test Edilebilir Parça"
 
-#: src/pages/part/PartDetail.tsx:418
-#: src/tables/bom/BomTable.tsx:573
+#: src/pages/part/PartDetail.tsx:430
+#: src/tables/bom/BomTable.tsx:577
 msgid "Trackable Part"
 msgstr "İzlenebilir Parça"
 
-#: src/pages/part/PartDetail.tsx:423
+#: src/pages/part/PartDetail.tsx:435
 msgid "Purchaseable Part"
 msgstr "Satın Alınabilir Parça"
 
-#: src/pages/part/PartDetail.tsx:429
+#: src/pages/part/PartDetail.tsx:441
 msgid "Saleable Part"
 msgstr "Satılabilir Parça"
 
-#: src/pages/part/PartDetail.tsx:434
+#: src/pages/part/PartDetail.tsx:446
 msgid "Virtual Part"
 msgstr "Sanal Parça"
 
-#: src/pages/part/PartDetail.tsx:449
+#: src/pages/part/PartDetail.tsx:461
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:419
 #: src/pages/sales/ReturnOrderDetail.tsx:217
-#: src/pages/sales/SalesOrderDetail.tsx:308
-#: src/tables/ColumnRenderers.tsx:457
+#: src/pages/sales/SalesOrderDetail.tsx:327
+#: src/tables/ColumnRenderers.tsx:458
 msgid "Creation Date"
 msgstr "Oluşturma Tarihi"
 
-#: src/pages/part/PartDetail.tsx:454
-#: src/tables/ColumnRenderers.tsx:405
+#: src/pages/part/PartDetail.tsx:466
+#: src/tables/ColumnRenderers.tsx:406
 #: src/tables/Filter.tsx:330
 msgid "Created By"
 msgstr "Oluşturan"
 
-#: src/pages/part/PartDetail.tsx:469
+#: src/pages/part/PartDetail.tsx:481
 msgid "Default Supplier"
 msgstr "Varsayılan Sağlayıcı"
 
-#: src/pages/part/PartDetail.tsx:475
+#: src/pages/part/PartDetail.tsx:487
 msgid "Default Expiry"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:480
+#: src/pages/part/PartDetail.tsx:492
 msgid "days"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:490
+#: src/pages/part/PartDetail.tsx:502
 #: src/pages/part/pricing/BomPricingPanel.tsx:113
 #: src/pages/part/pricing/VariantPricingPanel.tsx:97
-#: src/tables/part/PartTable.tsx:239
+#: src/tables/part/PartTable.tsx:245
 msgid "Price Range"
 msgstr "Fiyat Aralığı"
-
-#: src/pages/part/PartDetail.tsx:500
-msgid "Latest Serial Number"
-msgstr ""
 
 #: src/pages/part/PartDetail.tsx:510
 #~ msgid "Stocktake By"
 #~ msgstr "Stocktake By"
 
-#: src/pages/part/PartDetail.tsx:583
+#: src/pages/part/PartDetail.tsx:512
+msgid "Latest Serial Number"
+msgstr ""
+
+#: src/pages/part/PartDetail.tsx:595
 msgid "Variants"
 msgstr "Türevler"
 
-#: src/pages/part/PartDetail.tsx:590
+#: src/pages/part/PartDetail.tsx:602
 #: src/pages/stock/StockDetail.tsx:534
 msgid "Allocations"
 msgstr "Ayırmalar"
 
-#: src/pages/part/PartDetail.tsx:597
+#: src/pages/part/PartDetail.tsx:609
 msgid "Bill of Materials"
 msgstr "Malzeme Listesi"
 
@@ -7586,91 +7648,91 @@ msgstr "Malzeme Listesi"
 #~ msgid "Scheduling"
 #~ msgstr "Scheduling"
 
-#: src/pages/part/PartDetail.tsx:615
+#: src/pages/part/PartDetail.tsx:627
 msgid "Used In"
 msgstr "Şunda Kullanıldı"
 
-#: src/pages/part/PartDetail.tsx:622
+#: src/pages/part/PartDetail.tsx:634
 msgid "Part Pricing"
 msgstr "Parça Fiyatlandırma"
 
-#: src/pages/part/PartDetail.tsx:642
+#: src/pages/part/PartDetail.tsx:666
 msgid "Order Summary"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:693
+#: src/pages/part/PartDetail.tsx:717
 msgid "Test Templates"
 msgstr "Test Şablonları"
 
-#: src/pages/part/PartDetail.tsx:704
+#: src/pages/part/PartDetail.tsx:728
 msgid "Related Parts"
 msgstr "İlgili Parçalar"
 
-#: src/pages/part/PartDetail.tsx:718
+#: src/pages/part/PartDetail.tsx:742
 msgid "HTML Viewer"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:725
+#: src/pages/part/PartDetail.tsx:749
 msgid "Component Checklist"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:867
+#: src/pages/part/PartDetail.tsx:891
 #: src/pages/purchasing/BuildImpactReport.tsx:123
 #: src/tables/part/PartTestTemplateTable.tsx:112
 #: src/tables/stock/StockItemTestResultTable.tsx:385
 msgid "Required"
 msgstr "Gerekli"
 
-#: src/pages/part/PartDetail.tsx:898
-#: src/tables/part/PartTable.tsx:457
+#: src/pages/part/PartDetail.tsx:922
+#: src/tables/part/PartTable.tsx:463
 msgid "Edit Part"
 msgstr "Parçayı Düzenle"
-
-#: src/pages/part/PartDetail.tsx:938
-#: src/tables/part/PartTable.tsx:445
-#: src/tables/part/PartTable.tsx:522
-#: src/tables/project/ProjectPartsTable.tsx:26
-#: src/tables/project/ProjectPartsTable.tsx:115
-msgid "Add Part"
-msgstr "Parça Ekle"
-
-#: src/pages/part/PartDetail.tsx:953
-msgid "Delete Part"
-msgstr "Parçayı Sil"
 
 #: src/pages/part/PartDetail.tsx:956
 #~ msgid "Count part stock"
 #~ msgstr "Count part stock"
 
 #: src/pages/part/PartDetail.tsx:962
-msgid "Deleting this part cannot be reversed"
-msgstr "Bu parçanın silinmesi geri alınamaz"
+#: src/tables/part/PartTable.tsx:451
+#: src/tables/part/PartTable.tsx:528
+#: src/tables/project/ProjectPartsTable.tsx:26
+#: src/tables/project/ProjectPartsTable.tsx:115
+msgid "Add Part"
+msgstr "Parça Ekle"
 
 #: src/pages/part/PartDetail.tsx:967
 #~ msgid "Transfer part stock"
 #~ msgstr "Transfer part stock"
 
-#: src/pages/part/PartDetail.tsx:1023
+#: src/pages/part/PartDetail.tsx:977
+msgid "Delete Part"
+msgstr "Parçayı Sil"
+
+#: src/pages/part/PartDetail.tsx:986
+msgid "Deleting this part cannot be reversed"
+msgstr "Bu parçanın silinmesi geri alınamaz"
+
+#: src/pages/part/PartDetail.tsx:1047
 #: src/pages/stock/StockDetail.tsx:883
 msgid "Order"
 msgstr "Emir"
 
-#: src/pages/part/PartDetail.tsx:1024
+#: src/pages/part/PartDetail.tsx:1048
 #: src/pages/stock/StockDetail.tsx:884
-#: src/tables/build/BuildLineTable.tsx:611
+#: src/tables/build/BuildLineTable.tsx:628
 msgid "Order Stock"
 msgstr "Stok Sipariş Et"
 
-#: src/pages/part/PartDetail.tsx:1036
+#: src/pages/part/PartDetail.tsx:1060
 msgid "Search by serial number"
 msgstr ""
 
-#: src/pages/part/PartDetail.tsx:1044
-#: src/tables/part/PartTable.tsx:494
+#: src/pages/part/PartDetail.tsx:1068
+#: src/tables/part/PartTable.tsx:500
 msgid "Part Actions"
 msgstr "Parça Eylemleri"
 
-#: src/pages/part/PartDetail.tsx:1123
+#: src/pages/part/PartDetail.tsx:1147
 msgid "Select Part Revision"
 msgstr "Parça Revizyonu Seç"
 
@@ -7871,12 +7933,12 @@ msgstr "Maksimum Değer"
 
 #: src/pages/part/pricing/BomPricingPanel.tsx:87
 #: src/pages/part/pricing/BomPricingPanel.tsx:177
-#: src/tables/ColumnRenderers.tsx:507
-#: src/tables/bom/BomTable.tsx:442
+#: src/tables/ColumnRenderers.tsx:508
+#: src/tables/bom/BomTable.tsx:446
 #: src/tables/build/BuildAllocatedStockTable.tsx:159
 #: src/tables/general/ExtraLineItemTable.tsx:64
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:314
-#: src/tables/purchasing/PurchaseOrderTable.tsx:161
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:323
+#: src/tables/purchasing/PurchaseOrderTable.tsx:171
 #: src/tables/sales/ReturnOrderTable.tsx:143
 #: src/tables/sales/SalesOrderLineItemTable.tsx:118
 #: src/tables/sales/SalesOrderTable.tsx:2510
@@ -7886,8 +7948,8 @@ msgstr "Toplam Fiyat"
 #: src/pages/part/pricing/BomPricingPanel.tsx:112
 #: src/pages/part/pricing/BomPricingPanel.tsx:141
 #: src/tables/bom/UsedInTable.tsx:57
-#: src/tables/build/BuildLineTable.tsx:311
-#: src/tables/part/PartTable.tsx:281
+#: src/tables/build/BuildLineTable.tsx:323
+#: src/tables/part/PartTable.tsx:287
 msgid "Component"
 msgstr "Bileşen"
 
@@ -7917,10 +7979,10 @@ msgstr "Maximum Fiyat"
 #: src/pages/part/pricing/PurchaseHistoryPanel.tsx:126
 #: src/pages/part/pricing/SupplierPricingPanel.tsx:66
 #: src/pages/stock/StockDetail.tsx:393
-#: src/tables/bom/BomTable.tsx:419
+#: src/tables/bom/BomTable.tsx:423
 #: src/tables/build/BuildAllocatedStockTable.tsx:148
 #: src/tables/general/ExtraLineItemTable.tsx:56
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:278
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:279
 #: src/tables/purchasing/SupplierPriceBreakTable.tsx:80
 #: src/tables/stock/StockItemTable.tsx:349
 msgid "Unit Price"
@@ -8030,7 +8092,7 @@ msgid "No data available"
 msgstr "Kullanılabilir veri yok"
 
 #: src/pages/part/pricing/PricingPanel.tsx:65
-#: src/tables/part/PartTable.tsx:112
+#: src/tables/part/PartTable.tsx:118
 msgid "No Data"
 msgstr "Veri Yok"
 
@@ -8107,7 +8169,7 @@ msgid "Build Impact Report"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:70
-#: src/tables/purchasing/BuildImpactTable.tsx:1763
+#: src/tables/purchasing/BuildImpactTable.tsx:3870
 msgid "Loading Build Impact Report..."
 msgstr ""
 
@@ -8128,13 +8190,13 @@ msgid "Purchased"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:126
-#: src/tables/purchasing/BuildImpactTable.tsx:1410
+#: src/tables/purchasing/BuildImpactTable.tsx:3591
 msgid "Virtual Stock"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:127
 #: src/pages/purchasing/BuildImpactReport.tsx:202
-#: src/tables/purchasing/BuildImpactTable.tsx:1412
+#: src/tables/purchasing/BuildImpactTable.tsx:3593
 msgid "Shortfall"
 msgstr ""
 
@@ -8151,12 +8213,12 @@ msgid "Show All Insufficient Parts"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:171
-#: src/tables/purchasing/BuildImpactTable.tsx:1868
+#: src/tables/purchasing/BuildImpactTable.tsx:3965
 msgid "Assign Shortfalls to Purchase Order"
 msgstr ""
 
 #: src/pages/purchasing/BuildImpactReport.tsx:173
-#: src/tables/purchasing/BuildImpactTable.tsx:1872
+#: src/tables/purchasing/BuildImpactTable.tsx:3987
 msgid "Select Pending Purchase Order"
 msgstr ""
 
@@ -8218,8 +8280,8 @@ msgstr "Satın Alma Siparişini Düzenle"
 #~ msgstr "Created On"
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:212
-#: src/tables/purchasing/PurchaseOrderTable.tsx:189
 #: src/tables/purchasing/PurchaseOrderTable.tsx:202
+#: src/tables/purchasing/PurchaseOrderTable.tsx:215
 msgid "Add Purchase Order"
 msgstr "Satın Alma Siparişi Ekle"
 
@@ -8234,7 +8296,7 @@ msgid "Completed Line Items"
 msgstr "Tamamlanan Satır Ögeleri"
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:283
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:339
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:348
 msgid "Destination"
 msgstr "Hedef"
 
@@ -8258,39 +8320,39 @@ msgid "Tracking Number"
 msgstr ""
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:365
-#: src/pages/sales/SalesOrderDetail.tsx:238
+#: src/pages/sales/SalesOrderDetail.tsx:257
 msgid "Shipping Address"
 msgstr ""
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:371
-#: src/pages/sales/SalesOrderDetail.tsx:244
+#: src/pages/sales/SalesOrderDetail.tsx:263
 msgid "Not specified"
 msgstr ""
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:385
 #: src/pages/sales/ReturnOrderDetail.tsx:183
-#: src/pages/sales/SalesOrderDetail.tsx:258
-#: src/pages/sales/SalesOrderDetail.tsx:274
+#: src/pages/sales/SalesOrderDetail.tsx:277
+#: src/pages/sales/SalesOrderDetail.tsx:293
 msgid "Contact Email"
 msgstr ""
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:393
 #: src/pages/sales/ReturnOrderDetail.tsx:191
-#: src/pages/sales/SalesOrderDetail.tsx:266
-#: src/pages/sales/SalesOrderDetail.tsx:282
+#: src/pages/sales/SalesOrderDetail.tsx:285
+#: src/pages/sales/SalesOrderDetail.tsx:301
 msgid "Contact Phone"
 msgstr ""
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:426
 #: src/pages/sales/ReturnOrderDetail.tsx:225
-#: src/pages/sales/SalesOrderDetail.tsx:315
+#: src/pages/sales/SalesOrderDetail.tsx:334
 msgid "Issue Date"
 msgstr ""
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:451
 #: src/pages/sales/ReturnOrderDetail.tsx:249
-#: src/pages/sales/SalesOrderDetail.tsx:338
-#: src/tables/ColumnRenderers.tsx:465
+#: src/pages/sales/SalesOrderDetail.tsx:357
+#: src/tables/ColumnRenderers.tsx:466
 #: src/tables/build/BuildOrderTable.tsx:164
 #: src/tables/part/PartPurchaseOrdersTable.tsx:106
 msgid "Completion Date"
@@ -8298,7 +8360,7 @@ msgstr ""
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:483
 #: src/pages/sales/ReturnOrderDetail.tsx:279
-#: src/pages/sales/SalesOrderDetail.tsx:406
+#: src/pages/sales/SalesOrderDetail.tsx:425
 msgid "Order Details"
 msgstr "Sipariş Ayrıntıları"
 
@@ -8307,14 +8369,14 @@ msgstr "Sipariş Ayrıntıları"
 #: src/pages/sales/ReturnOrderDetail.tsx:133
 #: src/pages/sales/ReturnOrderDetail.tsx:285
 #: src/pages/sales/ReturnOrderDetail.tsx:294
-#: src/pages/sales/SalesOrderDetail.tsx:428
-#: src/pages/sales/SalesOrderDetail.tsx:437
+#: src/pages/sales/SalesOrderDetail.tsx:448
+#: src/pages/sales/SalesOrderDetail.tsx:457
 msgid "Line Items"
 msgstr "Satır Ögeleri"
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:512
 #: src/pages/sales/ReturnOrderDetail.tsx:308
-#: src/pages/sales/SalesOrderDetail.tsx:454
+#: src/pages/sales/SalesOrderDetail.tsx:474
 msgid "Extra Line Items"
 msgstr "Fazladan Satır Ögeleri"
 
@@ -8336,7 +8398,7 @@ msgstr "Satın Alma Siparişini Tamamla"
 
 #: src/pages/purchasing/PurchaseOrderDetail.tsx:634
 #: src/pages/sales/ReturnOrderDetail.tsx:463
-#: src/pages/sales/SalesOrderDetail.tsx:618
+#: src/pages/sales/SalesOrderDetail.tsx:638
 msgid "Order Actions"
 msgstr "Sipariş Eylemleri"
 
@@ -8386,57 +8448,65 @@ msgstr ""
 msgid "Completed Shipments"
 msgstr "Tamamlanan Gönderiler"
 
+#: src/pages/sales/SalesOrderDetail.tsx:227
+msgid "Paid Amount"
+msgstr ""
+
+#: src/pages/sales/SalesOrderDetail.tsx:236
+msgid "Remaining Amount"
+msgstr ""
+
 #: src/pages/sales/SalesOrderDetail.tsx:256
 #~ msgid "Pending Shipments"
 #~ msgstr "Pending Shipments"
 
-#: src/pages/sales/SalesOrderDetail.tsx:373
+#: src/pages/sales/SalesOrderDetail.tsx:392
 msgid "Edit Sales Order"
 msgstr "Satış Siparişlerini Düzenle"
 
-#: src/pages/sales/SalesOrderDetail.tsx:395
+#: src/pages/sales/SalesOrderDetail.tsx:414
 #: src/tables/sales/SalesOrderTable.tsx:2376
 msgid "Add Sales Order"
 msgstr "Satış Siparişi Ekle"
 
-#: src/pages/sales/SalesOrderDetail.tsx:412
+#: src/pages/sales/SalesOrderDetail.tsx:431
 msgid "Payments"
 msgstr ""
 
-#: src/pages/sales/SalesOrderDetail.tsx:471
+#: src/pages/sales/SalesOrderDetail.tsx:491
 #: src/tables/sales/SalesOrderTable.tsx:2491
 msgid "Shipments"
 msgstr "Gönderiler"
 
-#: src/pages/sales/SalesOrderDetail.tsx:513
+#: src/pages/sales/SalesOrderDetail.tsx:533
 msgid "Issue Sales Order"
 msgstr "Satış Siparişi Ver"
 
-#: src/pages/sales/SalesOrderDetail.tsx:521
+#: src/pages/sales/SalesOrderDetail.tsx:541
 msgid "Cancel Sales Order"
 msgstr "Satış Siparişini İptal Et"
 
-#: src/pages/sales/SalesOrderDetail.tsx:529
+#: src/pages/sales/SalesOrderDetail.tsx:549
 msgid "Hold Sales Order"
 msgstr "Satış Siparişini Beklet"
 
-#: src/pages/sales/SalesOrderDetail.tsx:537
+#: src/pages/sales/SalesOrderDetail.tsx:557
 msgid "Ship Sales Order"
 msgstr ""
 
-#: src/pages/sales/SalesOrderDetail.tsx:539
+#: src/pages/sales/SalesOrderDetail.tsx:559
 msgid "Ship this order?"
 msgstr ""
 
-#: src/pages/sales/SalesOrderDetail.tsx:540
+#: src/pages/sales/SalesOrderDetail.tsx:560
 msgid "Order shipped"
 msgstr ""
 
-#: src/pages/sales/SalesOrderDetail.tsx:548
+#: src/pages/sales/SalesOrderDetail.tsx:568
 msgid "Complete Sales Order"
 msgstr "Satış Siparişini Tamamla"
 
-#: src/pages/sales/SalesOrderDetail.tsx:593
+#: src/pages/sales/SalesOrderDetail.tsx:613
 msgid "Ship Order"
 msgstr "Siparişi Gönder"
 
@@ -8454,7 +8524,7 @@ msgid "Invoice Number"
 msgstr ""
 
 #: src/pages/sales/SalesOrderShipmentDetail.tsx:151
-#: src/tables/ColumnRenderers.tsx:473
+#: src/tables/ColumnRenderers.tsx:474
 #: src/tables/sales/SalesOrderAllocationTable.tsx:184
 #: src/tables/sales/SalesOrderShipmentTable.tsx:155
 msgid "Shipment Date"
@@ -8505,91 +8575,87 @@ msgstr ""
 msgid "Shipment Actions"
 msgstr ""
 
-#: src/pages/stock/LocationDetail.tsx:112
+#: src/pages/stock/LocationDetail.tsx:565
 msgid "Parent Location"
 msgstr "Üst Konum"
 
-#: src/pages/stock/LocationDetail.tsx:130
-msgid "Sublocations"
-msgstr "Alt Konumlar"
-
-#: src/pages/stock/LocationDetail.tsx:148
-#: src/tables/stock/StockLocationTable.tsx:57
+#: src/pages/stock/LocationDetail.tsx:601
+#: src/tables/stock/StockLocationTable.tsx:101
 msgid "Location Type"
 msgstr "Konum Türü"
 
-#: src/pages/stock/LocationDetail.tsx:159
+#: src/pages/stock/LocationDetail.tsx:612
 msgid "Top level stock location"
 msgstr "En üst düzey stok konumu"
 
-#: src/pages/stock/LocationDetail.tsx:170
-#: src/tables/part/PartTable.tsx:119
+#: src/pages/stock/LocationDetail.tsx:623
+#: src/tables/part/PartTable.tsx:125
 msgid "Location Details"
 msgstr "Konum Ayrıntıları"
 
-#: src/pages/stock/LocationDetail.tsx:196
+#: src/pages/stock/LocationDetail.tsx:649
 msgid "Default Parts"
 msgstr "Varsayılan Parçalar"
 
-#: src/pages/stock/LocationDetail.tsx:215
-#: src/pages/stock/LocationDetail.tsx:374
-#: src/tables/stock/StockLocationTable.tsx:121
+#: src/pages/stock/LocationDetail.tsx:668
+#: src/pages/stock/LocationDetail.tsx:827
+#: src/tables/stock/StockLocationTable.tsx:165
 msgid "Edit Stock Location"
 msgstr "Stok Konumunu Düzenle"
 
-#: src/pages/stock/LocationDetail.tsx:224
+#: src/pages/stock/LocationDetail.tsx:677
 msgid "Move items to parent location"
 msgstr ""
 
-#: src/pages/stock/LocationDetail.tsx:236
-#: src/pages/stock/LocationDetail.tsx:379
+#: src/pages/stock/LocationDetail.tsx:689
+#: src/pages/stock/LocationDetail.tsx:832
 msgid "Delete Stock Location"
 msgstr "Stok Konumunu Sil"
 
-#: src/pages/stock/LocationDetail.tsx:239
+#: src/pages/stock/LocationDetail.tsx:692
 msgid "Items Action"
 msgstr "Ögeler Eylemi"
 
-#: src/pages/stock/LocationDetail.tsx:240
+#: src/pages/stock/LocationDetail.tsx:693
 msgid "Action for stock items in this location"
 msgstr "Bu konumdaki stok ögeleri için eylem"
 
-#: src/pages/stock/LocationDetail.tsx:245
+#: src/pages/stock/LocationDetail.tsx:698
 msgid "Child Locations Action"
 msgstr "Alt Konumlar Eylemi"
 
-#: src/pages/stock/LocationDetail.tsx:246
+#: src/pages/stock/LocationDetail.tsx:699
 msgid "Action for child locations in this location"
 msgstr "Bu konumdaki alt konumlar için eylem"
 
-#: src/pages/stock/LocationDetail.tsx:280
+#: src/pages/stock/LocationDetail.tsx:733
 msgid "Scan Stock Item"
 msgstr ""
 
-#: src/pages/stock/LocationDetail.tsx:298
+#: src/pages/stock/LocationDetail.tsx:751
 #: src/pages/stock/StockDetail.tsx:811
 msgid "Scanned stock item into location"
 msgstr ""
 
-#: src/pages/stock/LocationDetail.tsx:304
+#: src/pages/stock/LocationDetail.tsx:757
 #: src/pages/stock/StockDetail.tsx:817
 msgid "Error scanning stock item"
 msgstr ""
 
-#: src/pages/stock/LocationDetail.tsx:311
+#: src/pages/stock/LocationDetail.tsx:764
 msgid "Scan Stock Location"
 msgstr ""
 
-#: src/pages/stock/LocationDetail.tsx:323
+#: src/pages/stock/LocationDetail.tsx:776
 msgid "Scanned stock location into location"
 msgstr ""
 
-#: src/pages/stock/LocationDetail.tsx:329
+#: src/pages/stock/LocationDetail.tsx:782
 msgid "Error scanning stock location"
 msgstr ""
 
-#: src/pages/stock/LocationDetail.tsx:370
-#: src/tables/stock/StockLocationTable.tsx:142
+#: src/pages/stock/LocationDetail.tsx:823
+#: src/tables/stock/StockLocationTable.tsx:199
 msgid "Location Actions"
 msgstr "Konum Eylemleri"
 
@@ -8824,22 +8890,22 @@ msgstr ""
 #~ msgid "Part is locked"
 #~ msgstr "Part is locked"
 
-#: src/tables/ColumnRenderers.tsx:46
+#: src/tables/ColumnRenderers.tsx:47
 msgid "Part is not active"
 msgstr "Parça etkin değil"
 
-#: src/tables/ColumnRenderers.tsx:51
-#: src/tables/bom/BomTable.tsx:956
+#: src/tables/ColumnRenderers.tsx:52
+#: src/tables/bom/BomTable.tsx:960
 #: src/tables/part/PartParameterTable.tsx:194
 #: src/tables/part/PartTestTemplateTable.tsx:258
 msgid "Part is Locked"
 msgstr "Parça Kilitli"
 
-#: src/tables/ColumnRenderers.tsx:56
+#: src/tables/ColumnRenderers.tsx:57
 msgid "You are subscribed to notifications for this part"
 msgstr ""
 
-#: src/tables/ColumnRenderers.tsx:70
+#: src/tables/ColumnRenderers.tsx:71
 msgid "Shipping Label"
 msgstr ""
 
@@ -8855,7 +8921,7 @@ msgstr ""
 #~ msgid "No location set"
 #~ msgstr "No location set"
 
-#: src/tables/ColumnRenderers.tsx:118
+#: src/tables/ColumnRenderers.tsx:119
 msgid "Download shipping label"
 msgstr ""
 
@@ -9259,188 +9325,190 @@ msgstr "Parça Bilgisi"
 #~ msgid "Validate BOM line"
 #~ msgstr "Validate BOM line"
 
-#: src/tables/bom/BomTable.tsx:387
+#: src/tables/bom/BomTable.tsx:391
+#: src/tables/purchasing/BuildImpactTable.tsx:4001
 msgid "Substitutes"
 msgstr ""
 
-#: src/tables/bom/BomTable.tsx:472
-#: src/tables/build/BuildLineTable.tsx:272
-#: src/tables/part/PartTable.tsx:205
-#: src/tables/part/PartTable.tsx:718
+#: src/tables/bom/BomTable.tsx:476
+#: src/tables/build/BuildLineTable.tsx:284
+#: src/tables/part/PartTable.tsx:211
+#: src/tables/part/PartTable.tsx:724
 msgid "External stock"
 msgstr "Harici stok"
 
-#: src/tables/bom/BomTable.tsx:480
-#: src/tables/build/BuildLineTable.tsx:235
+#: src/tables/bom/BomTable.tsx:484
+#: src/tables/build/BuildLineTable.tsx:247
 msgid "Includes substitute stock"
 msgstr "Yedek stok içerir"
 
-#: src/tables/bom/BomTable.tsx:489
-#: src/tables/build/BuildLineTable.tsx:245
+#: src/tables/bom/BomTable.tsx:493
+#: src/tables/build/BuildLineTable.tsx:257
 #: src/tables/sales/SalesOrderLineItemTable.tsx:156
 msgid "Includes variant stock"
 msgstr "Türev stok içerir"
 
-#: src/tables/bom/BomTable.tsx:505
-#: src/tables/part/PartTable.tsx:174
-#: src/tables/part/PartTable.tsx:687
+#: src/tables/bom/BomTable.tsx:509
+#: src/tables/part/PartTable.tsx:180
+#: src/tables/part/PartTable.tsx:693
 msgid "Building"
 msgstr "Yapılıyor"
 
-#: src/tables/bom/BomTable.tsx:514
-#: src/tables/part/PartTable.tsx:231
+#: src/tables/bom/BomTable.tsx:518
+#: src/tables/part/PartTable.tsx:237
 #: src/tables/sales/SalesOrderLineItemTable.tsx:179
 msgid "Stock Information"
 msgstr "Stok Bilgisi"
 
-#: src/tables/bom/BomTable.tsx:548
-#: src/tables/build/BuildLineTable.tsx:422
+#: src/tables/bom/BomTable.tsx:552
+#: src/tables/build/BuildLineTable.tsx:439
 msgid "Consumable item"
 msgstr "Tüketilebilir öge"
 
-#: src/tables/bom/BomTable.tsx:551
+#: src/tables/bom/BomTable.tsx:555
 msgid "No available stock"
 msgstr "Yetersiz stok"
 
-#: src/tables/bom/BomTable.tsx:569
-#: src/tables/build/BuildLineTable.tsx:215
+#: src/tables/bom/BomTable.tsx:573
+#: src/tables/build/BuildLineTable.tsx:227
 msgid "Show testable items"
 msgstr "Test edilebilir ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:574
+#: src/tables/bom/BomTable.tsx:578
 msgid "Show trackable items"
 msgstr "İzlenebilir ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:579
-#: src/tables/build/BuildLineTable.tsx:210
+#: src/tables/bom/BomTable.tsx:583
+#: src/tables/build/BuildLineTable.tsx:222
 msgid "Show assembled items"
 msgstr "Birleştirilmiş ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:584
-#: src/tables/build/BuildLineTable.tsx:195
+#: src/tables/bom/BomTable.tsx:588
+#: src/tables/build/BuildLineTable.tsx:207
 msgid "Show items with available stock"
 msgstr "Kullanılabilir stoku olan ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:589
+#: src/tables/bom/BomTable.tsx:593
 msgid "Show items on order"
 msgstr "Siparişteki ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:593
+#: src/tables/bom/BomTable.tsx:597
 msgid "Validated"
 msgstr "Doğrulandı"
 
-#: src/tables/bom/BomTable.tsx:594
+#: src/tables/bom/BomTable.tsx:598
 msgid "Show validated items"
 msgstr "Doğrulanan ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:598
+#: src/tables/bom/BomTable.tsx:602
 #: src/tables/bom/UsedInTable.tsx:83
 msgid "Inherited"
 msgstr "Miras Alındı"
 
-#: src/tables/bom/BomTable.tsx:599
+#: src/tables/bom/BomTable.tsx:603
 #: src/tables/bom/UsedInTable.tsx:84
 msgid "Show inherited items"
 msgstr "Miras alınan ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:603
+#: src/tables/bom/BomTable.tsx:607
 msgid "Allow Variants"
 msgstr "Türevlere İzin Ver"
 
-#: src/tables/bom/BomTable.tsx:604
+#: src/tables/bom/BomTable.tsx:608
 msgid "Show items which allow variant substitution"
 msgstr "Türev değişimine izin veren ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:608
+#: src/tables/bom/BomTable.tsx:612
 #: src/tables/bom/UsedInTable.tsx:88
-#: src/tables/build/BuildLineTable.tsx:204
+#: src/tables/build/BuildLineTable.tsx:216
 msgid "Optional"
 msgstr "İsteğe bağlı"
 
-#: src/tables/bom/BomTable.tsx:609
+#: src/tables/bom/BomTable.tsx:613
 #: src/tables/bom/UsedInTable.tsx:89
 msgid "Show optional items"
 msgstr "İsteğe bağlı ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:613
-#: src/tables/build/BuildLineTable.tsx:199
+#: src/tables/bom/BomTable.tsx:617
+#: src/tables/build/BuildLineTable.tsx:211
 msgid "Consumable"
 msgstr "Tüketilebilir"
 
-#: src/tables/bom/BomTable.tsx:614
+#: src/tables/bom/BomTable.tsx:618
 msgid "Show consumable items"
 msgstr "Tüketilebilir ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:618
-#: src/tables/part/PartTable.tsx:367
+#: src/tables/bom/BomTable.tsx:622
+#: src/tables/part/PartTable.tsx:373
 msgid "Has Pricing"
 msgstr "Fiyatlandırılmış"
 
-#: src/tables/bom/BomTable.tsx:619
+#: src/tables/bom/BomTable.tsx:623
 msgid "Show items with pricing"
 msgstr "Fiyatlandırılmış ögeleri göster"
 
-#: src/tables/bom/BomTable.tsx:641
-#: src/tables/bom/BomTable.tsx:790
+#: src/tables/bom/BomTable.tsx:645
+#: src/tables/bom/BomTable.tsx:794
 msgid "Import BOM Data"
 msgstr "ML Verisi İçe aktar"
 
-#: src/tables/bom/BomTable.tsx:651
-#: src/tables/bom/BomTable.tsx:804
+#: src/tables/bom/BomTable.tsx:655
+#: src/tables/bom/BomTable.tsx:808
 msgid "Add BOM Item"
 msgstr "ML Ögesi Ekle"
 
-#: src/tables/bom/BomTable.tsx:656
+#: src/tables/bom/BomTable.tsx:660
 msgid "BOM item created"
 msgstr "ML ögesi oluşturuldu"
 
-#: src/tables/bom/BomTable.tsx:663
+#: src/tables/bom/BomTable.tsx:667
 msgid "Edit BOM Item"
 msgstr "ML Ögesini Düzenle"
 
-#: src/tables/bom/BomTable.tsx:665
+#: src/tables/bom/BomTable.tsx:669
 msgid "BOM item updated"
 msgstr "ML ögesi güncellendi"
 
-#: src/tables/bom/BomTable.tsx:672
+#: src/tables/bom/BomTable.tsx:676
 msgid "Delete BOM Item"
 msgstr "ML Ögesini Sil"
 
-#: src/tables/bom/BomTable.tsx:673
+#: src/tables/bom/BomTable.tsx:677
 msgid "BOM item deleted"
 msgstr "ML ögesi silindi"
 
-#: src/tables/bom/BomTable.tsx:694
-#: src/tables/bom/BomTable.tsx:697
-#: src/tables/bom/BomTable.tsx:797
+#: src/tables/bom/BomTable.tsx:698
+#: src/tables/bom/BomTable.tsx:701
+#: src/tables/bom/BomTable.tsx:801
 msgid "Validate BOM"
 msgstr "ML Doğrula"
 
-#: src/tables/bom/BomTable.tsx:698
+#: src/tables/bom/BomTable.tsx:702
 msgid "Do you want to validate the bill of materials for this assembly?"
 msgstr "Bu birleştirme için malzeme listesini doğrulamak istiyor musunuz?"
 
-#: src/tables/bom/BomTable.tsx:701
+#: src/tables/bom/BomTable.tsx:705
 msgid "BOM validated"
 msgstr "ML doğrulandı"
 
-#: src/tables/bom/BomTable.tsx:713
+#: src/tables/bom/BomTable.tsx:717
 msgid "BOM item validated"
 msgstr "ML ögesi doğrulandı"
 
-#: src/tables/bom/BomTable.tsx:722
+#: src/tables/bom/BomTable.tsx:726
 msgid "Failed to validate BOM item"
 msgstr "ML ögesi doğrulama başarısız oldu"
 
-#: src/tables/bom/BomTable.tsx:734
+#: src/tables/bom/BomTable.tsx:738
 msgid "View BOM"
 msgstr "ML Görüntüle"
 
-#: src/tables/bom/BomTable.tsx:745
+#: src/tables/bom/BomTable.tsx:749
 msgid "Validate BOM Line"
 msgstr "ML Satırını Doğrula"
 
-#: src/tables/bom/BomTable.tsx:762
+#: src/tables/bom/BomTable.tsx:766
+#: src/tables/build/BuildLineTable.tsx:657
 msgid "Edit Substitutes"
 msgstr "Yedekleri Düzenle"
 
@@ -9456,39 +9524,39 @@ msgstr "Yedekleri Düzenle"
 #~ msgid "Exchange Rate (USD → INR)"
 #~ msgstr ""
 
-#: src/tables/bom/BomTable.tsx:809
+#: src/tables/bom/BomTable.tsx:813
 msgid "Disable Edit Mode"
 msgstr ""
 
-#: src/tables/bom/BomTable.tsx:809
+#: src/tables/bom/BomTable.tsx:813
 msgid "Enable Edit Mode"
 msgstr ""
 
-#: src/tables/bom/BomTable.tsx:835
+#: src/tables/bom/BomTable.tsx:839
 msgid "Total BOM Cost (USD):"
 msgstr ""
 
-#: src/tables/bom/BomTable.tsx:845
+#: src/tables/bom/BomTable.tsx:849
 msgid "Total Assembly Cost (INR):"
 msgstr ""
 
-#: src/tables/bom/BomTable.tsx:852
+#: src/tables/bom/BomTable.tsx:856
 msgid "Total BOM Cost (INR):"
 msgstr ""
 
-#: src/tables/bom/BomTable.tsx:859
+#: src/tables/bom/BomTable.tsx:863
 msgid "Final Total (INR):"
 msgstr ""
 
-#: src/tables/bom/BomTable.tsx:961
+#: src/tables/bom/BomTable.tsx:965
 msgid "Bill of materials cannot be edited, as the part is locked"
 msgstr "Parça kilitli olduğundan malzeme listesi düzenlenemez"
 
 #: src/tables/bom/UsedInTable.tsx:37
-#: src/tables/build/BuildLineTable.tsx:209
+#: src/tables/build/BuildLineTable.tsx:221
 #: src/tables/part/ParametricPartTable.tsx:360
 #: src/tables/part/PartBuildAllocationsTable.tsx:57
-#: src/tables/part/PartTable.tsx:269
+#: src/tables/part/PartTable.tsx:275
 #: src/tables/stock/StockItemTable.tsx:423
 msgid "Assembly"
 msgstr "Montaj"
@@ -9498,7 +9566,7 @@ msgid "Show active assemblies"
 msgstr "Etkin birleştirmeleri göster"
 
 #: src/tables/bom/UsedInTable.tsx:98
-#: src/tables/part/PartTable.tsx:293
+#: src/tables/part/PartTable.tsx:299
 #: src/tables/part/PartVariantTable.tsx:30
 msgid "Trackable"
 msgstr "Takip Edilebilir"
@@ -9562,12 +9630,12 @@ msgstr "Ayrılan Miktar"
 #~ msgstr "Delete Build Item"
 
 #: src/tables/build/BuildAllocatedStockTable.tsx:198
-#: src/tables/build/BuildLineTable.tsx:530
+#: src/tables/build/BuildLineTable.tsx:547
 msgid "Edit Stock Allocation"
 msgstr ""
 
 #: src/tables/build/BuildAllocatedStockTable.tsx:211
-#: src/tables/build/BuildLineTable.tsx:543
+#: src/tables/build/BuildLineTable.tsx:560
 msgid "Delete Stock Allocation"
 msgstr ""
 
@@ -9575,107 +9643,107 @@ msgstr ""
 #~ msgid "Show lines with available stock"
 #~ msgstr "Show lines with available stock"
 
-#: src/tables/build/BuildLineTable.tsx:111
+#: src/tables/build/BuildLineTable.tsx:113
 msgid "View Stock Item"
 msgstr ""
 
-#: src/tables/build/BuildLineTable.tsx:190
+#: src/tables/build/BuildLineTable.tsx:202
 msgid "Show allocated lines"
 msgstr "Ayrılan satırları göster"
 
-#: src/tables/build/BuildLineTable.tsx:200
+#: src/tables/build/BuildLineTable.tsx:212
 msgid "Show consumable lines"
 msgstr "Tüketilebilir satırları göster"
 
-#: src/tables/build/BuildLineTable.tsx:205
+#: src/tables/build/BuildLineTable.tsx:217
 msgid "Show optional lines"
 msgstr "İsteğe bağlı satırları göster"
 
-#: src/tables/build/BuildLineTable.tsx:214
-#: src/tables/part/PartTable.tsx:287
+#: src/tables/build/BuildLineTable.tsx:226
+#: src/tables/part/PartTable.tsx:293
 msgid "Testable"
 msgstr "Test Edilebilir"
 
-#: src/tables/build/BuildLineTable.tsx:219
+#: src/tables/build/BuildLineTable.tsx:231
 #: src/tables/stock/StockItemTable.tsx:484
 msgid "Tracked"
 msgstr "İzlenen"
 
-#: src/tables/build/BuildLineTable.tsx:220
+#: src/tables/build/BuildLineTable.tsx:232
 msgid "Show tracked lines"
 msgstr "İzlenen satırları göster"
 
-#: src/tables/build/BuildLineTable.tsx:254
+#: src/tables/build/BuildLineTable.tsx:266
 #: src/tables/sales/SalesOrderLineItemTable.tsx:162
 msgid "In production"
 msgstr "Üretimde"
 
-#: src/tables/build/BuildLineTable.tsx:282
+#: src/tables/build/BuildLineTable.tsx:294
 msgid "Insufficient stock"
 msgstr "Yetersiz stok"
 
-#: src/tables/build/BuildLineTable.tsx:298
+#: src/tables/build/BuildLineTable.tsx:310
 #: src/tables/sales/SalesOrderLineItemTable.tsx:150
 #: src/tables/stock/StockItemTable.tsx:189
 msgid "No stock available"
 msgstr "Mevcut stok yok"
 
-#: src/tables/build/BuildLineTable.tsx:364
+#: src/tables/build/BuildLineTable.tsx:381
 msgid "Gets Inherited"
 msgstr "Miras Alınır"
 
-#: src/tables/build/BuildLineTable.tsx:377
+#: src/tables/build/BuildLineTable.tsx:394
 msgid "Unit Quantity"
 msgstr "Birim Miktarı"
 
-#: src/tables/build/BuildLineTable.tsx:393
+#: src/tables/build/BuildLineTable.tsx:410
 msgid "Required Quantity"
 msgstr ""
 
-#: src/tables/build/BuildLineTable.tsx:448
+#: src/tables/build/BuildLineTable.tsx:465
 #: src/tables/sales/SalesOrderLineItemTable.tsx:288
 msgid "Create Build Order"
 msgstr "Yapım Siparişi Oluştur"
 
-#: src/tables/build/BuildLineTable.tsx:477
+#: src/tables/build/BuildLineTable.tsx:494
 msgid "Auto allocation in progress"
 msgstr ""
 
-#: src/tables/build/BuildLineTable.tsx:480
-#: src/tables/build/BuildLineTable.tsx:660
+#: src/tables/build/BuildLineTable.tsx:497
+#: src/tables/build/BuildLineTable.tsx:702
 msgid "Auto Allocate Stock"
 msgstr ""
 
-#: src/tables/build/BuildLineTable.tsx:481
+#: src/tables/build/BuildLineTable.tsx:498
 msgid "Automatically allocate stock to this build according to the selected options"
 msgstr ""
 
-#: src/tables/build/BuildLineTable.tsx:499
-#: src/tables/build/BuildLineTable.tsx:513
-#: src/tables/build/BuildLineTable.tsx:601
-#: src/tables/build/BuildLineTable.tsx:749
+#: src/tables/build/BuildLineTable.tsx:516
+#: src/tables/build/BuildLineTable.tsx:530
+#: src/tables/build/BuildLineTable.tsx:618
+#: src/tables/build/BuildLineTable.tsx:791
 #: src/tables/build/BuildOutputTable.tsx:336
 #: src/tables/build/BuildOutputTable.tsx:341
 msgid "Deallocate Stock"
 msgstr ""
 
-#: src/tables/build/BuildLineTable.tsx:515
+#: src/tables/build/BuildLineTable.tsx:532
 msgid "Deallocate all untracked stock for this build order"
 msgstr ""
 
-#: src/tables/build/BuildLineTable.tsx:517
+#: src/tables/build/BuildLineTable.tsx:534
 msgid "Deallocate stock from the selected line item"
 msgstr ""
 
-#: src/tables/build/BuildLineTable.tsx:521
+#: src/tables/build/BuildLineTable.tsx:538
 msgid "Stock has been deallocated"
 msgstr ""
 
-#: src/tables/build/BuildLineTable.tsx:621
+#: src/tables/build/BuildLineTable.tsx:638
 msgid "Build Stock"
 msgstr "Yapım Stoku"
 
-#: src/tables/build/BuildLineTable.tsx:634
+#: src/tables/build/BuildLineTable.tsx:651
 #: src/tables/sales/SalesOrderLineItemTable.tsx:375
 msgid "View Part"
 msgstr "Parçayı Görüntüle"
@@ -9913,7 +9981,7 @@ msgstr "Bu adresi silmek istediğinize emin misiniz?"
 
 #: src/tables/company/CompanyTable.tsx:101
 #: src/tables/company/CompanyTable.tsx:152
-#: src/tables/purchasing/PurchaseOrderTable.tsx:178
+#: src/tables/purchasing/PurchaseOrderTable.tsx:191
 #: src/tables/sales/SalesOrderTable.tsx:2335
 msgid "Add Company"
 msgstr "Şirket Ekle"
@@ -10044,8 +10112,8 @@ msgid "View Item"
 msgstr ""
 
 #: src/tables/general/ExtraLineItemTable.tsx:86
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:371
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:494
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:380
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:524
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:76
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:182
 #: src/tables/sales/SalesOrderLineItemTable.tsx:229
@@ -10054,14 +10122,14 @@ msgid "Add Line Item"
 msgstr "Satır Ögesi Ekle"
 
 #: src/tables/general/ExtraLineItemTable.tsx:99
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:392
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:401
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:89
 #: src/tables/sales/SalesOrderLineItemTable.tsx:248
 msgid "Edit Line Item"
 msgstr "Satır Ögesini Düzenle"
 
 #: src/tables/general/ExtraLineItemTable.tsx:108
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:401
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:410
 #: src/tables/sales/ReturnOrderLineItemTable.tsx:98
 #: src/tables/sales/SalesOrderLineItemTable.tsx:257
 msgid "Delete Line Item"
@@ -10463,7 +10531,7 @@ msgid "Required Stock"
 msgstr ""
 
 #: src/tables/part/PartBuildAllocationsTable.tsx:92
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:437
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:446
 msgid "View Build Order"
 msgstr ""
 
@@ -10472,7 +10540,7 @@ msgid "You are subscribed to notifications for this category"
 msgstr ""
 
 #: src/tables/part/PartCategoryTable.tsx:84
-#: src/tables/part/PartTable.tsx:275
+#: src/tables/part/PartTable.tsx:281
 msgid "Include Subcategories"
 msgstr "Alt Kategorileri Dahil Et"
 
@@ -10489,7 +10557,7 @@ msgid "Show categories to which the user is subscribed"
 msgstr "Kullanıcının abone olduğu sınıfları göster"
 
 #: src/tables/part/PartCategoryTable.tsx:104
-#: src/tables/part/PartTable.tsx:432
+#: src/tables/part/PartTable.tsx:438
 msgid "New Part Category"
 msgstr "Yeni Parça Sınıfı"
 
@@ -10498,7 +10566,7 @@ msgid "Set Parent Category"
 msgstr ""
 
 #: src/tables/part/PartCategoryTable.tsx:148
-#: src/tables/stock/StockLocationTable.tsx:147
+#: src/tables/stock/StockLocationTable.tsx:204
 msgid "Set Parent"
 msgstr ""
 
@@ -10569,7 +10637,7 @@ msgid "Show templates with choices"
 msgstr "Seçenekli şablonları göster"
 
 #: src/tables/part/PartParameterTemplateTable.tsx:41
-#: src/tables/part/PartTable.tsx:299
+#: src/tables/part/PartTable.tsx:305
 msgid "Has Units"
 msgstr "Birimi Var"
 
@@ -10595,7 +10663,7 @@ msgstr "Parametre Şablonunu Sil"
 #~ msgstr "Add parameter template"
 
 #: src/tables/part/PartPurchaseOrdersTable.tsx:79
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:208
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:209
 msgid "Total Quantity"
 msgstr "Toplam Miktar"
 
@@ -10611,176 +10679,175 @@ msgstr "Alınan ögeleri göster"
 msgid "View Sales Order"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:67
-#: src/tables/part/PartTable.tsx:69
+#: src/tables/part/PartTable.tsx:75
 msgid "No MPN"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:86
+#: src/tables/part/PartTable.tsx:92
 msgid "No Category"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:107
+#: src/tables/part/PartTable.tsx:113
 msgid "Label Generated At"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:114
+#: src/tables/part/PartTable.tsx:120
 msgid "No Label Generated"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:133
+#: src/tables/part/PartTable.tsx:139
 msgid "No Location Details"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:159
-#: src/tables/part/PartTable.tsx:673
+#: src/tables/part/PartTable.tsx:165
+#: src/tables/part/PartTable.tsx:679
 msgid "Minimum stock"
 msgstr "Minimum stok"
 
-#: src/tables/part/PartTable.tsx:258
+#: src/tables/part/PartTable.tsx:264
 msgid "Filter by part active status"
 msgstr "Parçanın aktiflik durumuna göre filtrele"
 
-#: src/tables/part/PartTable.tsx:264
+#: src/tables/part/PartTable.tsx:270
 msgid "Filter by part locked status"
 msgstr "Parça kilit durumuna göre süz"
 
-#: src/tables/part/PartTable.tsx:270
+#: src/tables/part/PartTable.tsx:276
 msgid "Filter by assembly attribute"
 msgstr "Montaj niteliğine göre filtrele"
 
-#: src/tables/part/PartTable.tsx:276
+#: src/tables/part/PartTable.tsx:282
 msgid "Include parts in subcategories"
 msgstr "Alt kategorilerdeki parçaları dahil et"
 
-#: src/tables/part/PartTable.tsx:282
+#: src/tables/part/PartTable.tsx:288
 msgid "Filter by component attribute"
 msgstr "Bileşen niteliğine göre filtrele"
 
-#: src/tables/part/PartTable.tsx:288
+#: src/tables/part/PartTable.tsx:294
 msgid "Filter by testable attribute"
 msgstr "Test edilebilir özelliğe göre süz"
 
-#: src/tables/part/PartTable.tsx:294
+#: src/tables/part/PartTable.tsx:300
 msgid "Filter by trackable attribute"
 msgstr "Takip edilebilirliğine göre filtrele"
 
-#: src/tables/part/PartTable.tsx:300
+#: src/tables/part/PartTable.tsx:306
 msgid "Filter by parts which have units"
 msgstr "Birimi olan parçaları filtrele"
 
-#: src/tables/part/PartTable.tsx:305
+#: src/tables/part/PartTable.tsx:311
 msgid "Has IPN"
 msgstr "DPN'si Olanlar"
 
-#: src/tables/part/PartTable.tsx:306
+#: src/tables/part/PartTable.tsx:312
 msgid "Filter by parts which have an internal part number"
 msgstr "Dahili parça numarası bulunan parçaları filtrele"
 
-#: src/tables/part/PartTable.tsx:311
+#: src/tables/part/PartTable.tsx:317
 msgid "Has Stock"
 msgstr "Stoğu Var"
 
-#: src/tables/part/PartTable.tsx:312
+#: src/tables/part/PartTable.tsx:318
 msgid "Filter by parts which have stock"
 msgstr "Stoğu olan parçaları filtrele"
 
-#: src/tables/part/PartTable.tsx:318
+#: src/tables/part/PartTable.tsx:324
 msgid "Filter by parts which have low stock"
 msgstr "Düşük stoğu olan parçaları filtrele"
 
-#: src/tables/part/PartTable.tsx:323
+#: src/tables/part/PartTable.tsx:329
 msgid "Purchaseable"
 msgstr "Satın Alınabilir"
 
-#: src/tables/part/PartTable.tsx:324
+#: src/tables/part/PartTable.tsx:330
 msgid "Filter by parts which are purchaseable"
 msgstr "Satın alınabilir parçaları filtrele"
 
-#: src/tables/part/PartTable.tsx:329
+#: src/tables/part/PartTable.tsx:335
 msgid "Salable"
 msgstr "Satılabilir"
 
-#: src/tables/part/PartTable.tsx:330
+#: src/tables/part/PartTable.tsx:336
 msgid "Filter by parts which are salable"
 msgstr "Satılabilir parçaları filtrele"
 
-#: src/tables/part/PartTable.tsx:335
-#: src/tables/part/PartTable.tsx:339
+#: src/tables/part/PartTable.tsx:341
+#: src/tables/part/PartTable.tsx:345
 #: src/tables/part/PartVariantTable.tsx:25
 msgid "Virtual"
 msgstr "Sanal"
 
-#: src/tables/part/PartTable.tsx:336
+#: src/tables/part/PartTable.tsx:342
 msgid "Filter by parts which are virtual"
 msgstr "Sanal parçaları filtrele"
 
-#: src/tables/part/PartTable.tsx:340
+#: src/tables/part/PartTable.tsx:346
 msgid "Not Virtual"
 msgstr "Sanal Değil"
 
-#: src/tables/part/PartTable.tsx:345
+#: src/tables/part/PartTable.tsx:351
 msgid "Is Template"
 msgstr "Şablon Olanlar"
 
-#: src/tables/part/PartTable.tsx:346
+#: src/tables/part/PartTable.tsx:352
 msgid "Filter by parts which are templates"
 msgstr "Şablon olan parçalara göre süz"
 
-#: src/tables/part/PartTable.tsx:351
+#: src/tables/part/PartTable.tsx:357
 msgid "Is Variant"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:352
+#: src/tables/part/PartTable.tsx:358
 msgid "Filter by parts which are variants"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:357
+#: src/tables/part/PartTable.tsx:363
 msgid "Is Revision"
 msgstr "Revizyon Olanlar"
 
-#: src/tables/part/PartTable.tsx:358
+#: src/tables/part/PartTable.tsx:364
 msgid "Filter by parts which are revisions"
 msgstr "Revizyon olan parçalara göre süz"
 
-#: src/tables/part/PartTable.tsx:362
+#: src/tables/part/PartTable.tsx:368
 msgid "Has Revisions"
 msgstr "Revizyonu Olanlar"
 
-#: src/tables/part/PartTable.tsx:363
+#: src/tables/part/PartTable.tsx:369
 msgid "Filter by parts which have revisions"
 msgstr "Revizyonu olan parçalara göre süz"
 
-#: src/tables/part/PartTable.tsx:368
+#: src/tables/part/PartTable.tsx:374
 msgid "Filter by parts which have pricing information"
 msgstr "Fiyatlandırma bilgisi olan parçalara göre süz"
 
-#: src/tables/part/PartTable.tsx:374
+#: src/tables/part/PartTable.tsx:380
 msgid "Filter by parts which have available stock"
 msgstr "Stokta olan parçalara göre süz"
 
-#: src/tables/part/PartTable.tsx:380
+#: src/tables/part/PartTable.tsx:386
 msgid "Filter by parts to which the user is subscribed"
 msgstr "Kullanıcının abone olduğu parçalara göre süz"
 
-#: src/tables/part/PartTable.tsx:385
+#: src/tables/part/PartTable.tsx:391
 msgid "Has Stocktake"
 msgstr "Stok Sayımı Olanlar"
 
-#: src/tables/part/PartTable.tsx:386
+#: src/tables/part/PartTable.tsx:392
 msgid "Filter by parts which have stocktake information"
 msgstr "Stok sayımı bilgisi olan parçalara göre süz"
 
-#: src/tables/part/PartTable.tsx:465
-#: src/tables/part/PartTable.tsx:499
+#: src/tables/part/PartTable.tsx:471
+#: src/tables/part/PartTable.tsx:505
 msgid "Set Category"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:501
+#: src/tables/part/PartTable.tsx:507
 msgid "Set category for selected parts"
 msgstr ""
 
-#: src/tables/part/PartTable.tsx:511
+#: src/tables/part/PartTable.tsx:517
 msgid "Order selected parts"
 msgstr ""
 
@@ -11185,14 +11252,6 @@ msgstr ""
 #~ msgid "Receive Date"
 #~ msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:932
-#~ msgid "Select All"
-#~ msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1184
-msgid "Search by Build, Part Name or MPN..."
-msgstr ""
-
 #: src/tables/purchasing/BuildImpactTable.tsx:1202
 #: src/tables/purchasing/BuildImpactTable.tsx:1218
 #~ msgid "Partially On Order"
@@ -11204,110 +11263,179 @@ msgstr ""
 #~ msgid "Partially Stocked"
 #~ msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1204
-#: src/tables/purchasing/BuildImpactTable.tsx:1232
-msgid "IN STOCK"
-msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1209
-#: src/tables/purchasing/BuildImpactTable.tsx:1231
-msgid "ON ORDER"
-msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1214
-#: src/tables/purchasing/BuildImpactTable.tsx:1245
-msgid "PARTIALLY ON ORDER"
-msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1219
-#: src/tables/purchasing/BuildImpactTable.tsx:1246
-msgid "PARTIALLY STOCKED"
-msgstr ""
-
 #: src/tables/purchasing/BuildImpactTable.tsx:1220
 #~ msgid "Not Stocked"
 #~ msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1223
-#: src/tables/purchasing/BuildImpactTable.tsx:1242
-#: src/tables/purchasing/BuildImpactTable.tsx:1248
-msgid "NOT STOCKED"
-msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1360
-msgid "Part List"
-msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1374
-msgid "Issues"
-msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1390
-msgid "Ready"
-msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1403
-msgid "PO Ref"
-msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1407
-msgid "Req."
-msgstr ""
-
-#: src/tables/purchasing/BuildImpactTable.tsx:1423
-msgid "No parts match this filter."
-msgstr ""
 
 #: src/tables/purchasing/BuildImpactTable.tsx:1727
 #~ msgid "In Stock / Ready"
 #~ msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1774
+#: src/tables/purchasing/BuildImpactTable.tsx:1968
+#~ msgid "No shortfalls found to assign."
+#~ msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:2574
+#~ msgid "Shortfall Qty"
+#~ msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3444
+msgid "Search by Build, Part Name or MPN..."
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3455
+#: src/tables/purchasing/BuildImpactTable.tsx:3466
+msgid "IN STOCK"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3456
+#: src/tables/purchasing/BuildImpactTable.tsx:3465
+msgid "ON ORDER"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3457
+#: src/tables/purchasing/BuildImpactTable.tsx:3471
+msgid "PARTIALLY ON ORDER"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3458
+#: src/tables/purchasing/BuildImpactTable.tsx:3473
+msgid "PARTIALLY STOCKED"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3459
+#: src/tables/purchasing/BuildImpactTable.tsx:3469
+#: src/tables/purchasing/BuildImpactTable.tsx:3474
+msgid "NOT STOCKED"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3560
+msgid "Download shortfall CSV"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3570
+msgid "Part List"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3575
+msgid "Issues"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3577
+msgid "Ready"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3584
+msgid "PO Ref"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3588
+msgid "Req."
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3599
+msgid "No parts match this filter."
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3812
+msgid "Select Build Orders"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3812
+msgid "Select one or more build orders, then click \"Assign Shortfalls\" again."
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3814
+msgid "No Builds Selected"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3814
+msgid "Please select at least one build order."
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3882
 msgid "Filter Builds"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1785
+#: src/tables/purchasing/BuildImpactTable.tsx:3885
+msgid "Export All Shortfalls"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3890
+#: src/tables/purchasing/BuildImpactTable.tsx:3890
 msgid "Assign Shortfalls"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1798
+#: src/tables/purchasing/BuildImpactTable.tsx:3900
+msgid "Select build orders using checkboxes, then click \"Assign Shortfalls\" again."
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3900
+msgid "build order(s) selected."
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3902
+msgid "Select All"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3911
 msgid "Filter by Status"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1805
+#: src/tables/purchasing/BuildImpactTable.tsx:3913
 msgid "All Statuses"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1807
+#: src/tables/purchasing/BuildImpactTable.tsx:3915
 msgid "Partially Stocked / On Order"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1818
+#: src/tables/purchasing/BuildImpactTable.tsx:3923
 msgid "No builds match your filter criteria."
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1829
+#: src/tables/purchasing/BuildImpactTable.tsx:3939
 msgid "Expected Completion"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1873
+#: src/tables/purchasing/BuildImpactTable.tsx:3966
+msgid "Builds: "
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3975
+msgid "Substitute"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3975
+msgid "Main"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3983
+msgid "Export CSV"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:3987
 msgid "Choose a PO..."
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1904
-msgid "Shortfall Qty"
+#: src/tables/purchasing/BuildImpactTable.tsx:4000
+msgid "Main Parts"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1905
+#: src/tables/purchasing/BuildImpactTable.tsx:4023
+msgid "Total Shortfall"
+msgstr ""
+
+#: src/tables/purchasing/BuildImpactTable.tsx:4024
 msgid "Est. Price"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1962
+#: src/tables/purchasing/BuildImpactTable.tsx:4088
 msgid "Assign Selected"
 msgstr ""
 
-#: src/tables/purchasing/BuildImpactTable.tsx:1968
-msgid "No shortfalls found to assign."
+#: src/tables/purchasing/BuildImpactTable.tsx:4092
+msgid "No shortfalls found in the selected build orders."
 msgstr ""
 
 #: src/tables/purchasing/ManufacturerPartParameterTable.tsx:59
@@ -11351,16 +11479,16 @@ msgstr "Parametreyi Sil"
 #~ msgid "Are you sure you want to remove this manufacturer part?"
 #~ msgstr "Are you sure you want to remove this manufacturer part?"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:111
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:488
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:112
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:518
 msgid "Import Line Items"
 msgstr "İçe Satır Ögeleri Aktar"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:147
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:148
 msgid "Manufacturer Code"
 msgstr "Üretici Kodu"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:255
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:256
 msgid "Supplier Code"
 msgstr "Sağlayıcı Kodu"
 
@@ -11368,20 +11496,32 @@ msgstr "Sağlayıcı Kodu"
 #~ msgid "Charges"
 #~ msgstr ""
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:262
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:263
 msgid "Supplier Link"
 msgstr "Sağlayıcı Bağlantısı"
 
 #: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:290
-msgid "Unit Tax / Charges"
+#~ msgid "Unit Tax / Charges"
+#~ msgstr ""
+
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:302
+msgid "GST (%)"
 msgstr ""
 
 #: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:302
-msgid "Unit Price (with Tax)"
+#~ msgid "Unit Price (with Tax)"
+#~ msgstr ""
+
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:310
+msgid "Unit Price ( Including Duty and GST )"
 msgstr ""
 
 #: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:326
-msgid "Total Price (with Tax)"
+#~ msgid "Total Price (with Tax)"
+#~ msgstr ""
+
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:335
+msgid "Total Price ( Including Duty and GST )"
 msgstr ""
 
 #: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:344
@@ -11390,15 +11530,19 @@ msgstr ""
 #~ msgid "Add line item"
 #~ msgstr "Add line item"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:356
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:365
 msgid "Show line items which have been received"
 msgstr ""
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:427
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:436
 msgid "Receive line item"
 msgstr "Satır ögesini teslim al"
 
-#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:505
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:497
+msgid "Download Excel"
+msgstr ""
+
+#: src/tables/purchasing/PurchaseOrderLineItemTable.tsx:535
 msgid "Receive items"
 msgstr "Ögeleri teslim al"
 
@@ -12586,7 +12730,7 @@ msgid "Show items which are available"
 msgstr "Stokta olan ögeleri göster"
 
 #: src/tables/stock/StockItemTable.tsx:438
-#: src/tables/stock/StockLocationTable.tsx:38
+#: src/tables/stock/StockLocationTable.tsx:82
 msgid "Include Sublocations"
 msgstr "Alt Konumları İçer"
 
@@ -12723,8 +12867,8 @@ msgstr "Harici bir konumdaki ögeleri göster"
 #~ msgstr "Remove some quantity from a stock item"
 
 #: src/tables/stock/StockItemTable.tsx:611
-#: src/tables/stock/StockLocationTable.tsx:105
-#: src/tables/stock/StockLocationTable.tsx:160
+#: src/tables/stock/StockLocationTable.tsx:149
+#: src/tables/stock/StockLocationTable.tsx:215
 msgid "Add Stock Location"
 msgstr "Stok Konumu Ekle"
 
@@ -12850,35 +12994,35 @@ msgstr ""
 #~ msgid "structural"
 #~ msgstr "structural"
 
-#: src/tables/stock/StockLocationTable.tsx:39
-msgid "Include sublocations in results"
-msgstr "Sonuçlarda alt konumları içer"
-
 #: src/tables/stock/StockLocationTable.tsx:43
 #~ msgid "external"
 #~ msgstr "external"
 
-#: src/tables/stock/StockLocationTable.tsx:44
+#: src/tables/stock/StockLocationTable.tsx:83
+msgid "Include sublocations in results"
+msgstr "Sonuçlarda alt konumları içer"
+
+#: src/tables/stock/StockLocationTable.tsx:88
 msgid "Show structural locations"
 msgstr "Yapısal konumları göster"
 
-#: src/tables/stock/StockLocationTable.tsx:49
+#: src/tables/stock/StockLocationTable.tsx:93
 msgid "Show external locations"
 msgstr "Harici konumları göster"
 
-#: src/tables/stock/StockLocationTable.tsx:53
+#: src/tables/stock/StockLocationTable.tsx:97
 msgid "Has location type"
 msgstr "Konum türü olanlar"
 
-#: src/tables/stock/StockLocationTable.tsx:58
+#: src/tables/stock/StockLocationTable.tsx:102
 msgid "Filter by location type"
 msgstr "Konum türüne göre süz"
 
-#: src/tables/stock/StockLocationTable.tsx:129
+#: src/tables/stock/StockLocationTable.tsx:173
 msgid "Set Parent Location"
 msgstr ""
 
-#: src/tables/stock/StockLocationTable.tsx:149
+#: src/tables/stock/StockLocationTable.tsx:206
 msgid "Set parent location for the selected items"
 msgstr ""
 

@@ -1194,13 +1194,108 @@ class LocationTreeSerializer(InvenTree.serializers.InvenTreeModelSerializer):
         return queryset.annotate(sublocations=stock.filters.annotate_sub_locations())
 
 
+# @register_importer()
+# class LocationSerializer(
+#     DataImportExportSerializerMixin, InvenTree.serializers.InvenTreeTagModelSerializer
+# ):
+#     """Detailed information about a stock location."""
+
+#     import_exclude_fields = []
+
+#     class Meta:
+#         """Metaclass options."""
+
+#         model = StockLocation
+#         fields = [
+#             'pk',
+#             'barcode_hash',
+#             'name',
+#             'level',
+#             'description',
+#             'parent',
+#             'pathstring',
+#             'path',
+#             'items',
+#             'sublocations',
+#             'owner',
+#             'icon',
+#             'custom_icon',
+#             'structural',
+#             'external',
+#             'location_type',
+#             'location_type_detail',
+#             'tags',
+#         ]
+
+#         read_only_fields = ['barcode_hash', 'icon', 'level', 'pathstring']
+
+#     def __init__(self, *args, **kwargs):
+#         """Optionally add or remove extra fields."""
+#         path_detail = kwargs.pop('path_detail', False)
+
+#         super().__init__(*args, **kwargs)
+
+#         if not path_detail and not isGeneratingSchema():
+#             self.fields.pop('path', None)
+
+#     @staticmethod
+#     def annotate_queryset(queryset):
+#         """Annotate extra information to the queryset."""
+#         # Annotate the number of stock items which exist in this category (including subcategories)
+
+#         queryset = queryset.prefetch_related('tags')
+
+#         queryset = queryset.annotate(
+#             items=stock.filters.annotate_location_items(),
+#             sublocations=stock.filters.annotate_sub_locations(),
+#         )
+
+#         return queryset
+
+#     parent = serializers.PrimaryKeyRelatedField(
+#         queryset=StockLocation.objects.all(),
+#         many=False,
+#         allow_null=True,
+#         required=False,
+#         label=_('Parent Location'),
+#         help_text=_('Parent stock location'),
+#     )
+
+#     items = serializers.IntegerField(read_only=True, label=_('Stock Items'))
+
+#     sublocations = serializers.IntegerField(read_only=True, label=_('Sublocations'))
+
+#     level = serializers.IntegerField(read_only=True)
+
+#     tags = TagListSerializerField(required=False)
+
+#     path = serializers.ListField(
+#         child=serializers.DictField(),
+#         source='get_path',
+#         read_only=True,
+#         allow_null=True,
+#     )
+
+#     # explicitly set this field, so it gets included for AutoSchema
+#     icon = serializers.CharField(read_only=True)
+
+#     # Detail for location type
+#     location_type_detail = StockLocationTypeSerializer(
+#         source='location_type', read_only=True, allow_null=True, many=False
+#     )
+
+
 @register_importer()
 class LocationSerializer(
     DataImportExportSerializerMixin, InvenTree.serializers.InvenTreeTagModelSerializer
 ):
     """Detailed information about a stock location."""
 
-    import_exclude_fields = []
+    import_exclude_fields = ['group_permissions']
+
+    def skip_create_fields(self):
+        """Skip group_permissions when instantiating the model (it's not a model field)."""
+        return ['group_permissions', *super().skip_create_fields()]
 
     class Meta:
         """Metaclass options."""
@@ -1225,6 +1320,7 @@ class LocationSerializer(
             'location_type',
             'location_type_detail',
             'tags',
+            'group_permissions',
         ]
 
         read_only_fields = ['barcode_hash', 'icon', 'level', 'pathstring']
@@ -1284,7 +1380,78 @@ class LocationSerializer(
         source='location_type', read_only=True, allow_null=True, many=False
     )
 
+    # Read/write field: list of group IDs with view permission for this location
+    group_permissions = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        allow_empty=True,
+        label=_('Group Permissions'),
+        help_text=_('Groups that are allowed to view this location'),
+    )
 
+    def to_representation(self, instance):
+        """Include current group IDs that have view permission for this location."""
+        from stock.permissions import StockPermission
+
+        data = super().to_representation(instance)
+        group_ids = list(
+            StockPermission.objects.filter(
+                location=instance,
+                group__isnull=False,
+                can_view=True,
+            ).values_list('group_id', flat=True)
+        )
+        data['group_permissions'] = group_ids
+        return data
+
+    def _sync_group_permissions(self, location, group_ids):
+        """Sync StockPermission records for a location to match the given group IDs."""
+        from django.contrib.auth.models import Group
+        from stock.permissions import StockPermission
+
+        existing = set(
+            StockPermission.objects.filter(
+                location=location,
+                group__isnull=False,
+                can_view=True,
+            ).values_list('group_id', flat=True)
+        )
+        desired = set(group_ids)
+
+        # Add new permissions
+        for group_id in desired - existing:
+            try:
+                group = Group.objects.get(pk=group_id)
+                StockPermission.objects.get_or_create(
+                    group=group,
+                    location=location,
+                    defaults={'can_view': True, 'can_edit': False, 'can_delete': False},
+                )
+            except Group.DoesNotExist:
+                pass
+
+        # Remove revoked permissions
+        for group_id in existing - desired:
+            StockPermission.objects.filter(
+                group_id=group_id,
+                location=location,
+            ).delete()
+
+    def create(self, validated_data):
+        """Create location then sync group permissions."""
+        group_ids = validated_data.pop('group_permissions', [])
+        location = super().create(validated_data)
+        self._sync_group_permissions(location, group_ids)
+        return location
+
+    def update(self, instance, validated_data):
+        """Update location and sync group permissions."""
+        group_ids = validated_data.pop('group_permissions', None)
+        location = super().update(instance, validated_data)
+        if group_ids is not None:
+            self._sync_group_permissions(location, group_ids)
+        return location
+        
 @register_importer()
 class StockTrackingSerializer(
     DataImportExportSerializerMixin, InvenTree.serializers.InvenTreeModelSerializer

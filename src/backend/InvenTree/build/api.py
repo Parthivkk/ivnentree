@@ -463,6 +463,7 @@ class BuildUnallocate(CreateAPI):
 
         return ctx
 
+from decimal import Decimal
 
 class BuildLineFilter(rest_filters.FilterSet):
     """Custom filterset for the BuildLine API endpoint."""
@@ -525,12 +526,13 @@ class BuildLineFilter(rest_filters.FilterSet):
         results = []
 
         for line in queryset:
-            required = line.quantity
-            allocated = line.allocated or 0
+            required = Decimal(line.quantity or 0)
+            allocated = Decimal(line.allocated or 0)
+
             available = (
-                (getattr(line, 'available_stock', 0) or 0)
-                + (getattr(line, 'available_substitute_stock', 0) or 0)
-                + (getattr(line, 'available_variant_stock', 0) or 0)
+                Decimal(getattr(line, 'available_stock', 0) or 0)
+                + Decimal(getattr(line, 'available_substitute_stock', 0) or 0)
+                + Decimal(getattr(line, 'available_variant_stock', 0) or 0)
             )
 
             if str2bool(value):

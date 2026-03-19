@@ -577,8 +577,8 @@ class InitialSupplierSerializer(serializers.Serializer):
 
     mpn = serializers.CharField(
         max_length=100,
-        required=False,
-        allow_blank=True,
+        required=True,
+        allow_blank=False,
         label=_('MPN'),
         help_text=_('Manufacturer part number'),
     )
@@ -603,8 +603,10 @@ class InitialSupplierSerializer(serializers.Serializer):
 
     def validate(self, data):
         """Extra validation for this serializer."""
+        mpn = data.get('mpn', '')   # already guaranteed non-blank by field validation
+
         if company.models.ManufacturerPart.objects.filter(
-            manufacturer=data.get('manufacturer', None), MPN=data.get('mpn', '')
+            manufacturer=data.get('manufacturer', None), MPN=mpn
         ).exists():
             raise serializers.ValidationError({
                 'mpn': _('Manufacturer part matching this MPN already exists')
@@ -748,42 +750,30 @@ class PartSerializer(
         serializer = LabelGenerationRecordSerializer(label_records, many=True)
         return serializer.data
     def get_stock_location_detail(self, obj):
-                """Return a list of stock location details with quantities and stock IDs."""
-                stock_items = obj.stock_items.all()
+        """Return a list of stock location details with quantities and stock IDs."""
+        from collections import defaultdict
+        from stock.permissions import can_view_location
 
-                # Aggregate quantities by location using a defaultdict
-                from collections import defaultdict
-                location_stock = defaultdict(lambda: {"quantity": 0, "stock_ids": []})
+        request = self.context.get('request', None)
+        user = getattr(request, 'user', None)
 
-                for item in stock_items:
-                    location = item.location
-                    if location:
-                        # Check if the stock item is consumed
-                        if item.consumed_by:
-                            continue  # Skip this stock item if it's consumed
+        location_stock = defaultdict(lambda: {'quantity': 0, 'stock_ids': []})
 
-                        location_stock[location]["quantity"] += item.quantity
-                        location_stock[location]["stock_ids"].append(item.id)
+        for item in obj.stock_items.all():
+            if item.consumed_by or not item.location:
+                continue
+            location_stock[item.location]['quantity'] += item.quantity
+            location_stock[item.location]['stock_ids'].append(item.id)
 
-                # Get the current user
-                request = self.context.get('request', None)
-                user = getattr(request, 'user', None)
-                
-                # Check if the user has the 'stock_individual' permission
-                has_permission = user and user.has_perm('stock_individual')
-
-                # Serialize the location details, but filter based on the permission
-                location_details = [
-                    {
-                        'location': StockLocationSerializer(location).data,
-                        'quantity': details['quantity'],
-                        'stock_ids': details['stock_ids']
-                    }
-                    for location, details in location_stock.items()
-                    if has_permission or location.name != "Stock"  # Only include stock if user has permission or location name is not "Stock"
-                ]
-
-                return location_details
+        return [
+            {
+                'location': StockLocationSerializer(location).data,
+                'quantity': details['quantity'],
+                'stock_ids': details['stock_ids'],
+            }
+            for location, details in location_stock.items()
+            if user and can_view_location(user, location)
+        ]
     def __init__(self, *args, **kwargs):
         """Custom initialization method for PartSerializer.
 
@@ -1236,16 +1226,38 @@ class PartSerializer(
         # ----------------------------------------
         # 8. Create initial supplier data
         # ----------------------------------------
+        # if initial_supplier:
+        #     manufacturer = initial_supplier.get('manufacturer', None)
+        #     mpn = initial_supplier.get('mpn', '')
+
+        #     if manufacturer  and  mpn: 
+        #         manufacturer_part = company.models.ManufacturerPart.objects.create(
+        #             part=instance, manufacturer=manufacturer, MPN=mpn
+        #         )
+        #     else:
+        #         manufacturer_part = None
+
+        #     supplier = initial_supplier.get('supplier', None)
+        #     sku = initial_supplier.get('sku', '')
+
+        #     if supplier and sku:
+        #         company.models.SupplierPart.objects.create(
+        #             part=instance,
+        #             supplier=supplier,
+        #             SKU=sku,
+        #             manufacturer_part=manufacturer_part,
+        #         )
+
+        # return instance
         if initial_supplier:
             manufacturer = initial_supplier.get('manufacturer', None)
-            mpn = initial_supplier.get('mpn', '')
+            mpn = (initial_supplier.get('mpn') or '').strip()
 
-            if manufacturer and mpn:
-                manufacturer_part = company.models.ManufacturerPart.objects.create(
-                    part=instance, manufacturer=manufacturer, MPN=mpn
-                )
-            else:
-                manufacturer_part = None
+            manufacturer_part = company.models.ManufacturerPart.objects.create(
+                part=instance,
+                manufacturer=manufacturer,
+                MPN=mpn
+            )
 
             supplier = initial_supplier.get('supplier', None)
             sku = initial_supplier.get('sku', '')

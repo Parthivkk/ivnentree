@@ -1126,13 +1126,33 @@ class PurchaseOrder(TotalPriceMixin, Order):
             stock_quantity = line.part.base_quantity(quantity)
 
             # Calculate unit purchase price (in base units)
-            if line.purchase_price:
-                unit_purchase_price = line.purchase_price
+            # if line.purchase_price:
+            #     unit_purchase_price = line.purchase_price
 
-                # Convert purchase price to base units
+            #     # Convert purchase price to base units
+            #     unit_purchase_price /= line.part.base_quantity(1)
+
+            #     # Convert to base currency
+            #     if get_global_setting('PURCHASEORDER_CONVERT_CURRENCY'):
+            #         try:
+            #             unit_purchase_price = convert_money(
+            #                 unit_purchase_price, currency_code_default()
+            #             )
+            #         except Exception:
+            #             log_error('PurchaseOrder.receive_line_item')
+
+            # else:
+            #     unit_purchase_price = None
+
+            landed_price = line.landed_unit_price()
+
+            if landed_price is not None:
+                unit_purchase_price = landed_price
+
+                # Convert to base units
                 unit_purchase_price /= line.part.base_quantity(1)
 
-                # Convert to base currency
+                # Convert to base currency if required
                 if get_global_setting('PURCHASEORDER_CONVERT_CURRENCY'):
                     try:
                         unit_purchase_price = convert_money(
@@ -1140,7 +1160,6 @@ class PurchaseOrder(TotalPriceMixin, Order):
                         )
                     except Exception:
                         log_error('PurchaseOrder.receive_line_item')
-
             else:
                 unit_purchase_price = None
 
@@ -1318,6 +1337,41 @@ class PurchaseOrder(TotalPriceMixin, Order):
         help_text=_('Courier tracking / AWB number for this purchase order'),
     )
 
+    total_price_with_tax = models.DecimalField(
+        max_digits=19,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        verbose_name=_('Total Price With Tax'),
+    )
+
+    def update_total_price(self, commit=True):
+
+        subtotal = self.calculate_total_price(target_currency=self.currency)
+
+        self.total_price = subtotal
+
+        if self.pk is None:
+            if commit:
+                self.save()
+            return
+
+        total = Decimal(subtotal.amount) if subtotal else Decimal("0")
+
+        for line in self.lines.all():
+
+            unit_price = line.landed_unit_price()
+
+            if unit_price:
+                total += (Decimal(unit_price) - Decimal(line.purchase_price.amount)) * Decimal(line.quantity)
+
+        shipping = Decimal(self.shipping_charge or 0)
+
+        self.total_price_with_tax = total + shipping
+
+        if commit:
+            self.save()
+            
     @property
     def compute_exchange_rate(self):
         """Compute exchange rate based on bank_transfer_inr and line item total in USD."""
@@ -2432,6 +2486,20 @@ class PurchaseOrderLineItem(OrderLineItem):
         """Return the 'purchase_price' field as 'price'."""
         return self.purchase_price
 
+    duty_charge_inr = models.DecimalField(
+        max_digits=19,
+        decimal_places=2,
+        default=0,
+        verbose_name=_('Duty Charge (INR)'),
+        help_text=_('Custom duty / clearance charge in INR')
+    )
+
+    gst_percent = models.PositiveSmallIntegerField(
+        default=18,
+        verbose_name=_('GST %'),
+        help_text=_('GST percentage (0–100)')
+    )
+
     build_order = models.ForeignKey(
         'build.Build',
         on_delete=models.SET_NULL,
@@ -2499,7 +2567,62 @@ class PurchaseOrderLineItem(OrderLineItem):
 
             self.purchase_price = Decimal(price) / Decimal(self.quantity)
             self.save()
- 
+
+    def landed_unit_price(self):
+        """
+        Unit purchase price including:
+        - GST applied ONLY on purchase price
+        - duty added AFTER GST
+        - currency conversion via PO exchange rate
+        """
+
+        if not self.purchase_price or not self.quantity:
+            return None
+
+        po = self.order
+        currency = self.purchase_price_currency
+        unit_price = Decimal(self.purchase_price.amount)
+        qty = Decimal(self.quantity)
+
+        # 1️⃣ Convert unit price to INR
+        if currency != 'INR':
+            if not po.exchange_rate:
+                return None
+            unit_price_inr = unit_price * Decimal(po.exchange_rate)
+        else:
+            unit_price_inr = unit_price
+
+        # 2️⃣ GST ONLY on unit price
+        gst_percent = Decimal(self.gst_percent or 0)
+        gst_amount = (unit_price_inr * gst_percent) / Decimal(100)
+
+        price_with_gst = unit_price_inr + gst_amount
+
+        # 3️⃣ Duty per unit (TOTAL duty / qty)
+        duty_total = Decimal(self.duty_charge_inr or 0)
+        duty_per_unit = duty_total / qty if qty > 0 else Decimal(0)
+
+        # 4️⃣ Final landed price in INR
+        landed_price_inr = price_with_gst + duty_per_unit
+
+        # 🔍 Debug
+        print("unit_price_inr:", unit_price_inr)
+        print("gst_amount:", gst_amount)
+        print("price_with_gst:", price_with_gst)
+        print("duty_per_unit:", duty_per_unit)
+        print("landed_price_inr:", landed_price_inr)
+        print("exchange_rate:", po.exchange_rate)
+
+        # 5️⃣ Convert back to original currency
+        if currency != 'INR':
+            landed_price = landed_price_inr / Decimal(po.exchange_rate)
+        else:
+            landed_price = landed_price_inr
+
+        return landed_price.quantize(
+            Decimal('0.000001'),
+            rounding=ROUND_HALF_UP
+        ) 
 
 class PurchaseOrderExtraLine(OrderExtraLine):
     """Model for a single ExtraLine in a PurchaseOrder.

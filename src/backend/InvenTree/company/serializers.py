@@ -331,7 +331,9 @@ class ManufacturerPartSerializer(
     pretty_name = serializers.CharField(read_only=True, allow_null=True)
 
     manufacturer = serializers.PrimaryKeyRelatedField(
-        queryset=Company.objects.filter(is_manufacturer=True)
+        queryset=Company.objects.filter(is_manufacturer=True),
+        required=False,
+        allow_null=True
     )
 
 

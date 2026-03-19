@@ -355,6 +355,10 @@ const toggleEditMode = async () => {
       DescriptionColumn({
         accessor: 'sub_part_detail.description'
       }),
+      {
+        accessor: 'sub_part_detail.MPN',
+        title: t`MPN`,
+      },
       ReferenceColumn({
         switchable: true
       }),

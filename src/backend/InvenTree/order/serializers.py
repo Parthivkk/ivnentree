@@ -363,36 +363,11 @@ class PurchaseOrderSerializer(
             'order_currency': {'required': False},
         }
 
-    total_price_with_tax = serializers.SerializerMethodField(
-        read_only=True,
-        label=_('Total Price (Incl. Tax)')
+    total_price_with_tax = serializers.DecimalField(
+        max_digits=19,
+        decimal_places=2,
+        read_only=True
     )
-
-    def get_total_price_with_tax(self, obj):
-        """
-        Grand total including tax + shipping
-        Returned in ORDER currency
-        """
-        # Base subtotal (already in order currency)
-        subtotal = Decimal(obj.total_price.amount) if obj.total_price else Decimal('0')
-
-        # ---- TAX (stored in INR) ----
-        tax = Decimal(obj.total_tax_inr or 0)
-
-        if obj.currency == 'USD':
-            if not obj.exchange_rate:
-                return None  # prevent silent wrong totals
-            tax = tax / Decimal(obj.exchange_rate)
-
-        # ---- SHIPPING (already in order currency) ----
-        shipping = Decimal(obj.shipping_charge or 0)
-
-        total = subtotal + tax + shipping
-
-        return total.quantize(
-            Decimal('0.01'),
-            rounding=ROUND_HALF_UP
-        )
 
     def __init__(self, *args, **kwargs):
         """Initialization routine for the serializer."""
@@ -596,9 +571,10 @@ class PurchaseOrderLineItemSerializer(
             
             'internal_part_name',
             'case_and_package',
-            'unit_tax',
-            'purchase_price_with_tax',  # ✅ ADD THIS
-            'total_price_with_tax',  # ✅ ADD THIS
+            'gst_percent',
+            'duty_charge_inr',
+            'landed_purchase_price',
+            'total_landed_price'
         ]
 
     def __init__(self, *args, **kwargs):
@@ -723,6 +699,18 @@ class PurchaseOrderLineItemSerializer(
     
     purchase_price = InvenTreeMoneySerializer(allow_null=True)
     
+    gst_percent = serializers.IntegerField(
+        min_value=0,
+        max_value=100,
+        required=False
+    )
+
+    duty_charge_inr = serializers.DecimalField(
+        max_digits=19,
+        decimal_places=2,
+        required=False
+    )
+
     auto_pricing = serializers.BooleanField(
         label=_('Auto Pricing'),
         help_text=_(
@@ -788,7 +776,25 @@ class PurchaseOrderLineItemSerializer(
     help_text=_('Internal part selected from UI')
     )
 
+    landed_purchase_price = serializers.SerializerMethodField()
 
+    def get_landed_purchase_price(self, obj):
+        price = obj.landed_unit_price()
+        return price
+
+    total_landed_price = serializers.SerializerMethodField()
+
+    def get_total_landed_price(self, obj):
+        unit_price = obj.landed_unit_price()
+        if not unit_price or not obj.quantity:
+            return None
+
+        return (
+            unit_price * Decimal(obj.quantity)
+        ).quantize(
+            Decimal("0.000001"),
+            rounding=ROUND_HALF_UP
+        )
     
     ipn = serializers.CharField(
         source='part.part.IPN',
@@ -800,6 +806,7 @@ class PurchaseOrderLineItemSerializer(
     # Changed to CharField to accept part name/IPN from file uploads
     internal_part = serializers.CharField(
         allow_null=True,
+        allow_blank=True,
         required=False,
         write_only=True,  # Only for input, not output
         label=_('Internal Part'),
@@ -818,98 +825,6 @@ class PurchaseOrderLineItemSerializer(
         help_text=_('Case and package information'),
     )
 
-    unit_tax = serializers.SerializerMethodField(
-        read_only=True,
-        label=_('Unit Tax')
-    )
-
-    purchase_price_with_tax = serializers.SerializerMethodField(
-        read_only=True,
-        label=_('Purchase Price (Incl. Tax)')
-    )
-
-    total_price_with_tax = serializers.SerializerMethodField(
-        read_only=True,
-        label=_('Total Price (Incl. Tax)')
-    )
-    
-    def get_unit_tax(self, obj):
-        """
-        Unit extra cost = (Tax + Shipping) / total quantity
-        Returned in ORDER currency
-        """
-        order = obj.order
-
-        if not order:
-            return Decimal('0.000000')
-
-        # 1️⃣ Total quantity
-        total_qty = order.lines.aggregate(
-            total=Sum('quantity')
-        )['total']
-
-        if not total_qty or total_qty <= 0:
-            return Decimal('0.000000')
-
-        total_qty = Decimal(total_qty)
-        print("Total Quantity:", total_qty)
-
-        # 2️⃣ Tax (convert INR → USD if needed)
-        tax = Decimal(order.total_tax_inr or 0)
-
-        if order.currency == 'USD':
-            if not order.exchange_rate:
-                return Decimal('0.000000')  # prevent silent wrong math
-            tax = tax / Decimal(order.exchange_rate)
-
-        # 3️⃣ Shipping (already in order currency)
-        shipping = Decimal(order.shipping_charge or 0)
-
-        # 4️⃣ Total extra
-        total_extra = tax + shipping
-
-        # 5️⃣ Per-unit
-        return (total_extra / total_qty).quantize(
-            Decimal('0.000001'),
-            rounding=ROUND_HALF_UP
-        )
-
-    def get_purchase_price_with_tax(self, obj):
-        if not obj.purchase_price:
-            return None
-
-        unit_extra = self.get_unit_tax(obj)
-
-        return (Decimal(obj.purchase_price.amount) + unit_extra).quantize(
-            Decimal('0.000001'),
-            rounding=ROUND_HALF_UP
-        )
-
-    def get_total_price_with_tax(self, obj):
-        """
-        Total line price including distributed tax + shipping
-        Returned in ORDER currency
-        """
-        if not obj.purchase_price or not obj.quantity:
-            return None
-
-        # Unit extra (tax + shipping per unit)
-        unit_extra = self.get_unit_tax(obj)
-
-        # Base unit price
-        unit_price = Decimal(obj.purchase_price.amount)
-
-        # Unit price incl. tax
-        unit_price_with_tax = unit_price + unit_extra
-
-        # Line total
-        total = unit_price_with_tax * Decimal(obj.quantity)
-
-        return total.quantize(
-            Decimal('0.000001'),
-            rounding=ROUND_HALF_UP
-        )
-        
     def get_internal_part_by_identifier(self, identifier):
         """
         Get internal part by name, IPN, or other identifier from uploaded file.

@@ -637,6 +637,7 @@ class ManufacturerPart(
     manufacturer = models.ForeignKey(
         Company,
         on_delete=models.CASCADE,
+        blank=True,
         null=True,
         related_name='manufactured_parts',
         limit_choices_to={'is_manufacturer': True},

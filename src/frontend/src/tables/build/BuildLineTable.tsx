@@ -6,7 +6,8 @@ import {
   IconShoppingCart,
   IconTool,
   IconWand,
-  IconFileSpreadsheet
+  IconFileSpreadsheet,
+  IconSwitch3
 } from '@tabler/icons-react';
 import { DataTable, type DataTableRowExpansionProps } from 'mantine-datatable';
 import { useCallback, useMemo, useState } from 'react';
@@ -50,6 +51,7 @@ import {
 import RowExpansionIcon from '../RowExpansionIcon';
 import { TableHoverCard } from '../TableHoverCard';
 import { PrintingActions } from '../../components/buttons/PrintingActions';
+import { bomItemFields, useEditBomSubstitutesForm } from '../../forms/BomForms';
 
 /**
  * Render a sub-table of allocated stock against a particular build line.
@@ -173,6 +175,16 @@ export default function BuildLineTable({
   const hasOutput: boolean = useMemo(() => !!output?.pk, [output]);
 
   const table = useTable(hasOutput ? 'buildline-output' : 'buildline');
+
+  const [selectedBomItem, setSelectedBomItem] = useState<any>({});
+
+  const editSubstitutes = useEditBomSubstitutesForm({
+    bomItemId: selectedBomItem?.bom_item_detail?.pk,
+    substitutes: selectedBomItem?.substitutes ?? [],
+    onClose: () => {
+      table.refreshTable();
+    }
+  });
 
   const isActive: boolean = useMemo(() => {
     return (
@@ -334,6 +346,11 @@ export default function BuildLineTable({
       DescriptionColumn({
         accessor: 'part_detail.description'
       }),
+      {
+        accessor: 'part_detail.MPN',
+        sortable: false,
+        title: t`MPN`
+      },
       {
         accessor: 'bom_item_detail.reference',
         ordering: 'reference',
@@ -635,7 +652,32 @@ export default function BuildLineTable({
           modelType: ModelType.part,
           modelId: record.part,
           navigate: navigate
-        })
+        }),
+        {
+          title: t`Edit Substitutes`,
+          icon: <IconSwitch3 />,
+          color: 'blue',
+          hidden: !user.hasChangeRole(UserRoles.bom_upload),
+          onClick: async () => {
+            const bomItemId = record?.bom_item_detail?.pk;
+
+            try {
+              const response = await fetch(
+                apiUrl(ApiEndpoints.bom_substitute_list) + `?bom_item=${bomItemId}`
+              );
+
+              const data = await response.json();
+
+              setSelectedBomItem({
+                ...record,
+                substitutes: data   // 🔥 inject fetched substitutes
+              });
+
+              editSubstitutes.open();
+            } catch (error) {
+              console.error('Failed to fetch substitutes', error);
+            }
+        }}
       ];
     },
     [user, navigate, output, build, buildStatus]
@@ -840,6 +882,7 @@ export default function BuildLineTable({
       {editAllocation.modal}
       {deleteAllocation.modal}
       {orderPartsWizard.wizard}
+      {editSubstitutes.modal}
       <InvenTreeTable
         url={apiUrl(ApiEndpoints.build_line_list)}
         tableState={table}

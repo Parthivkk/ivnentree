@@ -227,3 +227,246 @@ def auto_ship_single_sales_order_dtdc(order_id, user=None):
     })
 
     return f"✅ Order {order.reference} marked as SHIPPED (DTDC verified)"
+
+
+from decimal import Decimal
+from stock.models import StockItem, StockHistoryCode
+from order.models import PurchaseOrder, PurchaseOrderStatus
+
+
+PRICE_TOLERANCE = Decimal("0.00001")
+
+
+def reset_stock_price_to_base_purchase_price(po_id: int):
+    """
+    Reset StockItem.purchase_price to PO line purchase_price
+    (WITHOUT tax + shipping).
+
+    - Works only for COMPLETED PO
+    - Safe to re-run
+    """
+
+    po = PurchaseOrder.objects.get(pk=po_id)
+
+    if po.status != PurchaseOrderStatus.COMPLETE.value:
+        raise ValueError("PO must be COMPLETED")
+
+    print(f"\n📦 Resetting stock prices for PO {po.reference}")
+
+    stock_items = StockItem.objects.filter(
+        purchase_order=po,
+        purchase_price__isnull=False
+    )
+
+    for item in stock_items:
+        line = item.supplier_part.purchase_order_line_items.filter(
+            order=po
+        ).first()
+
+        if not line or not line.purchase_price:
+            continue
+
+        expected_price = line.purchase_price  # ❗ NO tax, NO shipping
+        actual_price = item.purchase_price
+
+        diff = abs(
+            Decimal(actual_price.amount) -
+            Decimal(expected_price.amount)
+        )
+
+        if diff <= PRICE_TOLERANCE:
+            continue  # already base price
+
+        print(
+            f"❌ StockItem {item.pk}: "
+            f"{actual_price} → {expected_price}"
+        )
+
+        item.purchase_price = expected_price
+        item.save(update_fields=["purchase_price"])
+
+        item.add_tracking_entry(
+            StockHistoryCode.EDITED,
+            user=None,
+            notes=(
+                f"Reset purchase price to base PO price "
+                f"(tax/shipping excluded) from PO {po.reference}"
+            ),
+        )
+
+    print(f"✅ PO {po.reference} stock prices reset")
+
+import sys
+from contextlib import redirect_stdout
+
+
+def run_reset_stock_price_range(start_id=26, end_id=36, log_file="reset_stock_price.log"):
+    """
+    Run reset_stock_price_to_base_purchase_price for a range of PO IDs
+    and log output to both terminal and file.
+    """
+
+    class Tee:
+        def __init__(self, file):
+            self.file = file
+            self.stdout = sys.stdout
+
+        def write(self, data):
+            self.stdout.write(data)
+            self.file.write(data)
+
+        def flush(self):
+            self.stdout.flush()
+            self.file.flush()
+
+    print(f"\n📄 Logging output to: {log_file}\n")
+
+    with open(log_file, "w") as f:
+        tee = Tee(f)
+
+        with redirect_stdout(tee):
+            for po_id in range(start_id, end_id + 1):
+                try:
+                    reset_stock_price_to_base_purchase_price(po_id)
+                except Exception as e:
+                    print(f"⚠️ Error processing PO {po_id}: {e}")
+
+    print("\n✅ Completed processing PO range.")
+    
+from django.db.models import Sum
+
+def distribute_tax_correct(po_id=None):
+
+    if po_id:
+        pos = PurchaseOrder.objects.filter(
+            pk=po_id,
+            status=PurchaseOrderStatus.COMPLETE.value
+        )
+    else:
+        pos = PurchaseOrder.objects.filter(
+            status=PurchaseOrderStatus.COMPLETE.value
+        )
+
+    print(f"\n🔎 Found {pos.count()} completed PO(s)")
+
+    for po in pos:
+
+        print(f"\n📦 Processing PO: {po.pk} ({po.reference})")
+
+        total_tax = Decimal(po.total_tax_inr or 0)
+
+        if total_tax <= 1:
+            print("⚠ No tax, skipped")
+            continue
+
+        total_qty = po.lines.aggregate(
+            total=Sum("quantity")
+        )["total"] or Decimal("0")
+
+        if total_qty <= 0:
+            print("⚠ No quantity, skipped")
+            continue
+
+        tax_per_unit = (total_tax / total_qty).quantize(
+            Decimal("0.000001"),
+            rounding=ROUND_HALF_UP
+        )
+
+        print(f"💰 Total Tax: {total_tax}")
+        print(f"📊 Total Qty: {total_qty}")
+        print(f"➡ Tax per Unit: {tax_per_unit}")
+
+        distributed_total = Decimal("0")
+        lines = list(po.lines.all())
+
+        for i, line in enumerate(lines):
+            qty = Decimal(line.quantity)
+
+            part_name = (
+                line.part.part.name
+                if line.part and line.part.part else "Unknown Part"
+            )
+            sku = line.part.SKU if line.part else "N/A"
+
+            # ✅ Duty calculation
+            if i == len(lines) - 1:
+                line_tax = total_tax - distributed_total
+            else:
+                line_tax = (qty * tax_per_unit).quantize(
+                    Decimal("0.01"),
+                    rounding=ROUND_HALF_UP
+                )
+                distributed_total += line_tax
+
+            # ✅ SET VALUES
+            line.duty_charge_inr = line_tax
+            line.gst_percent = 18   # 🔥 NEW LINE ADDED
+
+            line.save()
+
+            print(
+                f"🧾 Line {line.pk} | Part: {part_name} | SKU: {sku} | "
+                f"Qty: {qty} | Duty: {line_tax} | GST: {line.gst_percent}%"
+            )
+
+        print(f"✅ PO {po.pk} completed | Total Distributed: {total_tax}")
+
+
+def update_received_stock_landed_price(po_id=None):
+    """
+    Update stock items purchase_price using landed_unit_price
+    """
+
+    if po_id:
+        pos = PurchaseOrder.objects.filter(
+            pk=po_id,
+            status=PurchaseOrderStatus.COMPLETE.value
+        )
+    else:
+        pos = PurchaseOrder.objects.filter(
+            status=PurchaseOrderStatus.COMPLETE.value
+        )
+
+    print(f"\n🔎 Found {pos.count()} completed PO(s)")
+
+    for po in pos:
+
+        print(f"\n📦 Processing PO: {po.pk} ({po.reference})")
+
+        for line in po.lines.all():
+
+            part_name = (
+                line.part.part.name
+                if line.part and line.part.part else "Unknown Part"
+            )
+
+            # ✅ Get landed price
+            landed_price = line.landed_unit_price()
+
+            if not landed_price:
+                print(f"⚠ Line {line.pk} skipped (no landed price)")
+                continue
+
+            print(f"\n🧾 Line {line.pk} | Part: {part_name}")
+            print(f"➡ Landed Unit Price: {landed_price}")
+
+            # ✅ Find all stock items from this PO line
+            stock_items = StockItem.objects.filter(
+                purchase_order=po,
+                supplier_part=line.part
+            )
+
+            for item in stock_items:
+
+                old_price = item.purchase_price
+
+                item.purchase_price = landed_price
+                item.save()
+
+                print(
+                    f"   🔄 StockItem {item.pk} updated | "
+                    f"{old_price} → {landed_price}"
+                )
+
+        print(f"✅ PO {po.pk} stock updated")     
+        

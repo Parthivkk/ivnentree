@@ -220,7 +220,26 @@ export default function SalesOrderDetail() {
             currency: orderCurrency
           });
         }
+      },
+      {
+        type: 'text',
+        name: 'paid_amount',
+        label: t`Paid Amount`,
+        icon: 'currency',
+        value_formatter: () =>
+          formatCurrency(order.paid_amount, { currency: orderCurrency }),
+        hidden: order.wordpress_order_id || order.paid_amount <= 0
+      },
+      {
+        type: 'text',
+        name: 'remaining_amount',
+        label: t`Remaining Amount`,
+        icon: 'currency',
+        value_formatter: () =>
+          formatCurrency(order.remaining_amount, { currency: orderCurrency }),
+        hidden: order.wordpress_order_id || order.remaining_amount <= 0
       }
+
     ];
 
     const bl: DetailsField[] = [
@@ -411,6 +430,7 @@ export default function SalesOrderDetail() {
         name: 'payments',
         label: t`Payments`,
         icon: <IconCash />,
+        hidden: order.wordpress_order_id,
         content: (
           <SalesOrderPaymentTable
             orderId={order.pk}

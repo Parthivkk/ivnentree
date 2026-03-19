@@ -759,12 +759,18 @@ class LabelTemplate(TemplateUploadMixin, ReportTemplateBase):
         context = {**base_context, **label_context}
         from django.urls import reverse
 
-        if request:
-            context["qr_data"] = request.build_absolute_uri(
-                f"http://103.251.17.212:8000/web/part/{instance.pk}/details"
-            )
+        # Check if instance is a stock item or a part
+        from stock.models import StockItem
+        if isinstance(instance, StockItem):
+            item_url = f"http://103.251.17.212:8000/web/stock/item/{instance.pk}/tracking"
         else:
-            context["qr_data"] = f"http://103.251.17.212:8000/web/part/{instance.pk}/details"
+            item_url = f"http://103.251.17.212:8000/web/part/{instance.pk}/details"
+
+        if request:
+            context["qr_data"] = request.build_absolute_uri(item_url)
+        else:
+            context["qr_data"] = item_url
+            
         from part.models import BomItemSubstitute
 
         if context.get('include_substitute_parts'):

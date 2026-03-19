@@ -39,6 +39,15 @@ import { isUserAllowedToSeePrice } from '../../config/allowedUsers';
 /**
  * Construct a list of columns for the part table
  */
+
+// 👇 ADD HERE
+function getMPN(record: any) {
+  const manufacturerMPN =
+    record?.manufacturer_parts?.find((m: any) => m.MPN)?.MPN;
+
+  return manufacturerMPN || record?.MPN || null;
+}
+
 function partTableColumns(): TableColumn[] {
   return [
     {
@@ -58,15 +67,12 @@ function partTableColumns(): TableColumn[] {
     //   sortable: true
     // },
     {
-      accessor: 'MPN',  // New column for MPN
+      accessor: 'MPN',
       title: t`MPN`,
       sortable: true,
       render: (record: any) => {
-        const manufacturerParts = record?.manufacturer_parts ?? [];
-        if (manufacturerParts.length > 0) {
-          return manufacturerParts[0]?.MPN ?? t`No MPN`;  // Get MPN from the first item
-        }
-        return t`No MPN`;  // Fallback text if no MPN exists
+        const mpn = getMPN(record);
+        return mpn ? mpn : t`No MPN`;
       }
     },
     // {

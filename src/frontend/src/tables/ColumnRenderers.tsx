@@ -40,6 +40,7 @@ export function PartColumn({
         src={part?.thumbnail ?? part?.image}
         text={full_name ? part?.full_name : part?.name}
         hover
+        size={100}
       />
       <Group justify='flex-end' wrap='nowrap' gap='xs'>
         {part?.active == false && (

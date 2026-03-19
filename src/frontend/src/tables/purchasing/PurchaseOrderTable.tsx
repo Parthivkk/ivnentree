@@ -156,12 +156,25 @@ export function PurchaseOrderTable({
       CompletionDateColumn({
         accessor: 'complete_date'
       }),
+      // {
+      //   accessor: 'total_price',
+      //   title: t`Total Price`,
+      //   sortable: true,
+      //   render: (record: any) => {
+      //     return formatCurrency(record.total_price, {
+      //       currency: record.order_currency || record.supplier_detail?.currency
+      //     });
+      //   }
+      // },
       {
-        accessor: 'total_price',
+        accessor: 'total_price_with_tax',
         title: t`Total Price`,
         sortable: true,
         render: (record: any) => {
-          return formatCurrency(record.total_price, {
+          const price =
+            record.total_price_with_tax ?? record.total_price;
+
+          return formatCurrency(price, {
             currency: record.order_currency || record.supplier_detail?.currency
           });
         }

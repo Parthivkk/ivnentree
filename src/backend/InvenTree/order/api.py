@@ -1294,7 +1294,7 @@ class SalesOrderMixin:
 
         user = self.request.user
 
-        # 🔒 REGION + PART FILTER
+        # 🔒 USA REGION FILTER
         if user.groups.filter(name="USA").exists():
 
             usa_aliases = [
@@ -1306,6 +1306,22 @@ class SalesOrderMixin:
 
             queryset = queryset.filter(
                 customer__addresses__country__in=usa_aliases,
+                lines__part_id=12803
+            ).distinct()
+
+        # 🔒 UK REGION FILTER
+        elif user.groups.filter(name="UK").exists():
+
+            uk_aliases = [
+                "GB",
+                "UK",
+                "United Kingdom",
+                "Great Britain",
+                "United Kingdom (UK)"
+            ]
+
+            queryset = queryset.filter(
+                customer__addresses__country__in=uk_aliases,
                 lines__part_id=12803
             ).distinct()
 
@@ -4715,12 +4731,458 @@ def update_zoho_invoices_from_2026(output_file="zoho_invoice_results_2026.json")
     print(f"Failed: {failed_count}")
     print(f"[INFO] Results written to: {output_file}")
         
+# from django.contrib.auth.decorators import login_required
+# from django.shortcuts import render
+# from collections import defaultdict
+# from datetime import date
+# from django.db.models import Sum
+# from django.core.cache import cache
+
+# from build.models import Build
+# from order.models import PurchaseOrder
+# from part.models import Part
+
+# @login_required
+# def purchase_order_build_impact(request):
+#     from time import time
+#     from part.models import Part, BomItem
+
+#     total_start = time()
+#     cache_key = "build_impact_report"
+
+#     print("⏱️ Starting Build Impact Processing...")
+
+#     cached = cache.get(cache_key)
+#     if cached:
+#         print("🧠 Using cached build impact result.")
+#         return JsonResponse(cached)
+
+#     active_po_statuses = [10, 20]
+#     active_build_statuses = [10, 20]
+
+#     # ------------------------ STEP 1: Load Incoming POs ------------------------
+#     s1 = time()
+#     incoming_stock = defaultdict(Decimal)
+#     po_part_ids = set()
+#     po_map = defaultdict(list)
+
+#     po_qs = PurchaseOrder.objects.filter(status__in=active_po_statuses).prefetch_related("lines__part__part")
+
+#     for po in po_qs:
+#         for line in po.lines.all():
+#             part = line.part.part if line.part and line.part.part else None
+#             if part:
+#                 incoming_stock[part.id] += Decimal(line.quantity)
+#                 po_part_ids.add(part.id)
+#                 po_map[part.id].append(
+#                     {
+#                         "id": po.id,
+#                         "reference": po.reference,
+#                         "supplier": po.supplier.name if po.supplier else "",
+#                         "target_date": str(po.target_date) if po.target_date else None,
+#                         "received_date": str(po.received_date)
+#                         if hasattr(po, "received_date") and po.received_date
+#                         else None,
+#                         "quantity": float(line.quantity),
+#                     }
+#                 )
+
+#     print(f"📦 Incoming PO stock processed in {time() - s1:.2f}s")
+
+#     # ------------------------ STEP 2: Load Build Lines ------------------------
+#     s2 = time()
+#     builds = Build.objects.filter(status__in=active_build_statuses).order_by("target_date", "id")
+
+#     build_lines = []
+#     for build in builds:
+#         items = build.build_lines.all() if hasattr(build, "build_lines") else build.lines.all()
+#         for line in items:
+#             build_lines.append((build, line))
+
+#     print(f"📋 Build lines loaded in {time() - s2:.2f}s")
+
+#     # ------------------------ STEP 3: Load Parts ------------------------
+#     s3 = time()
+#     build_part_ids = {line.part.id for _, line in build_lines if line.part}
+#     all_part_ids = build_part_ids | po_part_ids
+
+#     parts_qs = Part.objects.filter(id__in=all_part_ids)
+#     parts_map = {}
+
+#     for part in parts_qs:
+#         stock = Decimal(getattr(part, "available_stock", 0) or 0)
+#         parts_map[part.id] = {"part": part, "stock": stock}
+
+#     working_available = {pid: data["stock"] for pid, data in parts_map.items()}
+#     working_incoming = incoming_stock.copy()
+
+#     for pid in list(parts_map.keys()):
+#         if pid not in working_incoming:
+#             working_incoming[pid] = Decimal(0)
+#         if pid not in working_available:
+#             working_available[pid] = Decimal(0)
+
+#     print(f"🧱 Parts loaded in {time() - s3:.2f}s")
+
+#     # ------------------------ STEP 4: Build Impact Calculation ------------------------
+#     s4 = time()
+#     results = []
+
+#     for build in builds:
+#         print("\n=====================================================")
+#         print(f"🔨 ANALYZING BUILD: {build.reference}")
+#         print("=====================================================")
+
+#         lines = [line for b, line in build_lines if b.id == build.id]
+
+#         can_fulfill = True
+#         part_rows = []
+#         max_possible_counts = []
+
+#         for item in lines:
+#             part = item.part
+#             if not part:
+#                 continue
+
+#             pid = part.id
+#             required = Decimal(item.quantity)
+#             allocated = Decimal(item.allocated_quantity())
+#             need = required - allocated
+
+#             print("\n===================== PART CHECK =====================")
+#             print(f"Build: {build.reference} | Part: {part.name} (ID {pid})")
+
+#             used_stock = min(working_available.get(pid, 0), need)
+#             working_available[pid] -= used_stock
+
+#             remaining = need - used_stock
+#             used_po = min(working_incoming.get(pid, 0), remaining)
+#             working_incoming[pid] -= used_po
+
+#             main_shortfall = max(Decimal(0), need - (used_stock + used_po))
+
+#             print(f"➡ Main shortfall BEFORE subs: {main_shortfall}")
+
+#             # Find substitutes
+#             bom_item = BomItem.objects.filter(part=build.part, sub_part=part).first()
+#             bom_subs = bom_item.substitutes.all() if bom_item else []
+
+#             sub_usage = {}
+#             total_sub_used = Decimal(0)
+#             remaining_shortfall = main_shortfall
+
+#             if remaining_shortfall > 0 and bom_subs:
+#                 for s in bom_subs:
+#                     s_part = s.part
+#                     sid = s_part.id
+
+#                     if sid not in working_available:
+#                         working_available[sid] = Decimal(0)
+#                     if sid not in working_incoming:
+#                         working_incoming[sid] = Decimal(0)
+
+#                     if sid not in sub_usage:
+#                         sub_usage[sid] = {
+#                             "sub_part_id": sid,
+#                             "name": s_part.name,
+#                             "description": getattr(s_part, "description", ""),
+#                             "MPN": getattr(s_part, "MPN", ""),
+#                             "required": float(required),
+#                             "used_available_stock": 0.0,
+#                             "available_stock_total": float(parts_map.get(sid, {}).get("stock", 0)),
+#                             "used_incoming_stock": 0.0,
+#                             "incoming_stock_total": float(incoming_stock.get(sid, 0)),
+#                             "virtual_stock": 0.0,
+#                             "shortfall": 0.0,
+#                             "po_list": po_map.get(sid, []),
+#                         }
+
+#                     sub_stock = working_available[sid]
+#                     use_stock = min(sub_stock, remaining_shortfall)
+#                     if use_stock > 0:
+#                         working_available[sid] -= use_stock
+#                         remaining_shortfall -= use_stock
+#                         total_sub_used += use_stock
+#                         sub_usage[sid]["used_available_stock"] += float(use_stock)
+#                         sub_usage[sid]["virtual_stock"] += float(use_stock)
+
+#                     if remaining_shortfall > 0:
+#                         sub_po_stock = working_incoming[sid]
+#                         use_po = min(sub_po_stock, remaining_shortfall)
+#                         if use_po > 0:
+#                             working_incoming[sid] -= use_po
+#                             remaining_shortfall -= use_po
+#                             total_sub_used += use_po
+#                             sub_usage[sid]["used_incoming_stock"] += float(use_po)
+#                             sub_usage[sid]["virtual_stock"] += float(use_po)
+
+#                     if remaining_shortfall <= 0:
+#                         break
+
+#             # Convert to list
+#             sub_list = list(sub_usage.values())
+
+#             # REAL final shortfall
+#             final_shortfall = max(Decimal(0), main_shortfall - total_sub_used)
+
+#             # update sub rows
+#             for entry in sub_list:
+#                 entry["shortfall"] = float(final_shortfall)
+#                 entry["can_fulfill"] = (final_shortfall == 0)
+
+#             # IMPORTANT FIXED BLOCK
+#             reported_shortfall = float(final_shortfall)
+#             part_can_fulfill = (final_shortfall == 0)
+
+#             if not part_can_fulfill:
+#                 can_fulfill = False
+
+#             virtual_stock = float(used_stock + used_po + total_sub_used)
+
+#             unit_required = required / build.quantity if build.quantity else required
+#             max_possible = int((Decimal(used_stock + used_po + total_sub_used)) // unit_required) if unit_required > 0 else 0
+#             max_possible_counts.append(max_possible)
+
+#             part_rows.append(
+#                 {
+#                     "part": {
+#                         "id": pid,
+#                         "name": part.name,
+#                         "IPN": getattr(part, "IPN", None),
+#                         "description": getattr(part, "description", None),
+#                         "MPN": getattr(part, "MPN", None),
+#                     },
+#                     "required": float(required),
+#                     "used_available_stock": float(used_stock),
+#                     "available_stock_total": float(parts_map.get(pid, {}).get("stock", 0)),
+#                     "used_incoming_stock": float(used_po),
+#                     "allocated": float(allocated),
+
+#                     "incoming_stock_total": float(incoming_stock.get(pid, 0)),
+#                     "virtual_stock": virtual_stock,
+#                     "shortfall": reported_shortfall,
+#                     "can_fulfill": part_can_fulfill,
+#                     "final_shortfall": reported_shortfall,
+#                     "po_list": po_map.get(pid, []),
+#                     "substitutes_used": sub_list,
+#                 }
+#             )
+
+#         # ---------------- EXPECTED COMPLETION DATE ----------------
+#         missing_parts_with_po_date = []
+#         missing_parts_with_po_no_date = []
+#         missing_parts_with_no_po = []
+
+#         part_by_id = {row["part"]["id"]: row for row in part_rows}
+
+#         for item in lines:
+#             part = item.part
+#             if not part:
+#                 continue
+
+#             row = part_by_id.get(part.id)
+#             if not row:
+#                 continue
+
+#             final_shortfall = Decimal(str(row["final_shortfall"]))
+
+#             if final_shortfall <= 0:
+#                 continue
+
+#             po_entries = po_map.get(part.id, [])
+#             if not po_entries:
+#                 missing_parts_with_no_po.append(part.id)
+#                 continue
+
+#             dated = [p for p in po_entries if p.get("received_date")]
+
+#             if dated:
+#                 dated.sort(key=lambda p: p["received_date"])
+#                 remaining_need = final_shortfall
+#                 for po in dated:
+#                     remaining_need -= Decimal(str(po["quantity"]))
+#                     if remaining_need <= 0:
+#                         missing_parts_with_po_date.append(po["received_date"])
+#                         break
+#                 if remaining_need > 0:
+#                     missing_parts_with_no_po.append(part.id)
+#             else:
+#                 missing_parts_with_po_no_date.append(part.id)
+
+#         sub_po_dates = []
+#         for p in part_rows:
+#             for s in p["substitutes_used"]:
+#                 for po in s["po_list"]:
+#                     if po.get("received_date"):
+#                         sub_po_dates.append(po["received_date"])
+
+#         if can_fulfill:
+#             expected_completion = "READY"
+#         elif missing_parts_with_no_po:
+#             expected_completion = "NO_PO"
+#         elif missing_parts_with_po_no_date:
+#             if missing_parts_with_po_date or sub_po_dates:
+#                 expected_completion = "PARTIAL_PO_WAITING"
+#             else:
+#                 expected_completion = "WAITING_PO_DATE"
+#         elif missing_parts_with_po_date or sub_po_dates:
+#             expected_completion = max(missing_parts_with_po_date + sub_po_dates)
+#         else:
+#             expected_completion = "UNKNOWN"
+
+#         if can_fulfill:
+#             max_build_possible = build.quantity
+#         else:
+#             max_build_possible = min(max_possible_counts) if max_possible_counts else 0
+
+#         results.append(
+#             {
+#                 "build": build.reference,
+#                 "build_id": build.id,
+#                 "description": build.title,
+#                 "can_fulfill": can_fulfill,
+#                 "max_build_possible": max_build_possible,
+#                 "expected_completion_date": expected_completion,
+#                 "parts": part_rows,
+#             }
+#         )
+
+#     print(f"🚀 Build impact calculated in {time() - s4:.2f}s")
+#     print(f"🔥 Total processing time: {time() - total_start:.2f}s")
+
+#     pending_pos = list(
+#         PurchaseOrder.objects.filter(status__in=active_po_statuses)
+#         .order_by("target_date")
+#         .values("id", "reference", "supplier__name", "target_date")
+#     )
+
+#     payload = {"results": results, "pending_pos": pending_pos}
+#     cache.set(cache_key, payload, timeout=60)
+
+#     print("💾 Result cached.")
+#     return JsonResponse(payload)
+
+
+# import json
+# from django.http import JsonResponse
+# from django.views.decorators.csrf import csrf_exempt
+# from django.contrib.auth.decorators import login_required
+# from order.models import PurchaseOrder, PurchaseOrderLineItem
+# from part.models import Part, SupplierPart
+# from company.models import ManufacturerPart
+
+
+# @csrf_exempt
+# @login_required
+# def assign_shortfalls_to_po(request):
+#     print("🔧 assign_shortfalls_to_po called")
+
+#     if request.method != "POST":
+#         return JsonResponse({"success": False, "message": "Invalid method"}, status=405)
+
+#     try:
+#         data = json.loads(request.body)
+#         po_id = data.get("selected_po")
+#         selected_keys = data.get("selected_parts", [])
+
+#         print(f"📦 Received PO ID: {po_id}")
+#         print(f"🧩 Selected Keys: {selected_keys}")
+
+#         if not po_id or not selected_keys:
+#             print("❌ Missing PO ID or selected parts")
+#             return JsonResponse({"success": False, "message": "Missing PO or parts."}, status=400)
+
+#         try:
+#             po = PurchaseOrder.objects.get(id=po_id)
+#             print(f"✅ Found PO: {po}")
+#         except PurchaseOrder.DoesNotExist:
+#             return JsonResponse({"success": False, "message": "PO not found"}, status=404)
+
+#         assigned_items = []
+#         for key in selected_keys:
+#             try:
+#                 build_id, part_id = key.split("::")
+#                 shortfall_key = f"shortfall_{build_id}_{part_id}"
+#                 shortfall_qty = Decimal(str(data.get(shortfall_key, 0)).strip())
+                
+#                 # ✔️ CORRECT — we now know build_id and part_id
+#                 price_key = f"price_{build_id}_{part_id}"
+#                 purchase_price = Decimal(str(data.get(price_key, 0)).strip() or "0")
+
+#                 print(f"➡️ Processing key: {key} → {shortfall_qty}")
+
+#                 if shortfall_qty <= 0:
+#                     print(f"⚠️ Skipping zero/negative shortfall: {shortfall_qty}")
+#                     continue
+
+#                 part = Part.objects.get(id=part_id)
+
+#                 supplier_part = SupplierPart.objects.filter(part=part, supplier=po.supplier).first()
+
+#                 if not supplier_part:
+#                     manufacturer_part = getattr(part, 'manufacturer_part', None)
+#                     if not manufacturer_part:
+#                         manufacturer_part = ManufacturerPart.objects.filter(part=part).first()
+
+#                     sku = part.IPN or part.name or "AUTO-GEN"
+
+#                     supplier_part = SupplierPart.objects.create(
+#                         part=part,
+#                         supplier=po.supplier,
+#                         SKU=sku,
+#                         link="",
+#                         note=f"Auto-created for PO #{po.reference}",
+#                         manufacturer_part=manufacturer_part,
+#                     )
+#                     print(f"🆕 Created SupplierPart: {supplier_part}")
+
+#                 line_item, created = PurchaseOrderLineItem.objects.get_or_create(
+#                     order=po,
+#                     part=supplier_part,
+#                     defaults={
+#                         "quantity": shortfall_qty,
+#                         "purchase_price": purchase_price,
+#                         "purchase_price_currency": po.currency,
+#                     }
+#                 )
+
+#                 if not created:
+#                     line_item.quantity += shortfall_qty
+
+#                     # Update purchase price only if user provided one
+#                     if purchase_price > 0:
+#                         line_item.purchase_price = purchase_price
+
+#                     line_item.save()
+
+#                 print(f"✅ Assigned {shortfall_qty} of {supplier_part} to PO #{po.reference}")
+
+#                 assigned_items.append({
+#                     "build_id": build_id,
+#                     "part_id": part_id,
+#                     "qty": float(shortfall_qty),
+#                     "price": float(purchase_price),
+#                 })
+
+#             except Exception as e:
+#                 print(f"❌ Error for key {key}: {e}")
+#                 continue
+
+#         print("✅ Assignment complete.")
+#         return JsonResponse({"success": True, "assigned": assigned_items})
+
+#     except Exception as e:
+#         print(f"❌ Fatal error: {e}")
+#         return JsonResponse({"success": False, "message": str(e)}, status=500)
+
+
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from collections import defaultdict
 from datetime import date
 from django.db.models import Sum
 from django.core.cache import cache
+from decimal import Decimal
 
 from build.models import Build
 from order.models import PurchaseOrder
@@ -4808,7 +5270,62 @@ def purchase_order_build_impact(request):
 
     print(f"🧱 Parts loaded in {time() - s3:.2f}s")
 
+    # ──────────────────────────────────────────────────────────────────────
+    # STEP 3.5: Pre-load ALL substitute mappings for every build
+    #           so we can decide strategy BEFORE consuming stock.
+    # ──────────────────────────────────────────────────────────────────────
+    s35 = time()
+
+    # Cache: (build.part_id, sub_part_id) -> list of BomItemSubstitute objects
+    # Also ensure substitute part IDs are in working dicts
+    bom_sub_cache = {}   # key = (build_part_id, sub_part_id) → queryset of subs
+    for build in builds:
+        lines = [line for b, line in build_lines if b.id == build.id]
+        for item in lines:
+            part = item.part
+            if not part:
+                continue
+            cache_key_bom = (build.part_id, part.id)
+            if cache_key_bom not in bom_sub_cache:
+                bom_item = BomItem.objects.filter(part=build.part, sub_part=part).first()
+                bom_subs = list(bom_item.substitutes.all()) if bom_item else []
+                bom_sub_cache[cache_key_bom] = bom_subs
+
+                # Make sure substitute part IDs exist in working dicts
+                for s in bom_subs:
+                    sid = s.part.id
+                    if sid not in working_available:
+                        working_available[sid] = Decimal(
+                            getattr(s.part, "available_stock", 0) or 0
+                        )
+                    if sid not in working_incoming:
+                        working_incoming[sid] = Decimal(0)
+                    # Also add to parts_map if missing
+                    if sid not in parts_map:
+                        parts_map[sid] = {
+                            "part": s.part,
+                            "stock": working_available[sid],
+                        }
+
+    print(f"🔗 BOM substitutes pre-loaded in {time() - s35:.2f}s")
+
     # ------------------------ STEP 4: Build Impact Calculation ------------------------
+    # ═══════════════════════════════════════════════════════════════════════
+    #  KEY FIX: SUBSTITUTE-FIRST STRATEGY
+    #
+    #  Old behaviour:
+    #     main stock → main PO → substitutes
+    #
+    #  New behaviour:
+    #     substitutes (stock+PO) → main stock → main PO
+    #
+    #  WHY: When a build CAN be fulfilled by a substitute, we should
+    #        consume substitute stock first and PRESERVE the main part's
+    #        stock/incoming for later builds that do NOT have a substitute
+    #        option.  This prevents the "Assign Shortfalls" PO from being
+    #        wasted on builds that were already covered by substitutes.
+    # ═══════════════════════════════════════════════════════════════════════
+
     s4 = time()
     results = []
 
@@ -4836,26 +5353,17 @@ def purchase_order_build_impact(request):
             print("\n===================== PART CHECK =====================")
             print(f"Build: {build.reference} | Part: {part.name} (ID {pid})")
 
-            used_stock = min(working_available.get(pid, 0), need)
-            working_available[pid] -= used_stock
+            # ── Fetch pre-loaded substitutes ──
+            bom_subs = bom_sub_cache.get((build.part_id, pid), [])
 
-            remaining = need - used_stock
-            used_po = min(working_incoming.get(pid, 0), remaining)
-            working_incoming[pid] -= used_po
-
-            main_shortfall = max(Decimal(0), need - (used_stock + used_po))
-
-            print(f"➡ Main shortfall BEFORE subs: {main_shortfall}")
-
-            # Find substitutes
-            bom_item = BomItem.objects.filter(part=build.part, sub_part=part).first()
-            bom_subs = bom_item.substitutes.all() if bom_item else []
-
+            # ──────────────────────────────────────────────────
+            # PHASE 1: Try SUBSTITUTES first (stock then PO)
+            # ──────────────────────────────────────────────────
             sub_usage = {}
             total_sub_used = Decimal(0)
-            remaining_shortfall = main_shortfall
+            remaining_need_for_subs = need
 
-            if remaining_shortfall > 0 and bom_subs:
+            if bom_subs and remaining_need_for_subs > 0:
                 for s in bom_subs:
                     s_part = s.part
                     sid = s_part.id
@@ -4873,7 +5381,9 @@ def purchase_order_build_impact(request):
                             "MPN": getattr(s_part, "MPN", ""),
                             "required": float(required),
                             "used_available_stock": 0.0,
-                            "available_stock_total": float(parts_map.get(sid, {}).get("stock", 0)),
+                            "available_stock_total": float(
+                                parts_map.get(sid, {}).get("stock", 0)
+                            ),
                             "used_incoming_stock": 0.0,
                             "incoming_stock_total": float(incoming_stock.get(sid, 0)),
                             "virtual_stock": 0.0,
@@ -4881,40 +5391,60 @@ def purchase_order_build_impact(request):
                             "po_list": po_map.get(sid, []),
                         }
 
+                    # Substitute available stock
                     sub_stock = working_available[sid]
-                    use_stock = min(sub_stock, remaining_shortfall)
+                    use_stock = min(sub_stock, remaining_need_for_subs)
                     if use_stock > 0:
                         working_available[sid] -= use_stock
-                        remaining_shortfall -= use_stock
+                        remaining_need_for_subs -= use_stock
                         total_sub_used += use_stock
                         sub_usage[sid]["used_available_stock"] += float(use_stock)
                         sub_usage[sid]["virtual_stock"] += float(use_stock)
 
-                    if remaining_shortfall > 0:
+                    # Substitute incoming (PO) stock
+                    if remaining_need_for_subs > 0:
                         sub_po_stock = working_incoming[sid]
-                        use_po = min(sub_po_stock, remaining_shortfall)
+                        use_po = min(sub_po_stock, remaining_need_for_subs)
                         if use_po > 0:
                             working_incoming[sid] -= use_po
-                            remaining_shortfall -= use_po
+                            remaining_need_for_subs -= use_po
                             total_sub_used += use_po
                             sub_usage[sid]["used_incoming_stock"] += float(use_po)
                             sub_usage[sid]["virtual_stock"] += float(use_po)
 
-                    if remaining_shortfall <= 0:
+                    if remaining_need_for_subs <= 0:
                         break
 
-            # Convert to list
+            print(f"➡ After substitutes: covered {total_sub_used}, remaining need = {remaining_need_for_subs}")
+
+            # ──────────────────────────────────────────────────
+            # PHASE 2: Use MAIN part stock for whatever subs couldn't cover
+            # ──────────────────────────────────────────────────
+            remaining_after_subs = max(Decimal(0), need - total_sub_used)
+
+            used_stock = min(working_available.get(pid, 0), remaining_after_subs)
+            working_available[pid] -= used_stock
+
+            remaining = remaining_after_subs - used_stock
+            used_po = min(working_incoming.get(pid, 0), remaining)
+            working_incoming[pid] -= used_po
+
+            # ──────────────────────────────────────────────────
+            # PHASE 3: Calculate final shortfall
+            # ──────────────────────────────────────────────────
+            final_shortfall = max(Decimal(0), remaining_after_subs - (used_stock + used_po))
+
+            print(f"➡ Main stock used: {used_stock}, Main PO used: {used_po}")
+            print(f"➡ FINAL shortfall: {final_shortfall}")
+
+            # Convert substitute dict to list
             sub_list = list(sub_usage.values())
 
-            # REAL final shortfall
-            final_shortfall = max(Decimal(0), main_shortfall - total_sub_used)
-
-            # update sub rows
+            # Update sub rows with final shortfall info
             for entry in sub_list:
                 entry["shortfall"] = float(final_shortfall)
                 entry["can_fulfill"] = (final_shortfall == 0)
 
-            # IMPORTANT FIXED BLOCK
             reported_shortfall = float(final_shortfall)
             part_can_fulfill = (final_shortfall == 0)
 
@@ -4924,7 +5454,11 @@ def purchase_order_build_impact(request):
             virtual_stock = float(used_stock + used_po + total_sub_used)
 
             unit_required = required / build.quantity if build.quantity else required
-            max_possible = int((Decimal(used_stock + used_po + total_sub_used)) // unit_required) if unit_required > 0 else 0
+            max_possible = (
+                int((Decimal(used_stock + used_po + total_sub_used)) // unit_required)
+                if unit_required > 0
+                else 0
+            )
             max_possible_counts.append(max_possible)
 
             part_rows.append(
@@ -4938,10 +5472,11 @@ def purchase_order_build_impact(request):
                     },
                     "required": float(required),
                     "used_available_stock": float(used_stock),
-                    "available_stock_total": float(parts_map.get(pid, {}).get("stock", 0)),
+                    "available_stock_total": float(
+                        parts_map.get(pid, {}).get("stock", 0)
+                    ),
                     "used_incoming_stock": float(used_po),
                     "allocated": float(allocated),
-
                     "incoming_stock_total": float(incoming_stock.get(pid, 0)),
                     "virtual_stock": virtual_stock,
                     "shortfall": reported_shortfall,
@@ -5088,7 +5623,7 @@ def assign_shortfalls_to_po(request):
                 build_id, part_id = key.split("::")
                 shortfall_key = f"shortfall_{build_id}_{part_id}"
                 shortfall_qty = Decimal(str(data.get(shortfall_key, 0)).strip())
-                
+
                 # ✔️ CORRECT — we now know build_id and part_id
                 price_key = f"price_{build_id}_{part_id}"
                 purchase_price = Decimal(str(data.get(price_key, 0)).strip() or "0")
@@ -5151,6 +5686,10 @@ def assign_shortfalls_to_po(request):
             except Exception as e:
                 print(f"❌ Error for key {key}: {e}")
                 continue
+
+        # ── Invalidate the build impact cache so the next fetch gets fresh data ──
+        cache.delete("build_impact_report")
+        print("🗑️ Build impact cache cleared.")
 
         print("✅ Assignment complete.")
         return JsonResponse({"success": True, "assigned": assigned_items})
@@ -6745,6 +7284,168 @@ def get_valid_destination_name(order):
 
 
 
+# def generate_dtdc_for_order(order_id):
+#     print(f"\n🚀 [DTDC] Starting DTDC generation for order_id={order_id}")
+
+#     order = models.SalesOrder.objects.select_related(
+#         "customer"
+#     ).prefetch_related(
+#         "lines",
+#         "shipments"
+#     ).get(pk=order_id)
+
+#     print(f"📦 [DTDC] Order reference: {order.reference}")
+
+#     existing_shipments = order.shipments.all()
+#     print(f"📦 [DTDC] Existing shipments count: {existing_shipments.count()}")
+
+#     cust = order.customer
+#     addr = order.address or getattr(cust, "primary_address", None)
+
+#     if not addr:
+#         raise ValueError("No address found")
+
+#     pieces = []
+#     total_weight = 0.0
+
+#     for line in order.lines.all():
+#         price = line.total_line_price
+#         if not price:
+#             continue
+
+#         value = float(price.amount) if hasattr(price, "amount") else float(str(price))
+#         if value <= 0:
+#             continue
+
+#         pieces.append({
+#             "description": line.part.description if line.part else "Sales Order Item",
+#             "declared_value": str(value),
+#             "weight": 0.5,
+#             "height": 5,
+#             "length": 10,
+#             "width": 15,
+#         })
+#         total_weight += 0.5
+
+#     if not pieces:
+#         raise ValueError("No valid order lines")
+
+#     destination_name = get_valid_destination_name(order)
+
+#     payload = {
+#         "consignments": [{
+#             "customer_code": "AO4896",
+#             "service_type_id": "B2C PRIORITY",
+#             "load_type": "NON-DOCUMENT",
+#             "description": order.description or "Sales Order Dispatch",
+#             "consignment_type": "FORWARD",
+#             "commodity_id": "General Goods",
+#             "customer_reference_number": order.reference,
+#             "declared_value": float(order.total_price.amount),
+#             "dimension_unit": "cm",
+#             "length": 10,
+#             "width": 15,
+#             "height": 5,
+#             "weight_unit": "kg",
+#             "weight": total_weight,
+#             "num_pieces": str(len(pieces)),
+#             "origin_details": {
+#                 "name": "Vicharak Warehouse",
+#                 "phone": "+919773432774",
+#                 "address_line_1": "OFFICE NO. T-18, THIRD FLOOR, SHREE NILKANTH BUSINESS HUB",
+#                 "pincode": 395004,
+#                 "city": "Surat",
+#                 "state": "Gujarat",
+#             },
+#             "destination_details": {
+#                 "name": destination_name,
+#                 "phone": cust.phone,
+#                 "address_line_1": addr.line1,
+#                 "address_line_2": addr.line2 or "",
+#                 "pincode": addr.postal_code,
+#                 "city": addr.postal_city,
+#                 "state": addr.province,
+#             },
+#             "pieces_detail": pieces,
+#         }]
+#     }
+
+#     headers = {
+#         "Content-Type": "application/json",
+#         "api-key": "ff80cd3ece4fb2c2908530f75eb091",
+#     }
+
+#     res = requests.post(
+#         "https://dtdcapi.shipsy.io/api/customer/integration/consignment/softdata",
+#         headers=headers,
+#         data=json.dumps(payload),
+#         timeout=30,
+#     )
+
+#     # print res data
+#     print(f"📨 [DTDC] API Response Content: {res.json()}")
+    
+#     if res.status_code != 200:
+#         raise RuntimeError(res.text)
+
+#     data = res.json()["data"][0]
+#     if not data.get("success"):
+#         raise RuntimeError(data.get("message"))
+
+#     awb = data["reference_number"]
+#     print(f"🚚 [DTDC] AWB generated: {awb}")
+
+#     courier, _ = models.CourierCompany.objects.get_or_create(company_name="DTDC")
+
+#     # 🔁 UPDATE EMPTY SHIPMENT IF EXISTS
+#     pending_shipment = existing_shipments.filter(
+#         Q(tracking_number__isnull=True) | Q(tracking_number="")
+#     ).order_by("id").first()
+
+#     if pending_shipment:
+#         pending_shipment.tracking_number = awb
+#         pending_shipment.courier_company = courier
+#         pending_shipment.save()
+
+#         shipment = pending_shipment
+#         shipment_ref = shipment.reference
+
+#         print(f"✏️ [DTDC] Updated existing shipment | {shipment_ref}")
+
+#     else:
+#         # 🔍 Find previous shipment WITH invoice number
+#         previous_shipment = existing_shipments.filter(
+#             invoice_number__isnull=False
+#         ).exclude(invoice_number="").order_by("-id").first()
+
+#         invoice_number = (
+#             previous_shipment.invoice_number if previous_shipment else None
+#         )
+
+#         # ➕ CREATE NEW SHIPMENT
+#         next_index = existing_shipments.count() + 1
+#         shipment_ref = f"{order.reference}-S{next_index}"
+
+#         shipment = models.SalesOrderShipment.objects.create(
+#             order=order,
+#             reference=shipment_ref,
+#             tracking_number=awb,
+#             courier_company=courier,
+#             invoice_number=invoice_number,  # ✅ reused safely
+#         )
+
+#         print(
+#             f"➕ [DTDC] New shipment created | {shipment_ref} | invoice={invoice_number}"
+#         )
+
+#     return {
+#         "order_id": order.id,
+#         "shipment_id": shipment.id,
+#         "shipment_reference": shipment_ref,
+#         "tracking_number": awb,
+#         "status": "created",
+#     }
+
 def generate_dtdc_for_order(order_id):
     print(f"\n🚀 [DTDC] Starting DTDC generation for order_id={order_id}")
 
@@ -6766,8 +7467,10 @@ def generate_dtdc_for_order(order_id):
     if not addr:
         raise ValueError("No address found")
 
-    pieces = []
+    # ✅ Aggregate all lines into a single piece
     total_weight = 0.0
+    total_declared_value = 0.0
+    descriptions = []
 
     for line in order.lines.all():
         price = line.total_line_price
@@ -6778,18 +7481,24 @@ def generate_dtdc_for_order(order_id):
         if value <= 0:
             continue
 
-        pieces.append({
-            "description": line.part.description if line.part else "Sales Order Item",
-            "declared_value": str(value),
-            "weight": 0.5,
-            "height": 5,
-            "length": 10,
-            "width": 15,
-        })
+        total_declared_value += value
         total_weight += 0.5
 
-    if not pieces:
+        desc = line.part.description if line.part else "Sales Order Item"
+        descriptions.append(desc)
+
+    if total_weight == 0:
         raise ValueError("No valid order lines")
+
+    # ✅ Single consolidated piece regardless of how many line items exist
+    pieces = [{
+        "description": ", ".join(descriptions[:3]) or "Sales Order Items",
+        "declared_value": str(round(total_declared_value, 2)),
+        "weight": round(total_weight, 2),
+        "height": 5,
+        "length": 10,
+        "width": 15,
+    }]
 
     destination_name = get_valid_destination_name(order)
 
@@ -6808,8 +7517,8 @@ def generate_dtdc_for_order(order_id):
             "width": 15,
             "height": 5,
             "weight_unit": "kg",
-            "weight": total_weight,
-            "num_pieces": str(len(pieces)),
+            "weight": round(total_weight, 2),  # ✅ aggregated weight
+            "num_pieces": "1",                  # ✅ always 1
             "origin_details": {
                 "name": "Vicharak Warehouse",
                 "phone": "+919773432774",
@@ -6827,7 +7536,7 @@ def generate_dtdc_for_order(order_id):
                 "city": addr.postal_city,
                 "state": addr.province,
             },
-            "pieces_detail": pieces,
+            "pieces_detail": pieces,            # ✅ single piece
         }]
     }
 
@@ -6843,9 +7552,8 @@ def generate_dtdc_for_order(order_id):
         timeout=30,
     )
 
-    # print res data
     print(f"📨 [DTDC] API Response Content: {res.json()}")
-    
+
     if res.status_code != 200:
         raise RuntimeError(res.text)
 
@@ -6892,7 +7600,7 @@ def generate_dtdc_for_order(order_id):
             reference=shipment_ref,
             tracking_number=awb,
             courier_company=courier,
-            invoice_number=invoice_number,  # ✅ reused safely
+            invoice_number=invoice_number,
         )
 
         print(

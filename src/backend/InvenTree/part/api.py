@@ -1353,6 +1353,7 @@ class PartList(PartMixin, BulkUpdateMixin, DataExportViewMixin, ListCreateAPI):
         'supplier_parts__SKU',
         'tags__name',
         'tags__slug',
+        'MPN'
     ]
 
 

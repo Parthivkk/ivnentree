@@ -488,27 +488,60 @@ from rest_framework.exceptions import PermissionDenied
 class StockLocationDetail(StockLocationMixin, CustomRetrieveUpdateDestroyAPI):
     """API endpoint for detail view of StockLocation object."""
 
+    # def get_object(self):
+    #     obj = super().get_object()
+    #     user = self.request.user
+    #     print(f"➡️ StockLocationDetail.get_object() called - ID: {obj.id}, User: {user}")
+
+    #     # Check if location is "Stock" or a child of "Stock"
+    #     try:
+    #         stock_root = StockLocation.objects.get(name="Stock")
+    #     except StockLocation.DoesNotExist:
+    #         stock_root = None
+
+    #     is_stock_location = stock_root and (obj == stock_root or obj in stock_root.get_descendants())
+
+    #     if is_stock_location:
+    #         # Only allow admins or Stock Viewers
+    #         if not (user.is_superuser or user.is_staff or user.groups.filter(name="Stock viewers").exists()):
+    #             print(f"❌ Access denied for location {obj.name} to user {user}")
+    #             raise PermissionDenied("You do not have permission to view this stock location.")
+
+    #     print(f"✅ Access granted for location {obj.name} to user {user}")
+    #     return obj
+    
     def get_object(self):
         obj = super().get_object()
         user = self.request.user
-        print(f"➡️ StockLocationDetail.get_object() called - ID: {obj.id}, User: {user}")
 
-        # Check if location is "Stock" or a child of "Stock"
-        try:
-            stock_root = StockLocation.objects.get(name="Stock")
-        except StockLocation.DoesNotExist:
-            stock_root = None
+        print(f"\n➡️ StockLocationDetail.get_object() called")
+        print(f"   ├─ Location: {obj.name} (ID: {obj.id})")
+        print(f"   └─ User: {user.username}")
 
-        is_stock_location = stock_root and (obj == stock_root or obj in stock_root.get_descendants())
+        allowed = can_view_location(user, obj)
 
-        if is_stock_location:
-            # Only allow admins or Stock Viewers
-            if not (user.is_superuser or user.is_staff or user.groups.filter(name="Stock viewers").exists()):
-                print(f"❌ Access denied for location {obj.name} to user {user}")
-                raise PermissionDenied("You do not have permission to view this stock location.")
+        print(f"   ├─ User Allowed? → {allowed}")
+        print(f"   └─ Ancestors: {[p.name for p in obj.get_ancestors()]}")
 
-        print(f"✅ Access granted for location {obj.name} to user {user}")
-        return obj
+        # If allowed → return full object
+        if allowed:
+            print(f"✅ FULL ACCESS GRANTED: User '{user.username}' can view '{obj.name}'")
+            return obj
+
+        # ---- SOFT MASK ----
+        print(f"⚠️ LIMITED ACCESS MODE: User '{user.username}' cannot view full details of '{obj.name}'")
+
+        masked = obj  # clone if needed
+
+        masked.name = "🔒 Restricted"
+        masked.description = "Access restricted."
+        masked.parent = None
+
+        if hasattr(masked, "pathstring"):
+            masked.pathstring = None
+
+        return masked    
+
 
     def destroy(self, request, *args, **kwargs):
         """Delete a Stock location instance via the API."""
@@ -1041,13 +1074,27 @@ class StockApiMixin:
         queryset = super().get_queryset(*args, **kwargs)
         queryset = StockSerializers.StockItemSerializer.annotate_queryset(queryset)
 
-        # 🔒 REGION SECURITY — USA USERS SEE ONLY USA STOCK
+        # 🔒 REGION SECURITY
         user = self.request.user
 
+        # USA USERS
         if user.groups.filter(name="USA").exists():
             queryset = queryset.filter(
                 Q(location__name__icontains="USA") |
                 Q(location__description__icontains="USA")
+            ).distinct()
+
+        # UK USERS
+        elif user.groups.filter(name="UK").exists():
+            queryset = queryset.filter(
+                Q(location__name__icontains="UK") |
+                Q(location__description__icontains="UK") |
+                Q(location__name__icontains="United Kingdom") |
+                Q(location__description__icontains="United Kingdom") |
+                Q(location__name__icontains="GB") |
+                Q(location__description__icontains="GB") |
+                Q(location__name__icontains="United Kingdom (UK)") |
+                Q(location__description__icontains="United Kingdom (UK)") 
             ).distinct()
 
         return queryset

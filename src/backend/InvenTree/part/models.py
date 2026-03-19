@@ -1293,8 +1293,8 @@ class Part(
     )
     MPN = models.CharField(
         max_length=250,
-        blank=False,
-        null=False,
+        blank=True,
+        null=True,
         verbose_name=_('MPN'),
         help_text=_('Manufacturer Part Number'),
     )

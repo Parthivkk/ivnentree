@@ -105,6 +105,7 @@ import PartAllocationPanel from './PartAllocationPanel';
 import PartPricingPanel from './PartPricingPanel';
 import PartStocktakeDetail from './PartStocktakeDetail';
 import PartSupplierDetail from './PartSupplierDetail';
+import PartManufacturerDetail from './PartManufacturerDetail';
 import HtmlViewerPanel from '../../tables/part/HtmlViewerPanel';
 import PartProjectsTable from '../../tables/part/PartProjectsTable';
 import ComponentVerificationChecklist from '../../tables/part/ComponentVerificationChecklist';
@@ -190,6 +191,9 @@ export default function PartDetail() {
       data.latest_serial_number = serials.latest;
     }
 
+    const displayMPN = part?.manufacturer_parts?.[0]?.MPN || part?.MPN || '';
+    data.display_mpn = displayMPN;
+
     // Top left - core part information
     const tl: DetailsField[] = [
       {
@@ -246,14 +250,22 @@ export default function PartDetail() {
         label: t`Category`,
         model: ModelType.partcategory
       },
+      // {
+      //   type: 'string',
+      //   name: 'MPN',
+      //   label: t`MPN`,
+      //   icon: 'description',
+      //   copy: true
+      // },
+
       {
         type: 'string',
-        name: 'MPN',
+        name: 'display_mpn',
         label: t`MPN`,
         icon: 'description',
-        copy: true
+        copy: true,
+        hidden: !displayMPN
       },
-
       {
         type: 'link',
         name: 'default_location',
@@ -638,6 +650,18 @@ export default function PartDetail() {
         )
       },
       {
+        name: 'manufacturer_parts',
+        label: t`Manufacturer Parts`,
+        icon: <IconTruckDelivery />,
+        hidden:
+          !part.purchaseable,
+        content: part.pk ? (
+          <PartManufacturerDetail partId={part.pk} />
+        ) : (
+          <Skeleton />
+        )
+      },
+      {
         name: 'order_summary',
         label: t`Order Summary`,
         icon: <IconFileInvoice />,
@@ -713,7 +737,7 @@ export default function PartDetail() {
         model_type: ModelType.part,
         model_id: part?.pk
       }),
-       {
+      {
         name: 'html_viewer',
         label: t`HTML Viewer`,
         icon: <IconFileText />,
@@ -939,7 +963,7 @@ export default function PartDetail() {
     fields: duplicatePartFields,
     initialData: {
       ...part,
-      name:'',
+      name: '',
       active: true,
       locked: false
     },

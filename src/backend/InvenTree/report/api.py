@@ -223,22 +223,28 @@ class LabelPrint(GenericAPIView):
             output=None,
         )
 # Track label generation for each part in the LabelGenerationRecord
-        for part in items_to_print:  # Loop through each part object
-            # Check if a LabelGenerationRecord for this part and template already exists
+        # Track label generation for each item in the LabelGenerationRecord
+        for item in items_to_print:
+            # Check if item is a stock item or a part
+            if hasattr(item, 'part'):
+                # It's a stock item — resolve the actual part
+                actual_part = item.part
+            else:
+                # It's a part directly
+                actual_part = item
+
             label_record, created = LabelGenerationRecord.objects.update_or_create(
                 user=user,
-                part_id=part.pk,  # Store the part's primary key (pk), not the part object
+                part_id=actual_part.pk,
                 template_name=template.name,
                 defaults={
-                    'generated_at': timezone.now(),  # Update the generated_at field if the record is updated
+                    'generated_at': timezone.now(),
                 }
             )
             if created:
-                # If a new record was created
-                print(f"Created new label generation record for part {part.pk} using template {template.name}")
+                print(f"Created new label generation record for part {actual_part.pk} using template {template.name}")
             else:
-                # If an existing record was updated
-                print(f"Updated label generation record for part {part.pk} using template {template.name}")
+                print(f"Updated label generation record for part {actual_part.pk} using template {template.name}")
         # FIXED: Extract toggle values from request data and combine with plugin options
         base_options = {
             'include_mpn': request.data.get('include_mpn', False),
@@ -246,7 +252,7 @@ class LabelPrint(GenericAPIView):
             'include_description': request.data.get('include_description', False),
             'include_stock_location': request.data.get('include_stock_location', False),
             'include_quantity': request.data.get('include_quantity', False),
-            # ✅ ADD THIS LINE
+            # :white_check_mark: ADD THIS LINE
             'include_substitute_parts': request.data.get('include_substitute_parts', False),
 
         }
@@ -274,7 +280,6 @@ class LabelPrint(GenericAPIView):
         output.refresh_from_db()
 
         return Response(DataOutputSerializer(output).data, status=201)
-
 
 class LabelTemplateList(TemplatePermissionMixin, ListCreateAPI):
     """API endpoint for viewing list of LabelTemplate objects."""

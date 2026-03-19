@@ -48,10 +48,10 @@ export function ApiFormField({
   const { value, ref } = field;
 
   // Log definition and field for debugging
-  console.log("Field Name:", fieldName);
-  console.log("Field Definition:", definition);
-  console.log("Controller:", controller);
-  console.log("Field Value:", value);
+  // console.log("Field Name:", fieldName);
+  // console.log("Field Definition:", definition);
+  // console.log("Controller:", controller);
+  // console.log("Field Value:", value);
 
   useEffect(() => {
     if (

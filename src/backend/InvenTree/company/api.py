@@ -54,11 +54,22 @@ class CompanyList(DataExportViewMixin, ListCreateAPI):
         # 🔒 REGION SECURITY
         user = self.request.user
 
+        # USA USERS
         if user.groups.filter(name="USA").exists():
             queryset = queryset.filter(
                 Q(addresses__country__icontains="United States") |
                 Q(addresses__country__icontains="USA") |
                 Q(addresses__country__icontains="United States of America")
+            ).distinct()
+
+        # UK USERS
+        elif user.groups.filter(name="UK").exists():
+            queryset = queryset.filter(
+                Q(addresses__country__icontains="United Kingdom") |
+                Q(addresses__country__icontains="UK") |
+                Q(addresses__country__icontains="United Kingdom (UK)") |
+                Q(addresses__country__icontains="Great Britain") |
+                Q(addresses__country__icontains="GB")
             ).distinct()
 
         return queryset

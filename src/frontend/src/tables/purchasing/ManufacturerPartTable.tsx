@@ -94,7 +94,7 @@ export function ManufacturerPartTable({
 
   const tableActions = useMemo(() => {
     const can_add =
-      user.hasAddRole(UserRoles.purchase_order) &&
+      // user.hasAddRole(UserRoles.purchase_order) &&
       user.hasAddRole(UserRoles.part);
 
     return [

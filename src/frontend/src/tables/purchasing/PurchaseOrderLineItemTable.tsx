@@ -1,7 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { Text } from '@mantine/core';
-import { IconFileArrowLeft, IconSquareArrowRight } from '@tabler/icons-react';
+import { IconFileArrowLeft, IconFileSpreadsheet, IconSquareArrowRight } from '@tabler/icons-react';
 import { useCallback, useMemo, useState } from 'react';
+import * as XLSX from 'xlsx';
 
 import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
 import { ModelType } from '@lib/enums/ModelType';
@@ -286,29 +287,37 @@ export function PurchaseOrderLineItemTable({
         )
       },
       {
-        accessor: 'unit_tax',
-        title: t`Unit Tax / Charges`,
-        sortable: true,
+        accessor: 'duty_charge_inr',
+        title: t`Duty Charge (INR)`,
+        sortable: false,
         render: (record: any) => (
           <CurrencyWithTooltip
-            value={record.unit_tax}
-            currency={record.purchase_price_currency || currency}
-            exchangeRate={order?.exchange_rate}
+            value={record.duty_charge_inr}
+            currency={'INR'}
           />
         )
       },
       {
-        accessor: 'purchase_price_with_tax',
-        title: t`Unit Price (with Tax)`,
-        sortable: true,
+        accessor: 'gst_percent',
+        title: t`GST (%)`,
+        sortable: false,
+        render: (record: any) => (
+          record.gst_percent != null ? `${record.gst_percent}%` : '-'
+        )
+      },
+      {
+        accessor: 'landed_purchase_price',
+        title: t`Unit Price ( Including Duty and GST )`,
+        sortable: false,
         render: (record: any) => (
           <CurrencyWithTooltip
-            value={record.purchase_price_with_tax}
+            value={record.landed_purchase_price}
             currency={record.purchase_price_currency || currency}
             exchangeRate={order?.exchange_rate}
           />
         )
       },
+          
       {
         accessor: 'total_price',
         title: t`Total Price`,
@@ -322,12 +331,12 @@ export function PurchaseOrderLineItemTable({
         )
       },
       {
-        accessor: 'total_price_with_tax',
-        title: t`Total Price (with Tax)`,
-        sortable: true,
+        accessor: 'total_landed_price',
+        title: t`Total Price ( Including Duty and GST )`,
+        sortable: false,
         render: (record: any) => (
           <CurrencyWithTooltip
-            value={record.total_price_with_tax}
+            value={record.total_landed_price}
             currency={record.purchase_price_currency || currency}
             exchangeRate={order?.exchange_rate}
           />
@@ -465,9 +474,30 @@ export function PurchaseOrderLineItemTable({
     [orderId, user, orderOpen, orderPlaced]
   );
 
+  const downloadExcel = useCallback(() => {
+    const records = table.records ?? [];
+    const rows = records.map((record: any) => ({
+      'Part Name (Vicharak Number)': record.part_detail?.name ?? record.part_detail?.IPN ?? '-',
+      'MPN': record.supplier_part_detail?.MPN ?? '-',
+      'QTY': record.quantity ?? 0,
+      'Price': record.purchase_price ?? '-',
+      'Total Price': record.total_price ?? '-'
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Line Items');
+    XLSX.writeFile(wb, `PO-${orderId}-line-items.xlsx`);
+  }, [table.records, orderId]);
+
   // Custom table actions
   const tableActions = useMemo(() => {
     return [
+      <ActionButton
+        key='download-excel'
+        tooltip={t`Download Excel`}
+        icon={<IconFileSpreadsheet />}
+        onClick={downloadExcel}
+      />,
         <PrintingActions
         key="print-po-parts"
         modelType={ModelType.part}
@@ -509,7 +539,7 @@ export function PurchaseOrderLineItemTable({
         hidden={!orderPlaced || !user.hasChangeRole(UserRoles.purchase_order)}
       />
     ];
-  }, [orderId, user, table, orderOpen, orderPlaced]);
+  }, [orderId, user, table, orderOpen, orderPlaced, downloadExcel]);
 
   return (
     <>

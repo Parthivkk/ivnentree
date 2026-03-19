@@ -41,7 +41,7 @@ export function usePartFields({ create = false, modal }: { create?: boolean; mod
       },
 
       // IPN: {},
-      MPN: {},
+      // MPN: {},
       description: {},
       revision: {},
       revision_of: {

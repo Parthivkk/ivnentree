@@ -46,6 +46,23 @@ export function useApiFormModal(props: ApiFormModalProps) {
       onFormError: (error: any, form) => {
         props.onFormError?.(error, form);
       }
+      // onFormSuccess: (data, form) => {
+      //   console.log("FORM SUCCESS RESPONSE:", data);
+      //   console.log("FORM VALUES SENT:", form?.getValues());
+
+      //   if (props.checkClose?.(data, form) ?? true) {
+      //     modalClose.current();
+      //   }
+
+      //   props.onFormSuccess?.(data, form);
+      // },
+
+      // onFormError: (error: any, form) => {
+      //   console.log("FORM ERROR:", error);
+      //   console.log("FORM VALUES SENT:", form?.getValues());
+
+      //   props.onFormError?.(error, form);
+      // }
     }),
     [props]
   );
