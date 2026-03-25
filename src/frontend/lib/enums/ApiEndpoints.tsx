@@ -196,6 +196,8 @@ export enum ApiEndpoints {
 
   build_impact = '/api/order/po/build-impact/',
   assign_shortfalls = '/api/order/po/assign-shortfalls/',
+  virtual_build_allocations = '/api/build/virtual-allocations/',
+  build_auto_virtual_receive = 'build/:id/auto-virtual-receive/',
 
   sales_order_shipment_complete = 'order/so/shipment/:id/ship/',
 

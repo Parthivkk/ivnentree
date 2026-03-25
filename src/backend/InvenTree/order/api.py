@@ -5237,15 +5237,68 @@ def purchase_order_build_impact(request):
 
     # ------------------------ STEP 2: Load Build Lines ------------------------
     s2 = time()
-    builds = Build.objects.filter(status__in=active_build_statuses).order_by("target_date", "id")
+    builds_qs = Build.objects.filter(status__in=active_build_statuses).order_by("target_date", "id")
 
+    # Convert to list so we can re-sort after virtual allocation data is loaded
+    builds_list = list(builds_qs)
     build_lines = []
-    for build in builds:
+    for build in builds_list:
         items = build.build_lines.all() if hasattr(build, "build_lines") else build.lines.all()
         for line in items:
             build_lines.append((build, line))
 
     print(f"📋 Build lines loaded in {time() - s2:.2f}s")
+
+    # ------------------------ STEP 2.5: Load Virtual Allocations ------------------------
+    # Pre-load all unconverted VirtualBuildAllocation records keyed by build_line_id.
+    # These represent PO stock that has been "virtually received" and reserved for a
+    # specific build — other builds cannot claim this stock.
+    from build.models import VirtualBuildAllocation
+    from datetime import date as date_type
+
+    virtual_alloc_qs = VirtualBuildAllocation.objects.filter(
+        converted=False
+    ).select_related('build_line', 'build_line__build', 'po_line__order', 'po_line__part__part')
+
+    # Map: build_line_id -> list of virtual allocation records
+    virtual_alloc_by_line = defaultdict(list)
+    # Map: part_id -> total virtually allocated qty (to deduct from working_incoming)
+    virtual_alloc_by_part = defaultdict(Decimal)
+    # Set of build IDs that have at least one virtual allocation
+    build_ids_with_virtual = set()
+
+    for va in virtual_alloc_qs:
+        virtual_alloc_by_line[va.build_line_id].append(va)
+        part = va.po_line.part.part if va.po_line.part and va.po_line.part.part else None
+        if part:
+            virtual_alloc_by_part[part.id] += Decimal(va.quantity)
+        if va.build_line and va.build_line.build_id:
+            build_ids_with_virtual.add(va.build_line.build_id)
+
+    print(f"🔒 Virtual allocations loaded: {len(virtual_alloc_by_line)} build lines with virtual stock")
+    print(f"🏆 Builds with virtual priority: {build_ids_with_virtual}")
+
+    # ── Re-sort: builds WITH virtual allocations come first (priority guaranteed),
+    #             then remaining builds by target_date (already in order from queryset).
+    # This ensures virtual-allocated stock is consumed for the right builds before
+    # other builds can claim it in the simulation.
+    _far_future = date_type(9999, 12, 31)
+    builds = sorted(
+        builds_list,
+        key=lambda b: (
+            0 if b.id in build_ids_with_virtual else 1,  # virtual-allocated builds first
+            b.target_date if b.target_date else _far_future,
+            b.id,
+        )
+    )
+
+    # Rebuild build_lines in the new priority order
+    _build_lines_map: dict = {}
+    for build_obj, line in build_lines:
+        _build_lines_map.setdefault(build_obj.id, []).append((build_obj, line))
+    build_lines = []
+    for b in builds:
+        build_lines.extend(_build_lines_map.get(b.id, []))
 
     # ------------------------ STEP 3: Load Parts ------------------------
     s3 = time()
@@ -5267,6 +5320,12 @@ def purchase_order_build_impact(request):
             working_incoming[pid] = Decimal(0)
         if pid not in working_available:
             working_available[pid] = Decimal(0)
+
+    # Deduct virtually-allocated PO stock from working_incoming so that other builds
+    # cannot claim stock that has already been reserved via a VirtualBuildAllocation.
+    for pid, virt_qty in virtual_alloc_by_part.items():
+        if pid in working_incoming:
+            working_incoming[pid] = max(Decimal(0), working_incoming[pid] - virt_qty)
 
     print(f"🧱 Parts loaded in {time() - s3:.2f}s")
 
@@ -5348,10 +5407,16 @@ def purchase_order_build_impact(request):
             pid = part.id
             required = Decimal(item.quantity)
             allocated = Decimal(item.allocated_quantity())
-            need = required - allocated
+
+            # Sum virtual allocations for this specific build line
+            virtual_allocs_for_line = virtual_alloc_by_line.get(item.pk, [])
+            virtual_allocated = sum(Decimal(va.quantity) for va in virtual_allocs_for_line)
+
+            need = max(Decimal(0), required - allocated - virtual_allocated)
 
             print("\n===================== PART CHECK =====================")
             print(f"Build: {build.reference} | Part: {part.name} (ID {pid})")
+            print(f"  virtual_allocated={virtual_allocated}")
 
             # ── Fetch pre-loaded substitutes ──
             bom_subs = bom_sub_cache.get((build.part_id, pid), [])
@@ -5477,6 +5542,7 @@ def purchase_order_build_impact(request):
                     ),
                     "used_incoming_stock": float(used_po),
                     "allocated": float(allocated),
+                    "virtual_allocated": float(virtual_allocated),
                     "incoming_stock_total": float(incoming_stock.get(pid, 0)),
                     "virtual_stock": virtual_stock,
                     "shortfall": reported_shortfall,
@@ -5484,6 +5550,15 @@ def purchase_order_build_impact(request):
                     "final_shortfall": reported_shortfall,
                     "po_list": po_map.get(pid, []),
                     "substitutes_used": sub_list,
+                    "virtual_alloc_details": [
+                        {
+                            "id": va.pk,
+                            "po_line_id": va.po_line_id,
+                            "po_reference": va.po_line.order.reference if va.po_line else "",
+                            "quantity": float(va.quantity),
+                        }
+                        for va in virtual_allocs_for_line
+                    ],
                 }
             )
 
@@ -5554,6 +5629,7 @@ def purchase_order_build_impact(request):
         else:
             max_build_possible = min(max_possible_counts) if max_possible_counts else 0
 
+        has_virtual = build.id in build_ids_with_virtual
         results.append(
             {
                 "build": build.reference,
@@ -5562,9 +5638,14 @@ def purchase_order_build_impact(request):
                 "can_fulfill": can_fulfill,
                 "max_build_possible": max_build_possible,
                 "expected_completion_date": expected_completion,
+                "has_virtual_allocation": has_virtual,
                 "parts": part_rows,
             }
         )
+
+    # Attach priority rank (1 = highest) so frontend can display it
+    for rank, r in enumerate(results, start=1):
+        r["priority_rank"] = rank
 
     print(f"🚀 Build impact calculated in {time() - s4:.2f}s")
     print(f"🔥 Total processing time: {time() - total_start:.2f}s")

@@ -3365,6 +3365,7 @@ import {
   MantineColor,
   Center,
   rem,
+  Modal,
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import {
@@ -3397,13 +3398,24 @@ interface BuildData {
   can_fulfill: boolean;
   max_build_possible: number;
   expected_completion_date?: string | null;
+  has_virtual_allocation?: boolean;
+  priority_rank?: number;
   parts: PartData[];
+}
+
+interface VirtualAllocDetail {
+  id: number;
+  po_line_id: number;
+  po_reference: string;
+  quantity: number;
 }
 
 interface PartData {
   part?: { id: number; name: string; description?: string; MPN?: string };
   required: number;
   allocated: number;
+  virtual_allocated?: number;
+  virtual_alloc_details?: VirtualAllocDetail[];
   used_available_stock: number;
   available_stock_total: number;
   used_incoming_stock: number;
@@ -3452,7 +3464,9 @@ const getPartStatus = (part: PartData): StatusBadgeProps => {
   const hasPO = (part.incoming_stock_total ?? 0) > 0;
   const usedStock = (part.used_available_stock ?? 0) > 0;
   const hasStock = (part.available_stock_total ?? 0) > 0;
-  if (shortfall === 0 && !usedPO && !hasPO) return { label: t`IN STOCK`, color: "green", variant: "light", code: 'ok' };
+  const virtualAllocated = (part.virtual_allocated ?? 0) > 0;
+  if (shortfall === 0 && !usedPO && !hasPO && !virtualAllocated) return { label: t`IN STOCK`, color: "green", variant: "light", code: 'ok' };
+  if (shortfall === 0 && virtualAllocated) return { label: t`VIRTUALLY RECEIVED`, color: "violet", variant: "filled", code: 'ordered' };
   if (shortfall === 0 && (usedPO || hasPO)) return { label: t`ON ORDER`, color: "blue", variant: "light", code: 'ordered' };
   if (shortfall > 0 && hasPO) return { label: t`PARTIALLY ON ORDER`, color: "orange", variant: "outline", code: 'issue' };
   if (shortfall > 0 && (usedStock || hasStock) && !hasPO) return { label: t`PARTIALLY STOCKED`, color: "yellow", variant: "outline", code: 'issue' };
@@ -3460,11 +3474,19 @@ const getPartStatus = (part: PartData): StatusBadgeProps => {
 };
 
 const getBuildStatus = (build: BuildData): StatusBadgeProps => {
+  // VIRTUALLY RECEIVED: build has virtual allocations AND all parts are fully covered
+  // (shortfall === 0 for every part, with virtual allocations covering the gap)
+  if (build.has_virtual_allocation && build.parts.every(p => (p.shortfall ?? 0) === 0)) {
+    return { label: t`VIRTUALLY RECEIVED`, color: "violet", variant: "filled", code: 'ordered' };
+  }
   if (build.can_fulfill) {
     return build.parts.some(p => (p.used_incoming_stock ?? 0) > 0)
       ? { label: t`ON ORDER`, color: "blue", variant: "light", code: 'ordered' }
       : { label: t`IN STOCK`, color: "green", variant: "light", code: 'ok' };
   }
+  // Partially virtually received: has virtual allocs but still some shortfall
+  if (build.has_virtual_allocation)
+    return { label: t`PARTIALLY VIRTUAL`, color: "violet", variant: "outline", code: 'ordered' };
   if (build.parts.some(p => p.shortfall > 0 && (p.available_stock_total ?? 0) === 0 && (p.incoming_stock_total ?? 0) === 0))
     return { label: t`NOT STOCKED`, color: "red", variant: "outline", code: 'issue' };
   if (build.parts.some(p => (p.incoming_stock_total ?? 0) > 0))
@@ -3510,7 +3532,7 @@ const buildShortfallCSVRows = (builds: BuildData[]): string[][] => {
 };
 
 // --- BUILD ROW ---
-const BuildRow = memo(({ build, isExpanded, onToggleExpand, expandedPo, onTogglePo, expandedSubPo, onToggleSubPo, getPoUrl, getPartUrl, isSelected, onToggleSelect, showSelection }: any) => {
+const BuildRow = memo(({ build, isExpanded, onToggleExpand, expandedPo, onTogglePo, expandedSubPo, onToggleSubPo, getPoUrl, getPartUrl, isSelected, onToggleSelect, showSelection, onVirtualReceive }: any) => {
   const buildStatus = getBuildStatus(build);
   const [partFilter, setPartFilter] = useState<string>('all');
 
@@ -3531,7 +3553,7 @@ const BuildRow = memo(({ build, isExpanded, onToggleExpand, expandedPo, onToggle
     downloadCSV(`${build.build}_shortfall_parts.csv`, rows);
   }, [build]);
 
-  const colSpanTotal = showSelection ? 8 : 7;
+  const colSpanTotal = showSelection ? 9 : 8;
 
   return (
     <React.Fragment>
@@ -3543,6 +3565,19 @@ const BuildRow = memo(({ build, isExpanded, onToggleExpand, expandedPo, onToggle
           <ActionIcon variant="transparent" color="gray" onClick={() => onToggleExpand(build.build_id)}>
             {isExpanded ? <IconChevronDown size={18} /> : <IconChevronRight size={18} />}
           </ActionIcon>
+        </Table.Td>
+        <Table.Td style={{ width: 48, textAlign: 'center' }}>
+          <Tooltip label={build.has_virtual_allocation ? t`Virtual priority` : t`Priority rank`} withArrow>
+            <Badge
+              size="sm"
+              radius="xl"
+              color={build.has_virtual_allocation ? 'violet' : 'gray'}
+              variant={build.has_virtual_allocation ? 'filled' : 'light'}
+              style={{ minWidth: 28, cursor: 'default' }}
+            >
+              #{build.priority_rank ?? '—'}
+            </Badge>
+          </Tooltip>
         </Table.Td>
         <Table.Td style={{ cursor: 'pointer' }} onClick={() => onToggleExpand(build.build_id)}>
           <Text fw={700} size="sm" c="blue.7">{build.build}</Text>
@@ -3592,6 +3627,7 @@ const BuildRow = memo(({ build, isExpanded, onToggleExpand, expandedPo, onToggle
                     <Table.Th fz="xs" fw={700}>{t`Received`}</Table.Th>
                     <Table.Th style={{ width: 80 }} fz="xs" fw={700}>{t`Shortfall`}</Table.Th>
                     <Table.Th style={{ width: 150 }} fz="xs" fw={700}>{t`Status`}</Table.Th>
+                    <Table.Th style={{ width: 50 }} fz="xs" fw={700}>{t`Virt.`}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -3617,6 +3653,19 @@ const BuildRow = memo(({ build, isExpanded, onToggleExpand, expandedPo, onToggle
                           <Table.Td>{firstPo?.received_date ? <Text c="teal" size="sm">{firstPo.received_date}</Text> : <Text c="dimmed" size="sm">—</Text>}</Table.Td>
                           <Table.Td><Text fw={part.shortfall > 0 ? 700 : 400} c={part.shortfall > 0 ? 'red.7' : 'dimmed'}>{part.shortfall || 0}</Text></Table.Td>
                           <Table.Td><Badge size="xs" variant={partStatus.variant} color={partStatus.color} radius="sm">{partStatus.label}</Badge></Table.Td>
+                          <Table.Td>
+                            {(part.po_list?.length ?? 0) > 0 && (part.virtual_allocated ?? 0) === 0 ? (
+                              <Tooltip label={t`Virtually receive PO stock for this build line`} withArrow>
+                                <ActionIcon size="xs" variant="light" color="violet" onClick={() => onVirtualReceive?.(build, part)}>
+                                  <IconArrowRight size={12} />
+                                </ActionIcon>
+                              </Tooltip>
+                            ) : (part.virtual_allocated ?? 0) > 0 ? (
+                              <Tooltip label={`${t`Virtually allocated`}: ${part.virtual_allocated}`} withArrow>
+                                <Badge size="xs" color="violet" variant="light" radius="sm">{part.virtual_allocated}</Badge>
+                              </Tooltip>
+                            ) : null}
+                          </Table.Td>
                         </Table.Tr>
                         {expandedPo[partKey] && extraPos.map((po, i) => (
                           <Table.Tr key={`po_${idx}_${i}`} bg="gray.0"><Table.Td><a href={getPoUrl(po.id ?? 0)} style={{ color: "var(--mantine-color-blue-6)", fontSize: '12px' }}>#{po.reference}</a></Table.Td><Table.Td colSpan={5}><Text size="xs" fs="italic" c="dimmed">Additional PO Line</Text></Table.Td><Table.Td>{po.quantity}</Table.Td><Table.Td colSpan={4} /></Table.Tr>
@@ -3686,6 +3735,58 @@ export function BuildImpactTable(): ReactNode {
   const [assigning, setAssigning] = useState(false);
   const [partTypeFilter, setPartTypeFilter] = useState<'all' | 'main' | 'substitute'>('all');
 
+  // Virtual Receive modal state
+  const [virtualReceiveOpen, setVirtualReceiveOpen] = useState(false);
+  const [virtualReceiveBuild, setVirtualReceiveBuild] = useState<BuildData | null>(null);
+  const [virtualReceivePart, setVirtualReceivePart] = useState<PartData | null>(null);
+  const [virtualReceiveQty, setVirtualReceiveQty] = useState<number>(0);
+  const [virtualReceivePoLineId, setVirtualReceivePoLineId] = useState<number | null>(null);
+  const [virtualReceiveSaving, setVirtualReceiveSaving] = useState(false);
+
+  const handleOpenVirtualReceive = useCallback((build: BuildData, part: PartData) => {
+    setVirtualReceiveBuild(build);
+    setVirtualReceivePart(part);
+    // Default qty = shortfall or remaining need
+    const remaining = (part.required ?? 0) - (part.allocated ?? 0) - (part.virtual_allocated ?? 0);
+    setVirtualReceiveQty(Math.max(0, remaining));
+    // Default to first PO line
+    setVirtualReceivePoLineId(part.po_list?.[0]?.id ?? null);
+    setVirtualReceiveOpen(true);
+  }, []);
+
+  const handleSaveVirtualReceive = useCallback(async () => {
+    if (!virtualReceiveBuild || !virtualReceivePart || !virtualReceivePoLineId || virtualReceiveQty <= 0) return;
+    setVirtualReceiveSaving(true);
+    try {
+      // We need the build_line pk — fetch it from the API
+      const buildLineResp = await api.get(`/api/build/line/?build=${virtualReceiveBuild.build_id}`);
+      const buildLines: any[] = buildLineResp.data?.results ?? buildLineResp.data ?? [];
+      const buildLine = buildLines.find((bl: any) => bl.part === virtualReceivePart.part?.id);
+      if (!buildLine) {
+        notifications.show({ title: t`Error`, message: t`Could not find build line for this part`, color: 'red', autoClose: 4000 });
+        return;
+      }
+      await api.post(apiUrl(ApiEndpoints.virtual_build_allocations), {
+        build_line: buildLine.pk,
+        po_line: virtualReceivePoLineId,
+        quantity: virtualReceiveQty,
+      });
+      notifications.show({ title: t`Virtual Receive Saved`, message: `${virtualReceiveQty} units of ${virtualReceivePart.part?.name} virtually received for ${virtualReceiveBuild.build}`, color: 'violet', autoClose: 4000 });
+      setVirtualReceiveOpen(false);
+      // Refresh data
+      setLoading(true);
+      fetch(apiUrl(ApiEndpoints.build_impact))
+        .then(r => r.json())
+        .then(data => { setBuildData(data.results ?? []); setPendingPos(data.pending_pos ?? []); setLoading(false); })
+        .catch(() => setLoading(false));
+    } catch (err: any) {
+      const msg = err?.response?.data?.detail ?? err?.message ?? t`Failed to save virtual allocation`;
+      notifications.show({ title: t`Error`, message: msg, color: 'red', autoClose: 5000 });
+    } finally {
+      setVirtualReceiveSaving(false);
+    }
+  }, [virtualReceiveBuild, virtualReceivePart, virtualReceivePoLineId, virtualReceiveQty]);
+
   const getPartUrl = (id: number) => `/web/part/${id}/details`;
   const getPoUrl = (id: number) => `/web/purchasing/purchase-order/${id}/`;
 
@@ -3730,6 +3831,7 @@ export function BuildImpactTable(): ReactNode {
         return p.substitutes_used?.some(sub => sub.name.toLowerCase().includes(q) || (sub.MPN || '').toLowerCase().includes(q)) ?? false;
       });
       let matchStatus = true;
+      if (statusFilter === 'virtual') matchStatus = !!build.has_virtual_allocation;
       if (statusFilter === 'fulfillable') matchStatus = build.can_fulfill;
       if (statusFilter === 'unfulfillable') matchStatus = !build.can_fulfill;
       return (matchBuild || matchParts) && matchStatus;
@@ -3911,6 +4013,7 @@ export function BuildImpactTable(): ReactNode {
           <Box style={{ flex: 1 }}><Text size="xs" fw={600} mb={3}>{t`Filter by Status`}</Text>
             <Select value={statusFilter} onChange={setStatusFilter} allowDeselect={false} size="sm" data={[
               { value: 'all', label: t`All Statuses` },
+              { value: 'virtual', label: t`Virtually Received` },
               { value: 'fulfillable', label: t`In Stock` },
               { value: 'unfulfillable', label: t`Partially Stocked / On Order` },
             ]} />
@@ -3932,6 +4035,7 @@ export function BuildImpactTable(): ReactNode {
                   </Table.Th>
                 )}
                 <Table.Th style={{ width: 40 }}></Table.Th>
+                <Table.Th style={{ width: 48, textTransform: 'uppercase', fontSize: '11px', color: 'var(--mantine-color-violet-7)', fontWeight: 800 }}>{t`#`}</Table.Th>
                 <Table.Th style={{ width: 180, textTransform: 'uppercase', fontSize: '11px', color: 'black', fontWeight: 800 }}>{t`Build Order`}</Table.Th>
                 <Table.Th style={{ minWidth: 200, maxWidth: 350, textTransform: 'uppercase', fontSize: '11px', color: 'black', fontWeight: 800 }}>{t`Description`}</Table.Th>
                 <Table.Th style={{ width: 140, textTransform: 'uppercase', fontSize: '11px', color: 'black', fontWeight: 800 }}>{t`Status`}</Table.Th>
@@ -3944,7 +4048,8 @@ export function BuildImpactTable(): ReactNode {
               {paginatedBuilds.map((build) => (
                 <BuildRow key={build.build_id} build={build} isExpanded={expandedRows.has(build.build_id)} onToggleExpand={toggleRowExpansion}
                   expandedPo={expandedPo} onTogglePo={togglePoExpand} expandedSubPo={expandedSubPo} onToggleSubPo={toggleSubPoExpand}
-                  getPoUrl={getPoUrl} getPartUrl={getPartUrl} isSelected={selectedBuilds.has(build.build_id)} onToggleSelect={toggleBuildSelect} showSelection={showSelection} />
+                  getPoUrl={getPoUrl} getPartUrl={getPartUrl} isSelected={selectedBuilds.has(build.build_id)} onToggleSelect={toggleBuildSelect} showSelection={showSelection}
+                  onVirtualReceive={handleOpenVirtualReceive} />
               ))}
             </Table.Tbody>
           </Table>
@@ -4093,6 +4198,67 @@ export function BuildImpactTable(): ReactNode {
           )}
         </Paper>
       </Collapse>
+
+      {/* --- Virtual Receive Modal --- */}
+      <Modal
+        opened={virtualReceiveOpen}
+        onClose={() => setVirtualReceiveOpen(false)}
+        title={<Group gap={8}><ThemeIcon color="violet" variant="light" size="sm"><IconArrowRight size={14} /></ThemeIcon><Text fw={700}>{t`Virtual Receive`}</Text></Group>}
+        size="md"
+      >
+        <Stack gap="sm">
+          <Text size="sm" c="dimmed">
+            {t`Pre-assign PO stock to this build line. When the PO is received, the stock will be automatically allocated to this build.`}
+          </Text>
+          <Divider />
+          <Group justify="space-between">
+            <Text size="sm" fw={600}>{t`Build`}</Text>
+            <Text size="sm" c="blue.7">{virtualReceiveBuild?.build}</Text>
+          </Group>
+          <Group justify="space-between">
+            <Text size="sm" fw={600}>{t`Part`}</Text>
+            <Text size="sm">{virtualReceivePart?.part?.name}</Text>
+          </Group>
+          <Group justify="space-between">
+            <Text size="sm" fw={600}>{t`Required`}</Text>
+            <Text size="sm">{virtualReceivePart?.required}</Text>
+          </Group>
+          <Group justify="space-between">
+            <Text size="sm" fw={600}>{t`Already Allocated`}</Text>
+            <Text size="sm">{virtualReceivePart?.allocated ?? 0}</Text>
+          </Group>
+          <Divider />
+          <Select
+            label={t`Purchase Order Line`}
+            placeholder={t`Select PO`}
+            data={virtualReceivePart?.po_list?.map(po => ({
+              value: String(po.id ?? ''),
+              label: `#${po.reference} (qty: ${po.quantity ?? '?'})`,
+            })) ?? []}
+            value={String(virtualReceivePoLineId ?? '')}
+            onChange={(v) => setVirtualReceivePoLineId(v ? Number(v) : null)}
+          />
+          <NumberInput
+            label={t`Quantity to Virtually Receive`}
+            value={virtualReceiveQty}
+            onChange={(v) => setVirtualReceiveQty(Number(v) || 0)}
+            min={1}
+            max={virtualReceivePart?.po_list?.find(p => p.id === virtualReceivePoLineId)?.quantity ?? 9999}
+          />
+          <Group justify="flex-end" mt="sm">
+            <Button variant="default" onClick={() => setVirtualReceiveOpen(false)}>{t`Cancel`}</Button>
+            <Button
+              color="violet"
+              loading={virtualReceiveSaving}
+              disabled={!virtualReceivePoLineId || virtualReceiveQty <= 0}
+              onClick={handleSaveVirtualReceive}
+              leftSection={<IconCheck size={16} />}
+            >
+              {t`Save Virtual Receipt`}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Stack>
   );
 }

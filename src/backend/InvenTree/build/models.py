@@ -1873,3 +1873,74 @@ class BuildItem(InvenTree.models.InvenTreeMetadataModel):
         help_text=_('Destination stock item'),
         limit_choices_to={'is_building': True},
     )
+
+
+class VirtualBuildAllocation(InvenTree.models.InvenTreeModel):
+    """Pre-assigns PO line items to build lines before physical receipt.
+
+    When a PurchaseOrder line is received, any VirtualBuildAllocation records
+    for that line are automatically converted into real BuildItem allocations.
+
+    Attributes:
+        build_line: The BuildLine this allocation targets
+        po_line: The PurchaseOrderLineItem providing the stock
+        quantity: How many units to reserve for this build line
+        created_by: User who created the virtual allocation
+        created_at: Timestamp of creation
+        converted: True once the PO has been received and a real BuildItem was created
+    """
+
+    class Meta:
+        """Model meta options."""
+        unique_together = [('build_line', 'po_line')]
+
+    @staticmethod
+    def get_api_url():
+        """Return the API URL used to access this model."""
+        return reverse('api-virtual-build-allocation-list')
+
+    build_line = models.ForeignKey(
+        BuildLine,
+        on_delete=models.CASCADE,
+        related_name='virtual_allocations',
+        verbose_name=_('Build Line'),
+        help_text=_('Build line this allocation targets'),
+    )
+
+    po_line = models.ForeignKey(
+        'order.PurchaseOrderLineItem',
+        on_delete=models.CASCADE,
+        related_name='virtual_build_allocations',
+        verbose_name=_('Purchase Order Line'),
+        help_text=_('PO line item providing the stock'),
+    )
+
+    quantity = models.DecimalField(
+        decimal_places=5,
+        max_digits=15,
+        default=0,
+        validators=[MinValueValidator(0)],
+        verbose_name=_('Quantity'),
+        help_text=_('Quantity to virtually allocate to this build line'),
+    )
+
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='virtual_build_allocations',
+        verbose_name=_('Created By'),
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Created At'))
+
+    converted = models.BooleanField(
+        default=False,
+        verbose_name=_('Converted'),
+        help_text=_('True once PO receipt has converted this into a real BuildItem'),
+    )
+
+    def __str__(self):
+        """String representation."""
+        return f'VirtualAlloc: {self.build_line} <- PO#{self.po_line_id} qty={self.quantity}'

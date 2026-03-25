@@ -1244,6 +1244,8 @@ class PurchaseOrder(TotalPriceMixin, Order):
                         "Cannot receive items against a build order in state '{build_order.status}'"
                     )
 
+            created_stock_items = []
+
             for sn in serials:
                 item = stock.models.StockItem(serial=sn, **data)
 
@@ -1252,6 +1254,7 @@ class PurchaseOrder(TotalPriceMixin, Order):
                     item.assign_barcode(barcode_data=barcode, save=False)
 
                 item.save(add_note=False)
+                created_stock_items.append(item)
 
                 tracking_info = {'status': status, 'purchaseorder': self.pk}
 
@@ -1277,6 +1280,11 @@ class PurchaseOrder(TotalPriceMixin, Order):
         line.received += quantity
         line.save()
 
+        # ── Auto-convert VirtualBuildAllocations for this PO line ──
+        # If any VirtualBuildAllocation records exist for this line, convert
+        # them into real BuildItem allocations using the stock just received.
+        self._convert_virtual_allocations(line, created_stock_items, user)
+
         # Has this order been completed?
         if len(self.pending_line_items()) == 0:
             if get_global_setting('PURCHASEORDER_AUTO_COMPLETE', True):
@@ -1291,6 +1299,63 @@ class PurchaseOrder(TotalPriceMixin, Order):
             content=InvenTreeNotificationBodies.ItemsReceived,
             extra_users=line.part.part.get_subscribers(),
         )
+
+    def _convert_virtual_allocations(self, line, created_stock_items, user):
+        """Convert VirtualBuildAllocation records for a PO line into real BuildItem allocations.
+
+        Called automatically after PO line items are received.
+
+        Args:
+            line: The PurchaseOrderLineItem that was received
+            created_stock_items: List of StockItem objects just created by the receipt
+            user: The user performing the receipt
+        """
+        from build.models import VirtualBuildAllocation, BuildItem
+
+        virtual_allocs = VirtualBuildAllocation.objects.filter(
+            po_line=line, converted=False
+        ).select_related('build_line', 'build_line__build', 'build_line__part')
+
+        if not virtual_allocs.exists():
+            return
+
+        # Pool of available stock from this receipt (track remaining qty per StockItem)
+        stock_pool = {item: item.quantity for item in created_stock_items}
+
+        for virt in virtual_allocs:
+            build_line = virt.build_line
+            remaining_to_allocate = virt.quantity
+
+            for stock_item, avail in list(stock_pool.items()):
+                if remaining_to_allocate <= 0:
+                    break
+                if avail <= 0:
+                    continue
+
+                alloc_qty = min(avail, remaining_to_allocate)
+
+                # Create or update the real BuildItem allocation
+                try:
+                    existing = BuildItem.objects.get(
+                        build_line=build_line,
+                        stock_item=stock_item,
+                        install_into=None,
+                    )
+                    existing.quantity += alloc_qty
+                    existing.save()
+                except BuildItem.DoesNotExist:
+                    BuildItem.objects.create(
+                        build_line=build_line,
+                        stock_item=stock_item,
+                        quantity=alloc_qty,
+                    )
+
+                stock_pool[stock_item] = avail - alloc_qty
+                remaining_to_allocate -= alloc_qty
+
+            # Mark as converted regardless (even if partial — partial is better than re-trying)
+            virt.converted = True
+            virt.save(update_fields=['converted'])
 
     # create shipping charge field
     shipping_charge = models.DecimalField(

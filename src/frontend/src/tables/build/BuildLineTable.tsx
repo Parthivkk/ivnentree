@@ -1,17 +1,22 @@
 import { t } from '@lingui/core/macro';
-import { Alert, Group, Paper, Stack, Text } from '@mantine/core';
+import { ActionIcon, Alert, Badge, Button, Divider, Group, Modal, NumberInput, Paper, Select, Stack, Text, ThemeIcon, Tooltip } from '@mantine/core';
 import {
   IconArrowRight,
+  IconCheck,
   IconCircleMinus,
+  IconPackageImport,
   IconShoppingCart,
   IconTool,
+  IconTrash,
   IconWand,
   IconFileSpreadsheet,
   IconSwitch3
 } from '@tabler/icons-react';
 import { DataTable, type DataTableRowExpansionProps } from 'mantine-datatable';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { notifications } from '@mantine/notifications';
+import { api } from '../../App';
 
 import { ApiEndpoints } from '@lib/enums/ApiEndpoints';
 import { ModelType } from '@lib/enums/ModelType';
@@ -316,6 +321,27 @@ export default function BuildLineTable({
     );
   }, []);
 
+  // Map of build_line_id -> virtual allocated qty (fetched from API)
+  const [virtualAllocMap, setVirtualAllocMap] = useState<Record<number, number>>({});
+
+  const refreshVirtualAllocs = useCallback(() => {
+    if (!build?.pk) return;
+    api
+      .get(ApiEndpoints.virtual_build_allocations, { params: { build_id: build.pk, converted: false } })
+      .then((res) => {
+        const map: Record<number, number> = {};
+        for (const va of res.data?.results ?? []) {
+          map[va.build_line] = (map[va.build_line] ?? 0) + Number(va.quantity);
+        }
+        setVirtualAllocMap(map);
+      })
+      .catch(() => {});
+  }, [build?.pk]);
+
+  useEffect(() => {
+    refreshVirtualAllocs();
+  }, [build?.pk, table.tableKey]);
+
   const tableColumns: TableColumn[] = useMemo(() => {
     return [
       {
@@ -435,19 +461,67 @@ export default function BuildLineTable({
         sortable: true,
         hidden: !isActive,
         render: (record: any) => {
-          return record?.bom_item_detail?.consumable ? (
-            <Text style={{ fontStyle: 'italic' }}>{t`Consumable item`}</Text>
-          ) : (
-            <ProgressBar
-              progressLabel={true}
-              value={record.allocatedQuantity}
-              maximum={record.requiredQuantity}
-            />
+          if (record?.bom_item_detail?.consumable) {
+            return <Text style={{ fontStyle: 'italic' }}>{t`Consumable item`}</Text>;
+          }
+          const virtualAllocated = record.virtualAllocated ?? 0;
+          return (
+            <Stack gap={2}>
+              <ProgressBar
+                progressLabel={true}
+                value={record.allocatedQuantity}
+                maximum={record.requiredQuantity}
+              />
+              {virtualAllocated > 0 && (
+                <Tooltip label={t`Virtually received from PO — will auto-allocate on receipt`} withArrow>
+                  <Badge size='xs' color='violet' variant='light' radius='sm'>
+                    +{virtualAllocated} {t`virtual`}
+                  </Badge>
+                </Tooltip>
+              )}
+            </Stack>
+          );
+        }
+      },
+      {
+        accessor: 'virtual_receive',
+        title: '',
+        switchable: false,
+        hidden: !isActive,
+        width: 50,
+        render: (record: any) => {
+          const consumable = record?.bom_item_detail?.consumable ?? false;
+          const trackable = record?.trackable ?? false;
+          const shortfall = (record.requiredQuantity ?? record.quantity ?? 0) - (record.allocatedQuantity ?? record.allocated ?? 0);
+          if (consumable || trackable || shortfall <= 0) return null;
+          const virtualAllocated = record.virtualAllocated ?? 0;
+          return (
+            <Tooltip
+              label={virtualAllocated > 0 ? t`Update virtual receive` : t`Virtual Receive from PO`}
+              withArrow
+            >
+              <Button
+                size='compact-xs'
+                color='violet'
+                variant={virtualAllocated > 0 ? 'filled' : 'light'}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const sq = Math.max(1, shortfall);
+                  setVirtualReceiveRecord(record);
+                  setVirtualReceiveQty(sq);
+                  setVirtualReceivePoLines([]);
+                  setVirtualReceivePoLineId(null);
+                  setVirtualReceiveOpen(true);
+                }}
+              >
+                <IconPackageImport size={14} />
+              </Button>
+            </Tooltip>
           );
         }
       }
     ];
-  }, [hasOutput, isActive, table, output]);
+  }, [hasOutput, isActive, table, output, virtualAllocMap]);
 
   const buildOrderFields = useBuildOrderFields({
     create: true,
@@ -459,6 +533,76 @@ export default function BuildLineTable({
   const [selectedLine, setSelectedLine] = useState<number | null>(null);
 
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
+
+  // Virtual Receive state
+  const [virtualReceiveOpen, setVirtualReceiveOpen] = useState(false);
+  const [virtualReceiveRecord, setVirtualReceiveRecord] = useState<any>(null);
+  const [virtualReceivePoLines, setVirtualReceivePoLines] = useState<any[]>([]);
+  const [virtualReceivePoLineId, setVirtualReceivePoLineId] = useState<string | null>(null);
+  const [virtualReceiveQty, setVirtualReceiveQty] = useState<number>(0);
+  const [virtualReceiveSaving, setVirtualReceiveSaving] = useState(false);
+  const [existingVirtualAllocs, setExistingVirtualAllocs] = useState<any[]>([]);
+
+  // When virtual receive modal opens for a record, fetch PO lines AND existing virtual allocs
+  useEffect(() => {
+    if (!virtualReceiveOpen || !virtualReceiveRecord) return;
+    const partId = virtualReceiveRecord.part;
+    const lineId = virtualReceiveRecord.pk;
+    if (!partId) return;
+
+    api
+      .get(apiUrl(ApiEndpoints.purchase_order_line_list), { params: { part: partId, order_status: 20, order_detail: true, limit: 50 } })
+      .then((res) => {
+        const lines = res.data?.results ?? [];
+        setVirtualReceivePoLines(lines);
+        if (lines.length > 0) setVirtualReceivePoLineId(String(lines[0].pk));
+      })
+      .catch(() => setVirtualReceivePoLines([]));
+
+    api
+      .get(ApiEndpoints.virtual_build_allocations, { params: { build_line: lineId, converted: false } })
+      .then((res) => setExistingVirtualAllocs(res.data?.results ?? []))
+      .catch(() => setExistingVirtualAllocs([]));
+  }, [virtualReceiveOpen, virtualReceiveRecord]);
+
+  const handleDeleteVirtualAlloc = useCallback(async (pk: number) => {
+    try {
+      await api.delete(`${ApiEndpoints.virtual_build_allocations}${pk}/`);
+      setExistingVirtualAllocs((prev) => prev.filter((va) => va.pk !== pk));
+      refreshVirtualAllocs();
+      table.refreshTable();
+      notifications.show({ title: t`Deleted`, message: t`Virtual allocation removed`, color: 'orange', autoClose: 3000 });
+    } catch {
+      notifications.show({ title: t`Error`, message: t`Failed to delete virtual allocation`, color: 'red', autoClose: 4000 });
+    }
+  }, [refreshVirtualAllocs, table]);
+
+  const handleSaveVirtualReceive = useCallback(async () => {
+    if (!virtualReceiveRecord || !virtualReceivePoLineId || virtualReceiveQty <= 0) return;
+    setVirtualReceiveSaving(true);
+    try {
+      await api.post(apiUrl(ApiEndpoints.virtual_build_allocations), {
+        build_line: virtualReceiveRecord.pk,
+        po_line: Number(virtualReceivePoLineId),
+        quantity: virtualReceiveQty,
+      });
+      notifications.show({
+        title: t`Virtual Receive Saved`,
+        message: `${virtualReceiveQty} × ${virtualReceiveRecord.part_detail?.name} virtually received`,
+        color: 'violet',
+        autoClose: 4000
+      });
+      setVirtualReceiveOpen(false);
+      table.refreshTable();
+    } catch (err: any) {
+      const msg = err?.response?.data?.non_field_errors?.[0]
+        ?? err?.response?.data?.detail
+        ?? t`Failed to save virtual allocation`;
+      notifications.show({ title: t`Error`, message: msg, color: 'red', autoClose: 5000 });
+    } finally {
+      setVirtualReceiveSaving(false);
+    }
+  }, [virtualReceiveRecord, virtualReceivePoLineId, virtualReceiveQty, table]);
 
   const newBuildOrder = useCreateApiFormModal({
     url: ApiEndpoints.build_order_list,
@@ -596,6 +740,14 @@ export default function BuildLineTable({
         user.hasAddRole(UserRoles.purchase_order) &&
         part.purchaseable;
 
+      // Can virtually receive: build line has a shortfall and part is not trackable
+      const canVirtualReceive =
+        in_production &&
+        !consumable &&
+        !record.trackable &&
+        user.hasChangeRole(UserRoles.build) &&
+        record.allocated < record.quantity;
+
       const canBuild =
         in_production &&
         !consumable &&
@@ -611,6 +763,46 @@ export default function BuildLineTable({
           onClick: () => {
             setSelectedRows([record]);
             allocateStock.open();
+          }
+        },
+        {
+          icon: <IconPackageImport />,
+          title: t`Virtual Receive`,
+          hidden: !canVirtualReceive,
+          color: 'violet',
+          onClick: () => {
+            const shortfall = record.quantity - record.allocated;
+            setVirtualReceiveRecord(record);
+            setVirtualReceiveQty(Math.max(1, shortfall));
+            setVirtualReceivePoLines([]);
+            setVirtualReceivePoLineId(null);
+            setExistingVirtualAllocs([]);
+            setVirtualReceiveOpen(true);
+          }
+        },
+        {
+          icon: <IconTrash />,
+          title: t`Clear Virtual Allocations`,
+          hidden: !(in_production && (record.virtualAllocated ?? 0) > 0),
+          color: 'red',
+          onClick: async () => {
+            try {
+              const res = await api.get(ApiEndpoints.virtual_build_allocations, {
+                params: { build_line: record.pk, converted: false }
+              });
+              const allocs: any[] = res.data?.results ?? [];
+              await Promise.all(allocs.map((va: any) => api.delete(`${ApiEndpoints.virtual_build_allocations}${va.pk}/`)));
+              notifications.show({
+                title: t`Cleared`,
+                message: `${allocs.length} virtual allocation(s) removed`,
+                color: 'orange',
+                autoClose: 3000
+              });
+              refreshVirtualAllocs();
+              table.refreshTable();
+            } catch {
+              notifications.show({ title: t`Error`, message: t`Failed to clear virtual allocations`, color: 'red', autoClose: 4000 });
+            }
           }
         },
         {
@@ -704,6 +896,55 @@ export default function BuildLineTable({
         color='blue'
         onClick={() => {
           autoAllocateStock.open();
+        }}
+      />,
+      <ActionButton
+        key='auto-virtual-receive'
+        icon={<IconPackageImport />}
+        tooltip={t`Auto Virtual Receive from PO`}
+        hidden={!visible || hasOutput}
+        color='violet'
+        onClick={async () => {
+          if (!build?.pk) return;
+          try {
+            const res = await api.post(
+              apiUrl(ApiEndpoints.build_auto_virtual_receive, build.pk)
+            );
+            const { created, skipped, no_po, details } = res.data;
+            let msg: string;
+            let color: string;
+            if (created > 0) {
+              msg = `${created} allocation(s) created for ${details.length} part(s)`;
+              if (no_po > 0) msg += `. ${no_po} part(s) have no open PO.`;
+              color = 'violet';
+            } else if (skipped > 0 && no_po === 0) {
+              msg = t`All parts are already fully covered by existing virtual allocations`;
+              color = 'green';
+            } else if (no_po > 0) {
+              msg = `${no_po} part(s) have a shortfall but no matching open PO line. Order those parts first.`;
+              color = 'orange';
+            } else {
+              msg = t`Nothing to do — all parts are fully allocated`;
+              color = 'green';
+            }
+            notifications.show({
+              title: t`Auto Virtual Receive`,
+              message: msg,
+              color,
+              autoClose: 6000,
+            });
+            if (created > 0) {
+              refreshVirtualAllocs();
+              table.refreshTable();
+            }
+          } catch (err: any) {
+            notifications.show({
+              title: t`Error`,
+              message: err?.response?.data?.error ?? t`Failed to auto virtual receive`,
+              color: 'red',
+              autoClose: 5000,
+            });
+          }
         }}
       />,
       <ActionButton
@@ -804,7 +1045,8 @@ export default function BuildLineTable({
     buildStatus,
     hasOutput,
     table.hasSelectedRecords,
-    table.selectedRecords
+    table.selectedRecords,
+    refreshVirtualAllocs
   ]);
 
   /**
@@ -840,7 +1082,8 @@ export default function BuildLineTable({
           ...record,
           filteredAllocations: allocations,
           requiredQuantity: requiredQuantity,
-          allocatedQuantity: allocatedQuantity
+          allocatedQuantity: allocatedQuantity,
+          virtualAllocated: virtualAllocMap[record.pk] ?? 0
         };
       });
     },
@@ -883,6 +1126,97 @@ export default function BuildLineTable({
       {deleteAllocation.modal}
       {orderPartsWizard.wizard}
       {editSubstitutes.modal}
+
+      {/* Virtual Receive Modal */}
+      <Modal
+        opened={virtualReceiveOpen}
+        onClose={() => { setVirtualReceiveOpen(false); setExistingVirtualAllocs([]); }}
+        title={
+          <Group gap={8}>
+            <ThemeIcon color='violet' variant='light' size='sm'>
+              <IconPackageImport size={14} />
+            </ThemeIcon>
+            <Text fw={700}>{t`Virtual Receive`}</Text>
+          </Group>
+        }
+        size='md'
+      >
+        <Stack gap='sm'>
+          <Text size='sm' c='dimmed'>
+            {t`Reserve incoming PO stock for this build line. When the PO is physically received, the stock will be automatically allocated to this build.`}
+          </Text>
+          <Divider />
+          <Group justify='space-between'>
+            <Text size='sm' fw={600}>{t`Part`}</Text>
+            <Text size='sm'>{virtualReceiveRecord?.part_detail?.name}</Text>
+          </Group>
+          <Group justify='space-between'>
+            <Text size='sm' fw={600}>{t`Required`}</Text>
+            <Text size='sm'>{virtualReceiveRecord?.quantity}</Text>
+          </Group>
+          <Group justify='space-between'>
+            <Text size='sm' fw={600}>{t`Already Allocated`}</Text>
+            <Text size='sm'>{virtualReceiveRecord?.allocated ?? 0}</Text>
+          </Group>
+          <Group justify='space-between'>
+            <Text size='sm' fw={600}>{t`On Order`}</Text>
+            <Badge color='blue' variant='light'>{virtualReceiveRecord?.on_order ?? 0}</Badge>
+          </Group>
+          {existingVirtualAllocs.length > 0 && (
+            <>
+              <Divider label={t`Existing Virtual Allocations`} labelPosition='left' />
+              <Stack gap={4}>
+                {existingVirtualAllocs.map((va: any) => (
+                  <Group key={va.pk} justify='space-between' p={6} style={{ background: 'var(--mantine-color-violet-0)', borderRadius: 6 }}>
+                    <div>
+                      <Text size='xs' fw={600}>{va.po_reference ?? `PO Line #${va.po_line}`}</Text>
+                      <Text size='xs' c='dimmed'>{t`Qty`}: {va.quantity}</Text>
+                    </div>
+                    <Tooltip label={t`Delete this virtual allocation`} withArrow>
+                      <ActionIcon color='red' variant='subtle' size='sm' onClick={() => handleDeleteVirtualAlloc(va.pk)}>
+                        <IconTrash size={14} />
+                      </ActionIcon>
+                    </Tooltip>
+                  </Group>
+                ))}
+              </Stack>
+            </>
+          )}
+          <Divider label={t`Add New`} labelPosition='left' />
+          {virtualReceivePoLines.length === 0 ? (
+            <Text size='sm' c='dimmed' fs='italic'>{t`Loading purchase order lines...`}</Text>
+          ) : (
+            <Select
+              label={t`Purchase Order Line`}
+              placeholder={t`Select PO line`}
+              data={virtualReceivePoLines.map((line: any) => ({
+                value: String(line.pk),
+                label: `${line.order_detail?.reference ?? `PO #${line.order}`} — qty: ${line.quantity} (rcvd: ${line.received})`
+              }))}
+              value={virtualReceivePoLineId}
+              onChange={setVirtualReceivePoLineId}
+            />
+          )}
+          <NumberInput
+            label={t`Quantity to Virtually Receive`}
+            value={virtualReceiveQty}
+            onChange={(v) => setVirtualReceiveQty(Number(v) || 0)}
+            min={1}
+          />
+          <Group justify='flex-end' mt='sm'>
+            <Button variant='default' onClick={() => setVirtualReceiveOpen(false)}>{t`Cancel`}</Button>
+            <Button
+              color='violet'
+              loading={virtualReceiveSaving}
+              disabled={!virtualReceivePoLineId || virtualReceiveQty <= 0 || virtualReceivePoLines.length === 0}
+              onClick={handleSaveVirtualReceive}
+              leftSection={<IconCheck size={16} />}
+            >
+              {t`Save`}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
       <InvenTreeTable
         url={apiUrl(ApiEndpoints.build_line_list)}
         tableState={table}

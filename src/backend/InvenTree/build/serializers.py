@@ -93,7 +93,7 @@ class StockItemBriefForBuildSerializer(InvenTreeModelSerializer):
 from stock.status_codes import StockStatus
 from users.serializers import OwnerSerializer, UserSerializer
 
-from .models import Build, BuildItem, BuildLine
+from .models import Build, BuildItem, BuildLine, VirtualBuildAllocation
 from .status_codes import BuildStatus
 
 
@@ -1805,3 +1805,34 @@ class BuildLineSerializer(DataImportExportSerializerMixin, InvenTreeModelSeriali
         )
 
         return queryset
+
+
+class VirtualBuildAllocationSerializer(serializers.ModelSerializer):
+    """Serializer for VirtualBuildAllocation model."""
+
+    build_id = serializers.IntegerField(read_only=True, source='build_line.build.id')
+    build_reference = serializers.CharField(read_only=True, source='build_line.build.reference')
+    part_id = serializers.IntegerField(read_only=True, source='build_line.part.id')
+    part_name = serializers.CharField(read_only=True, source='build_line.part.name')
+    po_reference = serializers.CharField(read_only=True, source='po_line.order.reference')
+    created_by_name = serializers.CharField(read_only=True, source='created_by.username', default='')
+
+    class Meta:
+        """Meta options."""
+        model = VirtualBuildAllocation
+        fields = [
+            'pk',
+            'build_line',
+            'po_line',
+            'quantity',
+            'converted',
+            'created_at',
+            'created_by',
+            'build_id',
+            'build_reference',
+            'part_id',
+            'part_name',
+            'po_reference',
+            'created_by_name',
+        ]
+        read_only_fields = ['converted', 'created_at', 'created_by']

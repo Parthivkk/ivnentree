@@ -18,7 +18,7 @@ import common.models
 import part.models as part_models
 import stock.models as stock_models
 import stock.serializers
-from build.models import Build, BuildItem, BuildLine
+from build.models import Build, BuildItem, BuildLine, VirtualBuildAllocation
 from build.status_codes import BuildStatus, BuildStatusGroups
 from data_exporter.mixins import DataExportViewMixin
 from generic.states.api import StatusView
@@ -1122,6 +1122,162 @@ def export_combined_allocation_xlsx(request):
 
     return response
 
+class VirtualBuildAllocationList(ListCreateAPI):
+    """API endpoint to list and create VirtualBuildAllocation records."""
+
+    queryset = VirtualBuildAllocation.objects.select_related(
+        'build_line__build',
+        'build_line__bom_item__sub_part',
+        'po_line__order',
+        'created_by',
+    ).all()
+    serializer_class = build.serializers.VirtualBuildAllocationSerializer
+
+    def get_queryset(self):
+        """Filter by build_line, po_line, converted, or build_id."""
+        qs = super().get_queryset()
+        params = self.request.query_params
+
+        if build_id := params.get('build_id'):
+            qs = qs.filter(build_line__build_id=build_id)
+        if build_line := params.get('build_line'):
+            qs = qs.filter(build_line_id=build_line)
+        if po_line := params.get('po_line'):
+            qs = qs.filter(po_line_id=po_line)
+        converted = params.get('converted')
+        if converted is not None:
+            qs = qs.filter(converted=str2bool(converted))
+
+        return qs
+
+    def perform_create(self, serializer):
+        """Set created_by to the current user."""
+        serializer.save(created_by=self.request.user)
+
+
+class VirtualBuildAllocationDetail(RetrieveUpdateDestroyAPI):
+    """API endpoint to retrieve, update, or delete a single VirtualBuildAllocation."""
+
+    queryset = VirtualBuildAllocation.objects.select_related(
+        'build_line__build',
+        'build_line__bom_item__sub_part',
+        'po_line__order',
+        'created_by',
+    ).all()
+    serializer_class = build.serializers.VirtualBuildAllocationSerializer
+
+
+class BuildAutoVirtualReceive(CreateAPI):
+    """Auto-assign open PO lines to all unfulfilled build lines for a given build.
+
+    POST /api/build/<id>/auto-virtual-receive/
+    Iterates every non-consumable, non-trackable build line that still has a
+    shortfall, finds the best open PO line for the part, and creates a
+    VirtualBuildAllocation if one doesn't already exist.
+    Returns a summary of what was allocated.
+    """
+
+    queryset = Build.objects.none()
+    serializer_class = build.serializers.BuildSerializer
+
+    def create(self, request, *args, **kwargs):
+        from decimal import Decimal
+        from django.db.models import Sum
+        from order.models import PurchaseOrderLineItem
+        from order.status_codes import PurchaseOrderStatus
+
+        build_pk = kwargs.get('pk')
+        try:
+            build_obj = Build.objects.get(pk=build_pk)
+        except Build.DoesNotExist:
+            return Response({'error': 'Build not found'}, status=status.HTTP_404_NOT_FOUND)
+
+        lines = build_obj.build_lines.all().select_related('bom_item__sub_part')
+        user = request.user
+        created_count = 0
+        skipped_count = 0      # already fully covered (real + virtual)
+        no_po_count = 0        # has shortfall but no matching open PO
+        details = []
+
+        for line in lines:
+            part = line.part
+            if not part:
+                continue
+            # Skip consumable and trackable lines
+            bom = getattr(line, 'bom_item', None)
+            if bom and getattr(bom, 'consumable', False):
+                continue
+            if getattr(part, 'trackable', False):
+                continue
+
+            required = Decimal(str(line.quantity))
+            already_allocated = Decimal(str(line.allocated_quantity()))
+            already_virtual = VirtualBuildAllocation.objects.filter(
+                build_line=line, converted=False
+            ).aggregate(total=Sum('quantity'))['total'] or Decimal(0)
+
+            shortfall = max(Decimal(0), required - already_allocated - Decimal(str(already_virtual)))
+            if shortfall <= 0:
+                skipped_count += 1
+                continue
+
+            # Find open PO lines for this part ordered by earliest target date
+            open_po_lines = PurchaseOrderLineItem.objects.filter(
+                part__part=part,
+                order__status__in=[
+                    PurchaseOrderStatus.PENDING,
+                    PurchaseOrderStatus.PLACED,
+                ],
+            ).select_related('order').order_by('order__target_date', 'order__id')
+
+            if not open_po_lines.exists():
+                no_po_count += 1
+                continue
+
+            remaining = shortfall
+            for po_line in open_po_lines:
+                if remaining <= 0:
+                    break
+                po_qty = Decimal(str(po_line.quantity))
+                # How much of this PO line is already virtually allocated (any build)
+                used = VirtualBuildAllocation.objects.filter(
+                    po_line=po_line, converted=False
+                ).aggregate(total=Sum('quantity'))['total'] or Decimal(0)
+                available_on_po = max(Decimal(0), po_qty - Decimal(str(used)))
+                if available_on_po <= 0:
+                    continue
+
+                alloc_qty = min(remaining, available_on_po)
+                # Create or update virtual allocation for this build_line + po_line pair
+                existing = VirtualBuildAllocation.objects.filter(
+                    build_line=line, po_line=po_line, converted=False
+                ).first()
+                if existing:
+                    existing.quantity = Decimal(str(existing.quantity)) + alloc_qty
+                    existing.save(update_fields=['quantity'])
+                else:
+                    VirtualBuildAllocation.objects.create(
+                        build_line=line,
+                        po_line=po_line,
+                        quantity=alloc_qty,
+                        created_by=user,
+                    )
+                remaining -= alloc_qty
+                created_count += 1
+                details.append({
+                    'part': part.name,
+                    'po_reference': po_line.order.reference,
+                    'quantity': float(alloc_qty),
+                })
+
+        return Response({
+            'created': created_count,
+            'skipped': skipped_count,
+            'no_po': no_po_count,
+            'details': details,
+        }, status=status.HTTP_200_OK)
+
+
 build_api_urls = [
     # Build lines
     path(
@@ -1203,5 +1359,21 @@ build_api_urls = [
     path('', BuildList.as_view(), name='api-build-list'),
     path('<int:build_id>/export-insufficient-stock/', export_insufficient_stock_csv, name='export_insufficient_stock'),
     path('export-combined-allocation/', export_combined_allocation_xlsx, name='export_combined_allocation'),
-
+    # Virtual Build Allocations
+    path(
+        'virtual-allocations/',
+        VirtualBuildAllocationList.as_view(),
+        name='api-virtual-build-allocation-list',
+    ),
+    path(
+        'virtual-allocations/<int:pk>/',
+        VirtualBuildAllocationDetail.as_view(),
+        name='api-virtual-build-allocation-detail',
+    ),
+    # Auto Virtual Receive: bulk-assign open PO lines to all unfulfilled build lines
+    path(
+        '<int:pk>/auto-virtual-receive/',
+        BuildAutoVirtualReceive.as_view(),
+        name='api-build-auto-virtual-receive',
+    ),
 ]
